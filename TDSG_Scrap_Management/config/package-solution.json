@@ -1,0 +1,40 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/package-solution.schema.json",
+  "solution": {
+    "name": "spfx-tdsg-scrap-management-client-side-solution",
+    "id": "40391494-d024-4d5d-937f-ed6b5e3e3790",
+    "version": "1.0.0.0",
+    "includeClientSideAssets": true,
+    "skipFeatureDeployment": true,
+    "isDomainIsolated": false,
+    "developer": {
+      "name": "",
+      "websiteUrl": "",
+      "privacyUrl": "",
+      "termsOfUseUrl": "",
+      "mpnId": "Undefined-1.20.0"
+    },
+    "metadata": {
+      "shortDescription": {
+        "default": "\tspfx-tdsg-scrap-management description"
+      },
+      "longDescription": {
+        "default": "\tspfx-tdsg-scrap-management description"
+      },
+      "screenshotPaths": [],
+      "videoUrl": "",
+      "categories": []
+    },
+    "features": [
+      {
+        "title": "spfx-tdsg-scrap-management Feature",
+        "description": "The feature that activates elements of the spfx-tdsg-scrap-management solution.",
+        "id": "9850011e-b39e-483b-af0f-fde8839dcfd2",
+        "version": "1.0.0.0"
+      }
+    ]
+  },
+  "paths": {
+    "zippedPackage": "solution/spfx-tdsg-scrap-management.sppkg"
+  }
+}
