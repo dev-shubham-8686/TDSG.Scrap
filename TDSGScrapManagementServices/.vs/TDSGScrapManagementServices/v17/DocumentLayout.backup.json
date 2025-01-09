@@ -1,7 +1,12 @@
 {
   "Version": 1,
   "WorkspaceRootPath": "D:\\OneDrive - Synoptek, Inc\\Projects\\TDSG_Scrap_Management_Repo_Solution\\TDSGScrapManagementServices\\",
-  "Documents": [],
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{F203B7AA-6803-4340-8DAA-9A580238F1D8}|TDSGScrapManagementServices\\TDSGScrapManagementServices.csproj|d:\\onedrive - synoptek, inc\\projects\\tdsg_scrap_management_repo_solution\\tdsgscrapmanagementservices\\tdsgscrapmanagementservices\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{F203B7AA-6803-4340-8DAA-9A580238F1D8}|TDSGScrapManagementServices\\TDSGScrapManagementServices.csproj|solutionrelative:tdsgscrapmanagementservices\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    }
+  ],
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
@@ -9,7 +14,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": -1,
+          "SelectedChildIndex": 6,
           "Children": [
             {
               "$type": "Bookmark",
@@ -34,6 +39,19 @@
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "D:\\OneDrive - Synoptek, Inc\\Projects\\TDSG_Scrap_Management_Repo_Solution\\TDSGScrapManagementServices\\TDSGScrapManagementServices\\appsettings.json",
+              "RelativeDocumentMoniker": "TDSGScrapManagementServices\\appsettings.json",
+              "ToolTip": "D:\\OneDrive - Synoptek, Inc\\Projects\\TDSG_Scrap_Management_Repo_Solution\\TDSGScrapManagementServices\\TDSGScrapManagementServices\\appsettings.json",
+              "RelativeToolTip": "TDSGScrapManagementServices\\appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAAQAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2025-01-09T15:04:01.993Z",
+              "EditorCaption": ""
             }
           ]
         }

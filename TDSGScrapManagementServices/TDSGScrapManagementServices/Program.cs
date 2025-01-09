@@ -1,4 +1,57 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using TDSGScrapManagement.BusinessLogic.IService;
+using TDSGScrapManagement.BusinessLogic.Service;
+using TDSGScrapManagement.Data.IRepositories;
+using TDSGScrapManagement.Data.Repositories;
+using TDSGScrapManagement.Model;
+
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll",
+        builder => builder.AllowAnyOrigin()
+                          .AllowAnyHeader()
+                          .AllowAnyMethod());
+});
+
+builder.Services.AddScoped<IRoleRepository, RoleRepository>();
+builder.Services.AddScoped<IRoleService, RoleService>();
+
+builder.Services.AddScoped<IAuthRepository, AuthRepository>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+
+builder.Services.AddDbContext<TDSGWarrantyClaimDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+builder.Services.AddTransient(_ => new TDSGWarrantyClaimDbContext(connectionString));
+
+builder.Services.AddDbContext<TDSGMasterDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("MasterConnection")));
+var masterConnectionString = builder.Configuration.GetConnectionString("MasterConnection");
+builder.Services.AddTransient(_ => new TDSGMasterDbContext(masterConnectionString));
+
+builder.Services.AddAuthentication(option =>
+{
+    option.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    option.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(jwtOption =>
+{
+    var key = builder.Configuration.GetValue<string>("JwtConfig:Key");
+    var keyBytes = Encoding.ASCII.GetBytes(key);
+    jwtOption.SaveToken = true;
+    jwtOption.TokenValidationParameters = new TokenValidationParameters
+    {
+        IssuerSigningKey = new SymmetricSecurityKey(keyBytes),
+        ValidateLifetime = true,
+        ValidateAudience = false,
+        ValidateIssuer = false,
+    };
+});
+builder.Services.AddAuthorization();
+
 
 // Add services to the container.
 
@@ -16,6 +69,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseCors("AllowAll");
 app.UseHttpsRedirection();
 
 app.UseAuthorization();
