@@ -24,9 +24,12 @@ builder.Services.AddScoped<IRoleService, RoleService>();
 builder.Services.AddScoped<IAuthRepository, AuthRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
-builder.Services.AddDbContext<TDSGWarrantyClaimDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddScoped<ICategoryMasterService, CategoryMasterService>();
+builder.Services.AddScoped<ICategoryMasterRepository, CategoryMasterRepository>();
+
+builder.Services.AddDbContext<TDSGScrapManagementDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-builder.Services.AddTransient(_ => new TDSGWarrantyClaimDbContext(connectionString));
+builder.Services.AddTransient(_ => new TDSGScrapManagementDbContext(connectionString));
 
 builder.Services.AddDbContext<TDSGMasterDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("MasterConnection")));
 var masterConnectionString = builder.Configuration.GetConnectionString("MasterConnection");

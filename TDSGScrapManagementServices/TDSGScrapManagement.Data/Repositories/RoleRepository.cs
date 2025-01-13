@@ -14,7 +14,7 @@ namespace TDSGScrapManagement.Data.Repositories
         #endregion
 
         #region Constructor
-        public RoleRepository(TDSGWarrantyClaimDbContext context)
+        public RoleRepository(TDSGScrapManagementDbContext context)
             : base(context)
         {
             _sprocRepository = new SprocRepository(context);

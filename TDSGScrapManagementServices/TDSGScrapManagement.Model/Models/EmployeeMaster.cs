@@ -52,5 +52,9 @@ namespace TDSGScrapManagement.Model.Models
         public DateTime? MarriageDate { get; set; }
 
         public DateTime? EmpBirthDate { get; set; }
+
+        public string? EmployeeType { get; set; }
+
+        public bool? IsVendorSync { get; set; }
     }
 }

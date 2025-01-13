@@ -1,8 +1,7 @@
 import axios from "axios";
 
-import { SERVICE_URL } from "../GLOBAL_CONSTANT";
-import { ICustomAxiosConfig } from "../../scrapManagement/api/interface";
-import { showErrorNotification, showSuccessNotification } from "../../scrapManagement/api/notification";
+import { AUTH_TOKEN, SERVICE_URL } from "../GLOBAL_CONSTANT";
+import { showErrorNotification, showSuccessNotification } from "./notification";
 
 const http = axios.create({
   baseURL: SERVICE_URL,
@@ -12,24 +11,34 @@ const http = axios.create({
   },
 });
 
+http.interceptors.request.use((req) => {
+  const token = localStorage.getItem(AUTH_TOKEN);
+  if (token) {
+    req.headers.Authorization = `Bearer ${token}`;
+  }
+
+  return req;
+});
+
 http.interceptors.response.use(
   (res) => {
-    //debugger
-    const config: ICustomAxiosConfig = res.config;
-    if (config.SHOW_NOTIFICATION && res.data.Message) {
-      showSuccessNotification(res.data.Message);
+    if (res.data.message) {
+      showSuccessNotification(res.data.message);
     }
 
     return res;
   },
   (res) => {
-    
-    const config: ICustomAxiosConfig = res.config;
-    if ((config.SHOW_NOTIFICATION??true) && res.response?.data?.Message) {
-      showErrorNotification(res.response?.data?.Message);
+    if (res.response?.data?.errorMessage) {
+      showErrorNotification(res.response?.data?.errorMessage);
     }
+
+    if (res.response?.data?.errors && res.response?.data?.title) {
+      showErrorNotification(res.response?.data?.title);
+    }
+
+    throw res;
   }
 );
 
 export default http;
-   

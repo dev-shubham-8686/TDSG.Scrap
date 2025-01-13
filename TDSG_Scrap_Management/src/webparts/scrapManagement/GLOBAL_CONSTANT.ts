@@ -15,36 +15,35 @@ export const StatusColors = {
   na: "Gray",
 };
 
-// TODO: change URLs
-export const WEB_URL = 
-//"https://synopsandbox.sharepoint.com/sites/Training2024"
- "https://synopsandbox.sharepoint.com/sites/e-app-stage"
-//"https://tdsgj.sharepoint.com/sites/e-app-stage"
+// // TODO: change URLs
+ export const WEB_URL = 
+// //"https://synopsandbox.sharepoint.com/sites/Training2024"
+  "https://synopsandbox.sharepoint.com/sites/e-app-stage"
+// //"https://tdsgj.sharepoint.com/sites/e-app-stage"
 
-export const DOCUMENT_LIBRARIES = {
-  Technical_Attachment: "TechnicalSheetDocs",
-  Technical_Attachment__Related_Document: "RelatedDocuments",
-  Technical_Attachment__Outline_Attachment: "OutlineAttachment",
-  Technical_Attchment__Closure_Attachment: "ClosureAttachment",
-  Technical_Attchment__NotificationPdf_Attachment: "NotificationPdf_Attachment"
-};
+// export const DOCUMENT_LIBRARIES = {
+//   Technical_Attachment: "TechnicalSheetDocs",
+//   Technical_Attachment__Related_Document: "RelatedDocuments",
+//   Technical_Attachment__Outline_Attachment: "OutlineAttachment",
+//   Technical_Attchment__Closure_Attachment: "ClosureAttachment",
+//   Technical_Attchment__NotificationPdf_Attachment: "NotificationPdf_Attachment"
+// };
 
-export const SERVICE_URL = 
-  //"http://localhost:5246"
-  "https://localhost:44353"
-  //"https://cellformservice-qa.tdsgj.co.in/"
-  //"https://cellformservice-stage.tdsgj.co.in"
-  //"https://localhost:7190"
- //"https://localhost:7190/api/Technical"
-;
+// export const SERVICE_URL = 
+//   //"http://localhost:5246"
+//   "https://localhost:44353"
+//   //"https://cellformservice-qa.tdsgj.co.in/"
+//   //"https://cellformservice-stage.tdsgj.co.in"
+//   //"https://localhost:7190"
+//  //"https://localhost:7190/api/Technical"
+// ;
 
-//export const TECNICAL_API_SERVICE_URL = "https://localhost:7190/api/Technical";
-export const TECNICAL_API_SERVICE_URL = "https://localhost:44353/api/Technical";
+ export const TECNICAL_API_SERVICE_URL = "https://localhost:44353/api/Technical";
 
-//export const TECNICAL_ROOT_SERVICE_URL = "https://localhost:7190";
-export const TECNICAL_ROOT_SERVICE_URL = "https://localhost:44353";
+// //export const TECNICAL_ROOT_SERVICE_URL = "https://localhost:7190";
+ export const TECNICAL_ROOT_SERVICE_URL = "https://localhost:44353";
 
-export const DATE_FORMAT = "dd-MM-yyyy";
+// export const DATE_FORMAT = "dd-MM-yyyy";
 export const EXCEL_DATE_FORMAT = "YYYY-MM-DD";
 export const DATE_TIME_FORMAT = "DD-MM-YYYY HH:mm:ss";
 export const MY_DATE_TIME_FORMAT = "dd-MM-yyyy HH:mm:ss";
@@ -91,3 +90,16 @@ export const STATUS_COLOUR_CLASS: { [key: string]: string } = {
   Reviewed: "reviewed",
 };
 
+export const SERVICE_URL = "https://localhost:7010";
+
+export const DATE_FORMAT = "DD-MM-YYYY";
+
+export const API_DATE_FORMAT = "YYYY-MM-DD";
+
+export const CRYPTO_PASSWORD = "~wdDf:i<@Xw0Jf|";
+
+export const CRYPTO_SALT = "C9zp/)hxvLI2";
+
+export const CRYPTO_IV = "09a2b3c8d5e6f741";
+
+export const AUTH_TOKEN = "AUTH_TOKEN";

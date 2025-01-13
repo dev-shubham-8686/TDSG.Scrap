@@ -1,22 +1,23 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using TDSGScrapManagement.Model.Models;
 namespace TDSGScrapManagement.Model;
 
-public partial class TDSGWarrantyClaimDbContext : DbContext
+public partial class TDSGScrapManagementDbContext : DbContext
 {
-    public TDSGWarrantyClaimDbContext(string connectionString)
-       : this(new DbContextOptionsBuilder<TDSGWarrantyClaimDbContext>()
+    public TDSGScrapManagementDbContext(string connectionString)
+       : this(new DbContextOptionsBuilder<TDSGScrapManagementDbContext>()
               .UseSqlServer(connectionString, options => options.CommandTimeout(600))
               .Options)
     {
 
     }
 
-    public TDSGWarrantyClaimDbContext()
+    public TDSGScrapManagementDbContext()
         : base()
     {
     }
 
-    public TDSGWarrantyClaimDbContext(DbContextOptions<TDSGWarrantyClaimDbContext> options)
+    public TDSGScrapManagementDbContext(DbContextOptions<TDSGScrapManagementDbContext> options)
         : base(options)
     {
     }
@@ -31,5 +32,8 @@ public partial class TDSGWarrantyClaimDbContext : DbContext
 
         Database.ExecuteSqlRaw("EXECUTE dbo.SPP_TraceExceptionLog @ExceptionMessage, @ExceptionType , @ExceptionStackTrack ,@WebMethodName,@EmployeeId", exMessage, exType, exStackTrace, webMethod, empId);
     }
+
+
+    public DbSet<CategoryMaster> CategoryMasters { get; set; }  
 }
 

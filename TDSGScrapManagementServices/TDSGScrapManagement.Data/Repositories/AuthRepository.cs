@@ -21,7 +21,7 @@ namespace TDSGScrapManagement.Data.Repositories
         #endregion
 
         #region Constructor
-        public AuthRepository(TDSGMasterDbContext masterContext, TDSGWarrantyClaimDbContext context, IConfiguration configuration)
+        public AuthRepository(TDSGMasterDbContext masterContext, TDSGScrapManagementDbContext context, IConfiguration configuration)
         {
             _masterContext = masterContext;
             _sprocRepository = new SprocRepository(context);

@@ -8,9 +8,9 @@ namespace TDSGScrapManagement.Data.Repositories
 {
     public class SprocRepository : ISprocRepository
     {
-        private readonly TDSGWarrantyClaimDbContext _dbContext;
+        private readonly TDSGScrapManagementDbContext _dbContext;
 
-        public SprocRepository(TDSGWarrantyClaimDbContext dbContext)
+        public SprocRepository(TDSGScrapManagementDbContext dbContext)
         {
             _dbContext = dbContext;
         }

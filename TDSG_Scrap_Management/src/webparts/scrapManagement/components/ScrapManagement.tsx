@@ -26,7 +26,6 @@ const ScrapManagement: React.FC<IScrapManagementProps> = ({
   return (
     <WebPartContext.Provider value={context}>
       <QueryClientProvider client={queryClient}>
-        <UserProvider userEmail={userEmail}>
           <ConfigProvider
             theme={{
               token: {
@@ -35,17 +34,27 @@ const ScrapManagement: React.FC<IScrapManagementProps> = ({
               },
             }}
           >
+            <UserProvider userEmail={userEmail}>
             <HashRouter>
               <Routes>
                 <Route path="/" element={<ScrapListingMain />} />
-                <Route path="/form/create" element={<ScrapTicketMain isViewMode={false} />} />
-                <Route path="/form/edit/:id" element={<ScrapTicketMain isViewMode={false} />} />
-                <Route path="/form/view/:id" element={<ScrapTicketMain isViewMode={true} />} />
+                <Route
+                  path="/form/create"
+                  element={<ScrapTicketMain isViewMode={false} />}
+                />
+                <Route
+                  path="/form/edit/:id"
+                  element={<ScrapTicketMain isViewMode={false} />}
+                />
+                <Route
+                  path="/form/view/:id"
+                  element={<ScrapTicketMain isViewMode={true} />}
+                />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </HashRouter>
+            </UserProvider>
           </ConfigProvider>
-        </UserProvider>
       </QueryClientProvider>
     </WebPartContext.Provider>
   );
