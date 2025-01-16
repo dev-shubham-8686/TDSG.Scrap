@@ -27,6 +27,9 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ICategoryMasterService, CategoryMasterService>();
 builder.Services.AddScoped<ICategoryMasterRepository, CategoryMasterRepository>();
 
+builder.Services.AddScoped<IScrapMasterRepository, ScrapMasterRepository>();
+builder.Services.AddScoped<IScrapMasterService, ScrapMasterService>();
+
 builder.Services.AddDbContext<TDSGScrapManagementDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddTransient(_ => new TDSGScrapManagementDbContext(connectionString));

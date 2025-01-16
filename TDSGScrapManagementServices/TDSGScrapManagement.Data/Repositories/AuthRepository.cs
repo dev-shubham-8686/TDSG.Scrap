@@ -41,12 +41,14 @@ namespace TDSGScrapManagement.Data.Repositories
                     return null;
                 }
 
+                #region No Use
                 //var command = _sprocRepository
                 //    .GetStoredProcedure(StoreProcedureNamesEnum.SPP_GetUserRole.ToString())
                 //    .WithSqlParams(("@employeeId", employee.EmployeeID));
 
                 //var userRole = await command.ExecuteStoredProcedureAsync<RoleMasterModal>();
                 //var role = userRole[0];
+                #endregion
 
                 // Retrieve the role using LINQ to join tables
                 var role = (from userRoleMaster in _sprocRepository.UserRoleMasters
@@ -116,10 +118,8 @@ namespace TDSGScrapManagement.Data.Repositories
             }
             catch(Exception ex)
             {
-                
+                return null;
             }
-
-            return null;
         }
         #endregion
     }

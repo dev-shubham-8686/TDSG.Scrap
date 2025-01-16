@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using TDSGScrapManagement.Model.Create;
 using TDSGScrapManagement.Model.Models;
 namespace TDSGScrapManagement.Model;
 
@@ -34,10 +35,36 @@ public partial class TDSGScrapManagementDbContext : DbContext
     }
 
 
+    public virtual DbSet<GeneratScrapMaster_ScrapTicketNo_Result> GeneratScrapMaster_ScrapTicketNo_Results { get; set; }
+
     public virtual DbSet<RoleMaster> RoleMasters { get; set; }
 
     public virtual DbSet<UserRoleMaster> UserRoleMasters { get; set; }
 
     public virtual DbSet<CategoryMaster> CategoryMasters { get; set; }  
+
+    public virtual DbSet<SubCategoryMaster> SubCategoryMasters { get; set; }
+
+    public virtual DbSet<MaterialTypeMaster> MaterialTypeMasters { get; set; }
+
+    public virtual DbSet<MovementTypeMaster> MovementTypeMasters { get; set; }
+
+    public virtual DbSet<PlantCodeMaster> PlantCodeMasters { get; set; }
+
+    public virtual DbSet<ProductLineMaster> ProductLineMasters { get; set; }
+
+    public virtual DbSet<SAPMaster> SAPMaster { get; set; }
+
+    public virtual DbSet<UOMMaster> UOMMaster { get; set; }
+
+    public virtual DbSet<ScrapMaster> ScrapMaster { get; set; }
+
+    public virtual DbSet<ScrapMasterDetails> ScrapMasterDetails { get; set; }
+
+    public virtual DbSet<ReUseScrapMasterDetails> ReUseScrapMasterDetails { get; set; }
+
+    public virtual DbSet<ScrapMasterAttachment> ScrapMasterAttachments { get; set; }
+
+    public virtual DbSet<ScrapMasterDetailsAttachment> ScrapMasterDetailsAttachments { get; set; }
 }
 

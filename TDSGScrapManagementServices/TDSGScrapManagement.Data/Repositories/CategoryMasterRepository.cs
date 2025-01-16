@@ -22,11 +22,12 @@ namespace TDSGScrapManagement.Data.Repositories
         {
             _context = context;
         }
+        #endregion
 
         public async Task<IEnumerable<CategoryMaster>> GetAllAsync()
         {
             return await _context.CategoryMasters.ToListAsync();
         }
-        #endregion
+       
     }
 }

@@ -1,0 +1,178 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using TDSGScrapManagement.Model.Create;
+
+namespace TDSGScrapManagement.Model.View
+{
+    public class ScrapMasterViewModel
+    {
+        public int ScrapId { get; set; }
+
+        public string? ScrapTicketNo { get; set; }
+
+        public string? RequestBy { get; set; }
+
+        public int? DivisionId { get; set; }
+
+        public int? DepartmentId { get; set; }
+
+        public int? MovementTypeId { get; set; }
+
+        public int? CategoryId { get; set; }
+
+        public int? SubCategoryId { get; set; }
+
+        public int? PlantCodeId { get; set; }
+
+        public int? PlantNameId { get; set; }
+
+        public int? ProductionLineId { get; set; }
+
+        public int? MaterialTypeId { get; set; }
+
+        public string? GlCode { get; set; }
+
+        public string? CostCenter { get; set; }
+
+        public string? Comments { get; set; }
+
+        public bool? IsReUseMaterial { get; set; }
+
+        public bool? IsReadAttachedDoc { get; set; }
+
+        public string? Status { get; set; }
+
+        public bool? IsSubmit { get; set; }
+
+        public int? UserId { get; set; }
+
+        public List<ScrapMasterAttachmentView> ScrapMasterAttachmentView { get; set; } = new();
+
+        public List<ScrapMasterDetailsView> ScrapMasterDetailsView { get; set; } = new();
+
+        public List<ReUseScrapMasterDetailsView> ReUseScrapMasterDetailsView { get; set; } = new();
+    }
+
+    public class ScrapMasterAttachmentView
+    {
+        public int ScrapAttachmentId { get; set; }
+
+        public int? ScrapId { get; set; }
+
+        public string? DocumentName { get; set; }
+
+        public string? DocumentFilePath { get; set; }
+    }
+
+    public class ScrapMasterDetailsView
+    {
+        public int ScrapDetailsId { get; set; }
+
+        public int? ScrapId { get; set; }
+
+        public string? Description { get; set; }
+
+        public string? MaterialCode { get; set; }
+
+        public double? Quantity { get; set; }
+
+        public int? UOMId { get; set; }
+
+        public int? SAPAreaId { get; set; }
+
+        public string? GlCode { get; set; }
+        public string? Memo { get; set; }
+
+    }
+
+    public class ReUseScrapMasterDetailsView
+    {
+        public int ReUseScrapDetailsId { get; set; }
+
+        public int? ScrapId { get; set; }
+
+        public string? Description { get; set; }
+
+        public string? MaterialCode { get; set; }
+
+        public double? Quantity { get; set; }
+
+        public int? UOMId { get; set; }
+
+        public int? SAPAreaId { get; set; }
+
+        public string? GlCode { get; set; }
+        public string? Memo { get; set; }
+    }
+
+
+
+    public class GetScrapMasterSelectionViewModel
+    {
+        public List<CategoryMasterSelView> CategoryMasterSelView { get; set; } = new();
+
+        public List<SubCategoryMasterSelView> SubCategoryMasterSelView { get; set; } = new();
+
+        public List<MaterialTypeMasterSelView> MaterialTypeMasterSelView { get; set; } = new();
+
+        public List<PlantCodeMasterSelView> PlantCodeMasterSelView { get; set; } = new();
+
+        public List<ProductLineMasterSelView> ProductLineMasterSelView { get; set; } = new();
+
+    }
+
+    public class CategoryMasterSelView
+    {
+        public int CategoryId { get; set; } 
+
+        public string? CategoryName { get; set; }
+
+    }
+
+    public class SubCategoryMasterSelView
+    {
+        public int SubCategoryId { get; set; }
+
+        public int? CategoryId { get; set; }
+
+        public string? SubCategoryName { get; set; }
+    }
+
+    public class MaterialTypeMasterSelView { 
+    
+        public int MaterialTypeId { get; set; }
+
+        public string? MaterialTypeName { get; set; }
+
+    }
+
+    public class MovementTypeMasterSelView
+    {
+
+        public int MovementTypeId { get; set; } 
+
+        public string? MovementTypeName { get;set; }
+
+    }
+
+    public class PlantCodeMasterSelView { 
+    
+        public int PlantCodeId { get; set; }
+
+        public string? PlantCodeName { get;set; }
+
+        public string? PlantCode { get; set; }
+    }
+
+    public class ProductLineMasterSelView
+    {
+        public int ProductLineId { get; set; }  
+
+        public string? ProductLineName { get; set; }
+
+        public string? ProductLineCode { get; set; }
+    }
+}

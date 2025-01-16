@@ -16,6 +16,7 @@ const { Option } = Select;
 import { v4 as uuidv4 } from "uuid"; // For generating unique IDs
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { UserContext } from "../../../context/userContext";
 
 const ScrapTicketForm: React.FC<any> = ({
   form,
@@ -24,11 +25,27 @@ const ScrapTicketForm: React.FC<any> = ({
   scrapDetailv2,
   setScrapDetailsv2,
 }) => {
+
+  const user = React.useContext(UserContext);
+  console.log(user);
+
   const data = {
-    RequestNumber: "",
-    Requestor: "Shubham",
-    Division: "",
-    Department: "",
+    ScrapTicketNo: "",
+    Requestor: user?.employeeName,
+    Division: user?.employeeDivision,
+    Department: user?.employeeDepartment,
+    MovementTypeId: "",
+    CategoryId: "",
+    SubCategoryId: "",
+    PlantCodeId: "",
+    PlantNameId: "",
+    ProductionLineId: "",
+    MaterialTypeId: "",
+    GlCode: "",
+    CostCenter: "",
+    Comments: "",
+    IsReUseMaterial: false,
+    IsReadAttachedDoc: false,
     MovementType: [
       { Id: 1, title: "First" },
       { Id: 2, title: "Second" },
@@ -63,11 +80,7 @@ const ScrapTicketForm: React.FC<any> = ({
       { Id: 1, title: "First" },
       { Id: 2, title: "Second" },
       { Id: 3, title: "Third" },
-    ],
-    GlCode: "",
-    CostCenter: "",
-    ScrapTicketNo: "",
-    Comments: "",
+    ],  
     Rm_ReUse: false,
     Read_Attached_Doc: false,
   };

@@ -7,7 +7,7 @@ namespace TDSGScrapManagement.Model.Models;
 public partial class RoleMaster
 {
     [Key]
-    public int? RoleId { get; set; }
+    public int RoleId { get; set; }
 
     public string? RoleName { get; set; }
 

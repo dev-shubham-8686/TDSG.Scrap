@@ -1,0 +1,31 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using TDSGScrapManagement.Model.Create;
+using TDSGScrapManagement.Model.View;
+
+namespace TDSGScrapManagement.Data.IRepositories
+{
+    public interface IScrapMasterRepository
+    {
+       Task<string> GetScrapMasterListByUser(int createdBy, int skip, int take, string order, string orderBy, string searchColumn, string searchValue);
+
+       Task<ScrapMasterViewModel> GetScrapMasterById(int ScrapId);
+
+       Task<ScrapMasterAddOrUpdateDto> ScrapMasterAddOrUpdate(ScrapMasterAddOrUpdateDto scrapMasterAddOrUpdateDto);
+
+       Task<bool> ScrapMasterDelete(int ScrapId);
+
+       Task<GetScrapMasterSelectionViewModel> GetScrapMasterSelection();
+
+       Task<List<ScrapMasterAttachmentView>> AddScrapMasterAttchment(ScrapMasterAttachmentAdd scrapMasterAttachmentAdd, int UserId);
+
+       Task<bool> DeleteScrapMasterAttchment(int ScrapAttachmentId);
+
+       Task<bool> DeleteScrapDetails(int ScrapDetailsId);
+
+       Task<bool> DeleteReUseScrapDetails(int ReUseScrapDetailsId);
+    }
+}

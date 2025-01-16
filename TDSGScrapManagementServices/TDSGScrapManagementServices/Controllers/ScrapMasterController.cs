@@ -1,0 +1,217 @@
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using TDSGScrapManagement.BusinessLogic.IService;
+using TDSGScrapManagement.Data.IRepositories;
+using TDSGScrapManagement.Model.Common;
+using TDSGScrapManagement.Model.Create;
+
+namespace TDSGScrapManagementServices.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class ScrapMasterController : ControllerBase
+    {
+        private readonly IScrapMasterService _scrapMasterService;
+
+        public ScrapMasterController(IScrapMasterService scrapMasterService)
+        {
+            _scrapMasterService = scrapMasterService;
+        }
+
+
+        [HttpGet("GetScrapMasterListByUser")]
+        public async Task<IActionResult> GetScrapMasterListByUser(int createdBy, int skip, int take, string order = "", string orderBy = "", string searchColumn = "", string searchValue = "")
+        {
+            try
+            {
+                var response = new ResponseModel();
+
+                var data = await _scrapMasterService.GetScrapMasterListByUser(createdBy, skip, take, order, orderBy, searchColumn, searchValue);
+
+                response.Data = data;
+
+                return Ok(response);
+            }
+            catch(Exception ex)
+            {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+
+            
+        }
+
+        [HttpGet("GetScrapMasterById")]
+        public async Task<IActionResult> GetScrapMasterById(int ScrapId)
+        {
+            
+
+            try
+            {
+                var response = new ResponseModel();
+
+                var getScrapMaster = await _scrapMasterService.GetScrapMasterById(ScrapId);
+
+                response.Data = getScrapMaster;
+
+                return Ok(response);
+            }
+            catch(Exception ex)
+            {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+
+        }
+
+        [HttpPost("ScrapMasterAddOrUpdate")]
+        public async Task<IActionResult> ScrapMasterAddOrUpdate(ScrapMasterAddOrUpdateDto scrapMasterAddOrUpdateDto)
+        {
+            
+            try
+            {
+                var response = new ResponseModel();
+
+                var getScrapMaster = await _scrapMasterService.ScrapMasterAddOrUpdate(scrapMasterAddOrUpdateDto);
+
+                response.Data = getScrapMaster;
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+        }
+
+        [HttpDelete("ScrapMasterDelete")]
+        public async Task<IActionResult> ScrapMasterDelete(int ScrapId)
+        {
+           
+
+            try
+            {
+                var response = new ResponseModel();
+
+                var scrapMasterDelete = await _scrapMasterService.ScrapMasterDelete(ScrapId);
+
+                response.Data = scrapMasterDelete;
+
+                return Ok(response);
+            }
+
+            catch (Exception ex)
+            {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+
+        }
+
+        [HttpGet("GetScrapMasterSelection")]
+        public async Task<IActionResult> GetScrapMasterSelection()
+        {
+            
+            try
+            {
+                var response = new ResponseModel();
+
+                var getScrapMasterSel = await _scrapMasterService.GetScrapMasterSelection();
+
+                response.Data = getScrapMasterSel;
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+
+        }
+
+        [HttpDelete("DeleteScrapMasterAttchment")]
+        public async Task<IActionResult> DeleteScrapMasterAttchment(int ScrapAttachmentId)
+        {
+
+            try
+            {
+                var response = new ResponseModel();
+
+                var deleteScrapMasterAttchment = await _scrapMasterService.DeleteScrapMasterAttchment(ScrapAttachmentId);
+
+                response.Data = deleteScrapMasterAttchment;
+
+                return Ok(response);
+            }
+
+            catch (Exception ex)
+            {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+
+        }
+
+        [HttpDelete("DeleteScrapDetails")]
+        public async Task<IActionResult> DeleteScrapDetails(int ScrapDetailsId)
+        {
+
+
+            try
+            {
+                var response = new ResponseModel();
+
+                var deleteScrapDetails = await _scrapMasterService.DeleteScrapDetails(ScrapDetailsId);
+
+                response.Data = deleteScrapDetails;
+
+                return Ok(response);
+            }
+
+            catch (Exception ex)
+            {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+
+        }
+
+        [HttpDelete("DeleteReUseScrapDetails")]
+        public async Task<IActionResult> DeleteReUseScrapDetails(int ReUseScrapDetailsId)
+        {
+
+
+            try
+            {
+                var response = new ResponseModel();
+
+                var deleteReUseScrapDetails = await _scrapMasterService.DeleteReUseScrapDetails(ReUseScrapDetailsId);
+
+                response.Data = deleteReUseScrapDetails;
+
+                return Ok(response);
+            }
+
+            catch (Exception ex)
+            {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+
+        }
+
+        [HttpPost("AddScrapMasterAttchment")]
+        public async Task<IActionResult> AddScrapMasterAttchment(int UserId, ScrapMasterAttachmentAdd scrapMasterAttachmentAdd)
+        {
+
+            try
+            {
+                var response = new ResponseModel();
+
+                var addScrapMasterAttchment = await _scrapMasterService.AddScrapMasterAttchment(scrapMasterAttachmentAdd, UserId);
+
+                response.Data = addScrapMasterAttchment;
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+        }
+    }
+}

@@ -8,7 +8,7 @@ namespace TDSGWarrantyClaimServices.Controllers
     [Authorize]
     [Route("api/categotymaster")]
     [ApiController]
-    public class CategoryMasterController: Controller
+    public class CategoryMasterController: ControllerBase
     {
         #region Properties
         private readonly ICategoryMasterService _categoryMasterService;
@@ -22,16 +22,16 @@ namespace TDSGWarrantyClaimServices.Controllers
         #endregion
 
         [HttpGet]
-        public async Task<IResult> GeAllAsync()
+        public async Task<IActionResult> GeAllAsync()
         {
             try
             {
                 var result = await _categoryMasterService.GetAllAsync();
-                return Results.Ok(result);
+                return Ok(result);
             }
             catch (Exception ex)
             {
-                return Results.BadRequest(ResponseModel.ErrorResponse(ex.Message));
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
         }
     }
