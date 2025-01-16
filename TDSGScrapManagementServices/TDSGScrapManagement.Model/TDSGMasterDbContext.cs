@@ -23,6 +23,10 @@ public partial class TDSGMasterDbContext : DbContext
 
     public virtual DbSet<EmployeeMaster> EmployeeMasters { get; set; }
 
+    public virtual DbSet<DepartmentMaster> DepartmentMasters { get; set; }
+
+    public virtual DbSet<DivisionMaster> DivisionMasters { get; set; }
+
     public virtual DbSet<AuthSession> AuthSessions { get; set; }
 }
 

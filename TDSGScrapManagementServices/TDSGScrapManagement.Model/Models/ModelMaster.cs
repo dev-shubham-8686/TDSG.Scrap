@@ -1,7 +1,10 @@
-﻿namespace TDSGScrapManagement.Model.Models;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace TDSGScrapManagement.Model.Models;
 
 public partial class ModelMaster
 {
+    [Key]
     public int ModelId { get; set; }
 
     public string ModelName { get; set; }

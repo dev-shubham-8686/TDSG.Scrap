@@ -55,8 +55,13 @@
 //   SHOW_NOTIFICATION?: boolean;
 // }
 export interface IUser {
-  email: string;
   employeeId: number;
   employeeName: string;
+  roleCode: string;
+  email: string;
+  employeeDepartment: string;
+  employeeDivision: string;
   token: string;
+  DepartmentId: number;
+  DivisionId: number;
 }

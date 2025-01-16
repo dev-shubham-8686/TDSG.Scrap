@@ -34,6 +34,10 @@ public partial class TDSGScrapManagementDbContext : DbContext
     }
 
 
-    public DbSet<CategoryMaster> CategoryMasters { get; set; }  
+    public virtual DbSet<RoleMaster> RoleMasters { get; set; }
+
+    public virtual DbSet<UserRoleMaster> UserRoleMasters { get; set; }
+
+    public virtual DbSet<CategoryMaster> CategoryMasters { get; set; }  
 }
 

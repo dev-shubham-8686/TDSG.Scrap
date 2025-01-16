@@ -30,6 +30,7 @@ const MyPendingReqTab: React.FC = () => {
   });
   const [sorter, setSorter] = React.useState({ order: "", orderBy: "" });
   const user = React.useContext(UserContext);
+  console.log(user?.email);
   const [visible, setVisible] = React.useState(false);
   const [revisonLoading, setRevisonLoading] = React.useState(false);
   const [comment, setComment] = React.useState("");

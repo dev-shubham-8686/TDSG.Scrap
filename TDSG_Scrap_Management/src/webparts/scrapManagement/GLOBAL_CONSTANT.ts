@@ -38,10 +38,10 @@ export const StatusColors = {
 //  //"https://localhost:7190/api/Technical"
 // ;
 
- export const TECNICAL_API_SERVICE_URL = "https://localhost:44353/api/Technical";
+ export const TECNICAL_API_SERVICE_URL = "https://localhost:7010/api/Technical";
 
 // //export const TECNICAL_ROOT_SERVICE_URL = "https://localhost:7190";
- export const TECNICAL_ROOT_SERVICE_URL = "https://localhost:44353";
+ export const TECNICAL_ROOT_SERVICE_URL = "https://localhost:7010";
 
 // export const DATE_FORMAT = "dd-MM-yyyy";
 export const EXCEL_DATE_FORMAT = "YYYY-MM-DD";

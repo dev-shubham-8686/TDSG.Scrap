@@ -1,7 +1,10 @@
-﻿namespace TDSGScrapManagement.Model.Models;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace TDSGScrapManagement.Model.Models;
 
 internal class UserMaster
 {
+    [Key]
     public int UserId { get; set; }
 
     public string FirstName { get; set; }

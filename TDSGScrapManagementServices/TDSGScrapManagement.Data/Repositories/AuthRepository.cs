@@ -9,6 +9,7 @@ using TDSGScrapManagement.Data.IRepositories;
 using TDSGScrapManagement.Model.View;
 using static TDSGScrapManagement.Model.Common.Enums;
 using TDSGScrapManagement.Model;
+using TDSGScrapManagement.Model.Models;
 
 namespace TDSGScrapManagement.Data.Repositories
 {
@@ -16,7 +17,7 @@ namespace TDSGScrapManagement.Data.Repositories
     {
         #region Properties
         private readonly TDSGMasterDbContext _masterContext;
-        private readonly ISprocRepository _sprocRepository;
+        private readonly TDSGScrapManagementDbContext _sprocRepository;
         private readonly IConfiguration _configuration;
         #endregion
 
@@ -24,7 +25,7 @@ namespace TDSGScrapManagement.Data.Repositories
         public AuthRepository(TDSGMasterDbContext masterContext, TDSGScrapManagementDbContext context, IConfiguration configuration)
         {
             _masterContext = masterContext;
-            _sprocRepository = new SprocRepository(context);
+            _sprocRepository = context;
             _configuration = configuration;
         }
         #endregion
@@ -32,47 +33,93 @@ namespace TDSGScrapManagement.Data.Repositories
         #region public method
         public async Task<UserModel> Login(string email)
         {
-            var employee = _masterContext.EmployeeMasters.Where(x => x.Email == email && x.IsActive).FirstOrDefault();
-            if (employee == null)
+            try
             {
-                return null;
-            }
-
-            var command = _sprocRepository
-                .GetStoredProcedure(StoreProcedureNamesEnum.SPP_GetUserRole.ToString())
-                .WithSqlParams(("@employeeId", employee.EmployeeID));
-
-            var userRole = await command.ExecuteStoredProcedureAsync<RoleMasterModal>();
-            var role = userRole[0];
-
-            var key = _configuration.GetValue<string>("JwtConfig:Key");
-            var keyBytes = Encoding.UTF8.GetBytes(key);
-            var tokenHandler = new JwtSecurityTokenHandler();
-            var tokenDescriptor = new SecurityTokenDescriptor
-            {
-                Subject = new ClaimsIdentity(new Claim[]
+                var employee = _masterContext.EmployeeMasters.Where(x => x.Email == email && x.IsActive).FirstOrDefault();
+                if (employee == null)
                 {
+                    return null;
+                }
+
+                //var command = _sprocRepository
+                //    .GetStoredProcedure(StoreProcedureNamesEnum.SPP_GetUserRole.ToString())
+                //    .WithSqlParams(("@employeeId", employee.EmployeeID));
+
+                //var userRole = await command.ExecuteStoredProcedureAsync<RoleMasterModal>();
+                //var role = userRole[0];
+
+                // Retrieve the role using LINQ to join tables
+                var role = (from userRoleMaster in _sprocRepository.UserRoleMasters
+                            join roleMaster in _sprocRepository.RoleMasters on userRoleMaster.RoleId equals roleMaster.RoleId
+                            where userRoleMaster.EmployeeId == employee.EmployeeID
+                            select new
+                            {
+                                RoleId = roleMaster.RoleId,
+                                RoleName = roleMaster.RoleName,
+                                RoleCode = roleMaster.RoleCode
+                            }).FirstOrDefault();
+
+                if (role == null)
+                {
+                    return null;
+                }
+
+                var empDeptData = (from dept in _masterContext.DepartmentMasters
+                                   join division in _masterContext.DivisionMasters on dept.DivisionID equals division.DivisionID
+                                   where dept.DepartmentID == employee.DepartmentID
+                                   select new
+                                   {
+                                       DepartmentName = dept.Name,
+                                       DivisionName = division.Name,
+                                       DepartmentId = dept.DepartmentID,
+                                       DivisionId = dept.DivisionID
+                                   }).FirstOrDefault();
+
+                if(empDeptData == null)
+                {
+                    return null;
+                }
+
+                var key = _configuration.GetValue<string>("JwtConfig:Key");
+                var keyBytes = Encoding.UTF8.GetBytes(key);
+                var tokenHandler = new JwtSecurityTokenHandler();
+                var tokenDescriptor = new SecurityTokenDescriptor
+                {
+                    Subject = new ClaimsIdentity(new Claim[]
+                    {
                     new Claim(ClaimTypes.Name, employee.EmployeeID.ToString()),
                     new Claim(ClaimTypes.Email, employee.Email),
                     new Claim(ClaimTypes.Role, role.RoleCode)
-                }),
-                Expires = DateTime.UtcNow.AddMinutes(30),
-                SigningCredentials = new SigningCredentials(
-                                      new SymmetricSecurityKey(keyBytes),
-                                      SecurityAlgorithms.HmacSha256Signature),
-                // Audience = _configuration.GetValue<string>("JwtConfig:Audience"),
-                // Issuer = _configuration.GetValue<string>("JwtConfig:Issuer"),
-            };
-            var token = tokenHandler.CreateToken(tokenDescriptor);
+                    }),
+                    Expires = DateTime.UtcNow.AddMinutes(30),
+                    SigningCredentials = new SigningCredentials(
+                                          new SymmetricSecurityKey(keyBytes),
+                                          SecurityAlgorithms.HmacSha256Signature),
+                    // Audience = _configuration.GetValue<string>("JwtConfig:Audience"),
+                    // Issuer = _configuration.GetValue<string>("JwtConfig:Issuer"),
+                };
+                var token = tokenHandler.CreateToken(tokenDescriptor);
 
-            return new UserModel()
+                return new UserModel()
+                {
+                    EmployeeId = employee.EmployeeID,
+                    EmployeeName = employee.EmployeeName,
+                    RoleCode = role.RoleCode,
+                    Email = employee.Email,
+                    Token = tokenHandler.WriteToken(token),
+                    EmployeeDepartment = empDeptData.DepartmentName,
+                    EmployeeDivision = empDeptData.DivisionName,
+                    DepartmentId = empDeptData.DepartmentId,
+                    DivisionId = empDeptData.DivisionId
+                };
+
+            }
+            catch(Exception ex)
             {
-                UserId = employee.EmployeeID,
-                UserName = employee.EmployeeName,
-                RoleCode = role.RoleCode,
-                Email = employee.Email,
-                Token = tokenHandler.WriteToken(token)
-            };
+                
+            }
+
+            return null;
         }
         #endregion
     }

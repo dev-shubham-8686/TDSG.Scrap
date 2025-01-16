@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace TDSGScrapManagement.Model.Models
 {
     [Table("EmployeeMaster")]
-    public class EmployeeMaster
+    public partial class EmployeeMaster
     {
         [Key]
         public int EmployeeID { get; set; }
