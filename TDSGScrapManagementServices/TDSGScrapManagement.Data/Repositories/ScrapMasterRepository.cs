@@ -194,7 +194,7 @@ namespace TDSGScrapManagement.Data.Repositories
                     var objs = scrapMasterAddOrUpdateDto.ScrapMasterAttachmentAdds.Select(c => new ScrapMasterAttachment
                     {
                         DocumentName = c.DocumentName,
-                        DocumentFilePath = $"/ScrapDocs/dir-{ScrapId}/MasterAttachments/{c.DocumentName}",
+                        DocumentFilePath = $"/ScrapDocs/scrap_dir_{ScrapId}/MasterAttachments/{c.DocumentName}",
                         ScrapId = ScrapId,
                         IsDeleted = false,
                         CreatedAt = DateTime.Now,
@@ -282,7 +282,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 var objs = scrapMasterAddOrUpdateDto.ScrapMasterAttachmentAdds.Select(c => new ScrapMasterAttachment
                 {
                     DocumentName = c.DocumentName,
-                    DocumentFilePath = $"/ScrapDocs/dir-{ScrapId}/MasterAttachments/{c.DocumentName}",
+                    DocumentFilePath = $"/ScrapDocs/scrap_dir_{ScrapId}/MasterAttachments/{c.DocumentName}",
                     ScrapId = ScrapId,
                     IsDeleted = false,
                     CreatedAt = DateTime.Now,
@@ -460,6 +460,27 @@ namespace TDSGScrapManagement.Data.Repositories
                 MaterialTypeName = c.MaterialTypeName
             }).ToListAsync();
 
+            data.MovementTypeMasterSelView = await _context.MovementTypeMasters.Select(c => new MovementTypeMasterSelView
+            {
+                MovementTypeId = c.MovementTypeId,
+                MovementTypeName = c.MovementTypeName
+            }).ToListAsync();
+
+
+            data.SAPMasterSelView = await _context.SAPMaster.Select(c => new SAPMasterSelView
+            {
+               SAPId = c.SAPId,
+               SAPName = c.SAPName
+
+            }).ToListAsync();
+
+            data.UOMMasterSelView = await _context.UOMMaster.Select(c => new UOMMasterSelView
+            {
+                UOMId = c.UOMId,
+                UOMName = c.UOMName
+
+            }).ToListAsync();
+
             return data;
         }
 
@@ -477,7 +498,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 var newScrapMasterAttchment = new ScrapMasterAttachment()
                 {
                     DocumentName = scrapMasterAttachmentAdd.DocumentName,
-                    DocumentFilePath = $"/ScrapDocs/dir-{getScrapMaster.ScrapId}/MasterAttachments/{scrapMasterAttachmentAdd.DocumentName}",
+                    DocumentFilePath = $"/ScrapDocs/scrap_dir_{getScrapMaster.ScrapId}/MasterAttachments/{scrapMasterAttachmentAdd.DocumentName}",
                     ScrapId = getScrapMaster.ScrapId,
                     IsDeleted = false,
                     CreatedAt = DateTime.Now,

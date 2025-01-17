@@ -62,6 +62,6 @@ export interface IUser {
   employeeDepartment: string;
   employeeDivision: string;
   token: string;
-  DepartmentId: number;
-  DivisionId: number;
+  departmentId: number;
+  divisionId: number;
 }

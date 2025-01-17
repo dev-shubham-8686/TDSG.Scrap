@@ -1,0 +1,79 @@
+import { useQuery } from "@tanstack/react-query";
+
+import http from "../http";
+//import { GET_MODELS } from "../../../URLs";
+
+export interface IGetScrapMasterSelectionViewModel {
+  CategoryMasterSelView: CategoryMasterSelView[];
+  SubCategoryMasterSelView: SubCategoryMasterSelView[];
+  MaterialTypeMasterSelView: MaterialTypeMasterSelView[];
+  PlantCodeMasterSelView: PlantCodeMasterSelView[];
+  ProductLineMasterSelView: ProductLineMasterSelView[];
+  MovementTypeMasterSelView: MovementTypeMasterSelView[];
+  SAPMasterSelView: SAPMasterSelView[];
+  UOMMasterSelView: UOMMasterSelView[];
+}
+
+export interface CategoryMasterSelView {
+  CategoryId: number;
+  CategoryName?: string | null;
+}
+
+export interface SubCategoryMasterSelView {
+  SubCategoryId: number;
+  CategoryId?: number | null;
+  SubCategoryName?: string | null;
+}
+
+export interface MaterialTypeMasterSelView {
+  MaterialTypeId: number;
+  MaterialTypeName?: string | null;
+}
+
+export interface MovementTypeMasterSelView {
+  MovementTypeId: number;
+  MovementTypeName?: string | null;
+}
+
+export interface PlantCodeMasterSelView {
+  PlantCodeId: number;
+  PlantCodeName?: string | null;
+  PlantCode?: string | null;
+}
+
+export interface ProductLineMasterSelView {
+  ProductLineId: number;
+  ProductLineName?: string | null;
+  ProductLineCode?: string | null;
+}
+
+export interface MovementTypeMasterSelView {
+  MovementTypeId: number;
+  MovementTypeName?: string | null;
+}
+
+export interface SAPMasterSelView {
+  SAPId: number;
+  SAPName?: string | null;
+}
+
+export interface UOMMasterSelView {
+  UOMId: number;
+  UOMName?: string | null;
+}
+
+const getScrapMasterSelection = async () => {
+  const response = await http.get<{ Data: IGetScrapMasterSelectionViewModel }>(
+    "/api/ScrapMaster/GetScrapMasterSelection"
+  );
+  return response.data.Data;
+};
+
+const useScrapMasterSelection = () =>
+  useQuery<IGetScrapMasterSelectionViewModel>({
+    queryKey: ["_getScrapMasterSelection"],
+    queryFn: getScrapMasterSelection,
+    refetchOnWindowFocus: false,
+  });
+
+export default useScrapMasterSelection;

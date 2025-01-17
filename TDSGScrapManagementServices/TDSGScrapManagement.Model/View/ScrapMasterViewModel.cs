@@ -122,6 +122,12 @@ namespace TDSGScrapManagement.Model.View
 
         public List<ProductLineMasterSelView> ProductLineMasterSelView { get; set; } = new();
 
+        public List<MovementTypeMasterSelView> MovementTypeMasterSelView { get; set; } = new();
+
+        public List<SAPMasterSelView> SAPMasterSelView { get; set; } = new();
+
+        public List<UOMMasterSelView> UOMMasterSelView { get; set; } = new();
+
     }
 
     public class CategoryMasterSelView
@@ -174,5 +180,21 @@ namespace TDSGScrapManagement.Model.View
         public string? ProductLineName { get; set; }
 
         public string? ProductLineCode { get; set; }
+    }
+
+    public class SAPMasterSelView
+    {
+        public int SAPId { get; set; }
+
+        public string? SAPName { get; set; }
+
+        
+    }
+
+    public class UOMMasterSelView
+    {
+        public int UOMId { get; set; }
+
+        public string? UOMName { get; set; }
     }
 }

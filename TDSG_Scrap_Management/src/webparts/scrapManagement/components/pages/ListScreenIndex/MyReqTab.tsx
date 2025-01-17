@@ -1,8 +1,9 @@
 import Table, { ColumnsType, TablePaginationConfig } from "antd/es/table";
 import * as React from "react";
-import { Button, Input, Modal, Spin } from "antd";
+import { Button, Input, Modal, notification, Spin } from "antd";
 import { CloseOutlined, SearchOutlined } from "@ant-design/icons";
 import {
+  faEdit,
   faEye,
   faFileExport,
   faRecycle,
@@ -13,8 +14,11 @@ import { useNavigate } from "react-router-dom";
 import { technicalReopen } from "../../../api/technicalInstructionApi";
 import displayjsx from "../../../utils/displayjsx";
 import { UserContext } from "../../../context/userContext";
+import { getScrapMasterListByUser } from "../../../api/query/getScrapMasterListByUser";
+import { STATUS_COLOUR_CLASS } from "../../../GLOBAL_CONSTANT";
+import { displayRequestStatus } from "../../../utils/utility";
 
-const MyPendingReqTab: React.FC = () => {
+const MyReqTab: React.FC = () => {
   const navigate = useNavigate();
   const [searchText, setSearchText] = React.useState<string>("");
   const [data, setData] = React.useState<any[]>([]);
@@ -38,24 +42,28 @@ const MyPendingReqTab: React.FC = () => {
   const [selectedRowKeys, setSelectedRowKeys] = React.useState([]);
   const loadData = React.useCallback((params: any) => {
     setLoading(true);
-    let resultData = [
-      {
-        Sc: "1",
-        Requestor: "Shubham",
-        Division: "DIV1",
-        Department: "Dept1",
-        MovementType: "Test",
-        Category: "Test",
-        Status: "Complete",
-        totalCount: 1,
-      },
-    ];
-    setLoading(false);
-    setData(resultData); // Set the returned data
-    setPagination({
-      ...params.pagination,
-      total: resultData.length > 0 ? resultData[0].totalCount : 0,
-    });
+    getScrapMasterListByUser({
+      pagination: params.pagination,
+      sorter: params.sorter,
+      searchColumn: params.searchColumn,
+      searchText: params.searchText,
+      createdBy: user?.employeeId, // Pass the createdBy from user context
+    })
+      .then((resultData) => {
+        setLoading(false);
+        setData(resultData); // Set the returned data
+        setPagination({
+          ...params.pagination,
+          total: resultData.length > 0 ? resultData[0].totalCount : 0,
+        });
+      })
+      .catch((error) => {
+        setLoading(false);
+        notification.error({
+          message: "Failed to load data",
+          description: error.message,
+        });
+      });
   }, []);
 
   React.useEffect(() => {
@@ -113,7 +121,11 @@ const MyPendingReqTab: React.FC = () => {
   };
 
   const handleView = (id: string): void => {
-    navigate(`/form/view/${id}`, { state: { isApproverRequest: true } });
+    navigate(`/form/view/${id}`);
+  };
+
+  const handleEdit = (id: string): void => {
+    navigate(`/form/edit/${id}`);
   };
 
   const handleFinalSubmit = async () => {
@@ -204,67 +216,67 @@ const MyPendingReqTab: React.FC = () => {
 
   const columns: ColumnsType<any> = [
     {
-      title: "SC #",
-      dataIndex: "Sc",
-      key: "Sc",
-      width: "10%",
+      title: "Scrap Ticket No",
+      dataIndex: "ScrapTicketNo",
+      key: "ScrapTicketNo",
+      width: "15%",
       sorter: true,
       sortDirections: ["ascend", "descend"],
-      ...getColumnSearchProps("Sc", "SC #"),
+      ...getColumnSearchProps("ScrapTicketNo", "Scrap Ticket No"),
     },
     {
       title: "Requestor",
-      dataIndex: "Requestor",
-      key: "Requestor",
+      dataIndex: "RequestBy",
+      key: "RequestBy",
       width: "10%",
       sorter: true,
       sortDirections: ["ascend", "descend"],
-      ...getColumnSearchProps("Requestor", "Requestor"),
+      ...getColumnSearchProps("RequestBy", "Requestor"),
     },
     {
       title: "Division",
-      dataIndex: "Division",
-      key: "Division",
+      dataIndex: "DivisionName",
+      key: "DivisionName",
       width: "10%",
       sorter: true,
       sortDirections: ["ascend", "descend"],
-      ...getColumnSearchProps("Division", "Division"),
+      ...getColumnSearchProps("DivisionName", "Division"),
     },
     {
       title: "Department",
-      dataIndex: "Department",
-      key: "Department",
-      width: "10%",
+      dataIndex: "DepartmentName",
+      key: "DepartmentName",
+      width: "15%",
       sorter: true,
       sortDirections: ["ascend", "descend"],
-      ...getColumnSearchProps("Department", "Department"),
+      ...getColumnSearchProps("DepartmentName", "Department"),
     },
     {
       title: "Movement Type",
-      dataIndex: "MovementType",
-      key: "MovementType",
+      dataIndex: "MovementTypeName",
+      key: "MovementTypeName",
       width: "10%",
       sorter: true,
       sortDirections: ["ascend", "descend"],
-      ...getColumnSearchProps("MovementType", "MovementType"),
+      ...getColumnSearchProps("MovementTypeName", "MovementType"),
     },
     {
       title: "Category",
-      dataIndex: "Category",
-      key: "Category",
+      dataIndex: "CategoryName",
+      key: "CategoryName",
       width: "10%",
       sorter: true,
       sortDirections: ["ascend", "descend"],
-      ...getColumnSearchProps("Category", "Category"),
+      ...getColumnSearchProps("CategoryName", "Category"),
     },
     {
       title: "Sub Category",
-      dataIndex: "Category",
-      key: "Category",
+      dataIndex: "SubCategoryName",
+      key: "SubCategoryName",
       width: "10%",
       sorter: true,
       sortDirections: ["ascend", "descend"],
-      ...getColumnSearchProps("Category", "Category"),
+      ...getColumnSearchProps("SubCategoryName", "Category"),
     },
     {
       title: "Status",
@@ -274,20 +286,36 @@ const MyPendingReqTab: React.FC = () => {
       sorter: true,
       sortDirections: ["ascend", "descend"],
       ...getColumnSearchProps("Status", "Status"),
+      render: (text) => (
+        <span
+          className={`status-badge status-badge-${
+            STATUS_COLOUR_CLASS[text] ?? "draft"
+          }`}
+        >
+          {displayRequestStatus(text ?? "Draft")}
+        </span>
+      ),
     },
     {
       title: "Action",
       key: "action",
       className: "text-center",
       sorter: false,
-      width: "30%",
+      width: "20%",
       render: (_, record) => (
         <span className="action-cell">
           <Button
             title="View"
             className="action-btn"
             icon={<FontAwesomeIcon title="View" icon={faEye} />}
-            onClick={() => handleView(record.TechnicalId)}
+            onClick={() => handleView(record.ScrapId)}
+          />
+
+          <Button
+            title="Edit"
+            className="action-btn"
+            icon={<FontAwesomeIcon title="Edit" icon={faEdit} />}
+            onClick={() => handleEdit(record.ScrapId)}
           />
         </span>
       ),
@@ -366,7 +394,7 @@ const MyPendingReqTab: React.FC = () => {
         </div>
       </div>
       <Table
-      rowSelection={rowSelection}
+        rowSelection={rowSelection}
         columns={columns}
         dataSource={data}
         pagination={{
@@ -381,18 +409,15 @@ const MyPendingReqTab: React.FC = () => {
         }}
         loading={loading}
         onChange={handleTableChange}
-        rowKey="Sc"
-        scroll={{ x: true }}
+        rowKey="ScrapId"
+        scroll={{ x: "max-content", y: "300px" }}
+        className="no-radius-table dashboard-table"
       />
       <Spin spinning={revisonLoading} fullscreen />
 
       {
         <Modal
-          title={
-            <>
-              Ringi Purpose
-            </>
-          }
+          title={<>Ringi Purpose</>}
           maskClosable={false}
           open={visible}
           onCancel={() => setVisible(false)}
@@ -423,4 +448,4 @@ const MyPendingReqTab: React.FC = () => {
   );
 };
 
-export default MyPendingReqTab;
+export default MyReqTab;

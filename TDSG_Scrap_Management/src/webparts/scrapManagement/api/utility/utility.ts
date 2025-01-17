@@ -203,7 +203,7 @@ export const renameFolder = async (
           "IF-MATCH": "*",
         },
         body: JSON.stringify({
-          __metadata: { type: "SP.Data.TechnicalSheetDocsItem" },
+          __metadata: { type: "SP.Data.ScrapDocsItem" },
           Title: newFolderName,
           FileLeafRef: newFolderName,
         }),

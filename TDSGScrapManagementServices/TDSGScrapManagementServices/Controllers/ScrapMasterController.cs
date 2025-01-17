@@ -1,12 +1,12 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TDSGScrapManagement.BusinessLogic.IService;
-using TDSGScrapManagement.Data.IRepositories;
 using TDSGScrapManagement.Model.Common;
 using TDSGScrapManagement.Model.Create;
 
 namespace TDSGScrapManagementServices.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class ScrapMasterController : ControllerBase
@@ -30,7 +30,7 @@ namespace TDSGScrapManagementServices.Controllers
 
                 response.Data = data;
 
-                return Ok(response);
+                return Ok(data);
             }
             catch(Exception ex)
             {

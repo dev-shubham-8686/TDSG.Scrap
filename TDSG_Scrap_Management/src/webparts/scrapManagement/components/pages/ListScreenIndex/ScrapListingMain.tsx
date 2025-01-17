@@ -4,49 +4,57 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCirclePlus } from "@fortawesome/free-solid-svg-icons";
 import PageLayout from "../../pageLayout/PageLayout";
-import MyPendingReqTab from "./MyPendingReqTab";
+import MyReqTab from "./MyReqTab";
 
 const TAB_KEYS = {
-  PENDING_REQUESTS: "1",
-  APPROVED_REQUESTS: "2",
-  MY_APPROVALS: "3",
+  MY_REQUESTS_KEY: "1",
+  APPROVED_REQUESTS_KEY: "2",
+  ALL_REQUESTS_KEY: "3",
 };
 
 const TAB_NAME = {
-  PENDING_REQUESTS: "pendingReqTab",
-  APPROVED_REQUESTS: "approvedReqTab",
-  MY_APPROVALS: "myApprovalsTab",
+  MY_REQUESTS_TAB: "isFromMyRequest",
+  APPROVED_REQUESTS_TAB: "isApproverRequest",
+  ALL_REQUESTS_TAB: "isFromAllRequest",
 };
 
 const ScrapListingMain: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const currentTabState =
-    location.state?.currentTabState || TAB_NAME.PENDING_REQUESTS;
+    location.state?.currentTabState || TAB_NAME.MY_REQUESTS_TAB;
 
   const getKeyFromTabState = (tabState: string): string => {
     switch (tabState) {
-      case TAB_NAME.APPROVED_REQUESTS:
-        return TAB_KEYS.APPROVED_REQUESTS;
-      case TAB_NAME.MY_APPROVALS:
-        return TAB_KEYS.MY_APPROVALS;
+      case TAB_NAME.APPROVED_REQUESTS_TAB:
+        return TAB_KEYS.APPROVED_REQUESTS_KEY;
+      case TAB_NAME.ALL_REQUESTS_TAB:
+        return TAB_KEYS.ALL_REQUESTS_KEY;
       default:
-        return TAB_KEYS.PENDING_REQUESTS;
+        return TAB_KEYS.MY_REQUESTS_KEY;
     }
   };
 
   const handleTabChange = (key: string) => {
+    let currentTabState;
+
+    switch (key) {
+      case TAB_KEYS.MY_REQUESTS_KEY:
+        currentTabState = TAB_NAME.MY_REQUESTS_TAB;
+        break;
+      case TAB_KEYS.APPROVED_REQUESTS_KEY:
+        currentTabState = TAB_NAME.APPROVED_REQUESTS_TAB;
+        break;
+      case TAB_KEYS.ALL_REQUESTS_KEY:
+        currentTabState = TAB_NAME.ALL_REQUESTS_TAB;
+        break;
+      default:
+        currentTabState = TAB_NAME.MY_REQUESTS_TAB;
+        break;
+    }
+
     navigate("/", {
-      state: {
-        currentTabState:
-          key == TAB_KEYS.PENDING_REQUESTS
-            ? TAB_NAME.PENDING_REQUESTS
-            : key == TAB_KEYS.APPROVED_REQUESTS
-            ? TAB_NAME.APPROVED_REQUESTS
-            : key == TAB_KEYS.MY_APPROVALS
-            ? TAB_NAME.MY_APPROVALS
-            : TAB_NAME.PENDING_REQUESTS,
-      },
+      state: { currentTabState },
     });
   };
 
@@ -68,7 +76,20 @@ const ScrapListingMain: React.FC = () => {
       <Button
         type="primary"
         className="btn btn-primary mb-8"
-        onClick={() => navigate("/form/create")}
+        onClick={() =>
+          navigate("/form/create", {
+            state: {
+              isFromMyRequest:
+                currentTabState == TAB_NAME.MY_REQUESTS_TAB ? true : false,
+              isApproverRequest:
+                currentTabState == TAB_NAME.APPROVED_REQUESTS_TAB
+                  ? true
+                  : false,
+              isFromAllRequest:
+                currentTabState == TAB_NAME.ALL_REQUESTS_TAB ? true : false,
+            },
+          })
+        }
         icon={
           <span style={{ marginRight: "5px" }}>
             <FontAwesomeIcon className="me-1 mt-50" icon={faCirclePlus} />
@@ -83,8 +104,8 @@ const ScrapListingMain: React.FC = () => {
   const items: TabsProps["items"] = [
     {
       key: "1",
-      label: "My Pending Requests",
-      children: <MyPendingReqTab />,
+      label: "My Requests",
+      children: <MyReqTab />,
     },
     {
       key: "2",
