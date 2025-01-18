@@ -1,8 +1,12 @@
 import React, { useState } from "react";
-import { Button, Form, Spin, Tabs, TabsProps } from "antd";
+import { Button, Form, Modal, Spin, Tabs, TabsProps } from "antd";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPaperPlane, faSave } from "@fortawesome/free-solid-svg-icons";
+import {
+  faCircleExclamation,
+  faPaperPlane,
+  faSave,
+} from "@fortawesome/free-solid-svg-icons";
 import PageLayout from "../../pageLayout/PageLayout";
 import { LeftCircleFilled } from "@ant-design/icons";
 import ScrapTicketForm from "./ScrapTicketForm";
@@ -106,25 +110,87 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   // const [scrapDetailv2, setScrapDetailsv2] = useState(initialScrapDetailsv2);
 
   const onSaveButton = () => {
-    setIsSaveClick(true);
-    form.submit();
-    const newRecords = scrapDetails.filter((row: any) => row.IsNew);
-    const existingRecords = scrapDetails.filter((row: any) => !row.IsNew);
-    console.log("Form Submitted with Values:", {
-      newRecords,
-      existingRecords,
+    Modal.confirm({
+      title: "Are you sure you want to save the form?",
+      icon: (
+        <FontAwesomeIcon
+          icon={faCircleExclamation}
+          style={{ marginRight: "10px", marginTop: "5px" }}
+        />
+      ),
+      okText: "Yes",
+      cancelText: "No",
+      okType: "primary",
+      okButtonProps: { className: "btn btn-primary save-btn" },
+      cancelButtonProps: { className: "btn-outline-primary no-btn" },
+      onOk: () => {
+        setIsSaveClick(true);
+        form.submit(); // Trigger form submit programmatically if "Yes" is clicked
+      },
     });
+
+    // setIsSaveClick(true);
+    // form.submit();
+
+    // const newRecords = scrapDetails.filter((row: ScrapMasterDetailsModel) => row.IsNew).map((row: ScrapMasterDetailsModel) => ({
+    //   ScrapDetailsId: 0,
+    //   ScrapId: 0,
+    //   Description: row.Description,
+    //   MaterialCode: row.MaterialCode,
+    //   Quantity: row.Quantity,
+    //   UOMId: row.UOMId,
+    //   SAPAreaId: row.SAPAreaId,
+    //   GlCode: row.GlCode,
+    //   Memo: row.Memo
+    // }));
+
+    // const existingRecords = scrapDetails.filter((row: ScrapMasterDetailsModel) => !row.IsNew).map((row: ScrapMasterDetailsModel) => ({
+    //   ScrapDetailsId: row.ScrapDetailsId,
+    //   ScrapId: row.ScrapId,
+    //   Description: row.Description,
+    //   MaterialCode: row.MaterialCode,
+    //   Quantity: row.Quantity,
+    //   UOMId: row.UOMId,
+    //   SAPAreaId: row.SAPAreaId,
+    //   GlCode: row.GlCode,
+    //   Memo: row.Memo
+    // }));
+
+    // console.log("Form Submitted with Values:", {
+    //   newRecords,
+    //   existingRecords,
+    // });
   };
 
   const onSubmitButton = () => {
-    setIsSaveClick(false);
-    form.submit();
-    const newRecords = scrapDetails.filter((row: any) => row.IsNew);
-    const existingRecords = scrapDetails.filter((row: any) => !row.IsNew);
-    console.log("Form Submitted with Values:", {
-      newRecords,
-      existingRecords,
+    Modal.confirm({
+      title: "Are you sure you want to submit the form?",
+      icon: (
+        <FontAwesomeIcon
+          icon={faCircleExclamation}
+          style={{ marginRight: "10px", marginTop: "5px" }}
+        />
+      ),
+      //content: "Please confirm if you want to proceed.",
+      okText: "Yes",
+      cancelText: "No",
+      okType: "primary",
+      okButtonProps: { className: "btn btn-primary save-btn" },
+      cancelButtonProps: { className: "btn-outline-primary no-btn" },
+      onOk: () => {
+        setIsSaveClick(false);
+        form.submit();
+      },
     });
+
+    // setIsSaveClick(false);
+    // form.submit();
+    // const newRecords = scrapDetails.filter((row: any) => row.IsNew);
+    // const existingRecords = scrapDetails.filter((row: any) => !row.IsNew);
+    // console.log("Form Submitted with Values:", {
+    //   newRecords,
+    //   existingRecords,
+    // });
   };
 
   const onFinish = async (values: any) => {
@@ -134,12 +200,50 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       .then(() => {
         console.log("done");
 
+        const newScrapDetailsRecords = scrapDetails
+          .filter((row: ScrapMasterDetailsModel) => row.IsNew)
+          .map((row: ScrapMasterDetailsModel) => ({
+            ScrapDetailsId: 0,
+            ScrapId: 0,
+            Description: row.Description,
+            MaterialCode: row.MaterialCode,
+            Quantity: row.Quantity,
+            UOMId: row.UOMId,
+            SAPAreaId: row.SAPAreaId,
+            GlCode: row.GlCode,
+            Memo: row.Memo,
+          }));
+
+        const existingScrapDetailsRecords = scrapDetails
+          .filter((row: ScrapMasterDetailsModel) => !row.IsNew)
+          .map((row: ScrapMasterDetailsModel) => ({
+            ScrapDetailsId: row.ScrapDetailsId,
+            ScrapId: row.ScrapId,
+            Description: row.Description,
+            MaterialCode: row.MaterialCode,
+            Quantity: row.Quantity,
+            UOMId: row.UOMId,
+            SAPAreaId: row.SAPAreaId,
+            GlCode: row.GlCode,
+            Memo: row.Memo,
+          }));
+
+        const allScrapDetailsRecords = [
+          ...newScrapDetailsRecords,
+          ...existingScrapDetailsRecords,
+        ];
+
+        console.log("Form Submitted with Values:", {
+          newScrapDetailsRecords,
+          existingScrapDetailsRecords,
+        });
+
         let data = {
           ScrapId: id ? parseInt(id, 10) : 0,
           ScrapTicketNo: values.ScrapTicketNo,
           RequestBy: values.RequestBy,
-          DivisionId: user?.divisionId,
-          DepartmentId: user?.departmentId,
+          DivisionId: values.DivisionId,
+          DepartmentId: values.DepartmentId,
           MovementTypeId: values.MovementTypeId,
           CategoryId: values.CategoryId,
           SubCategoryId: values.SubCategoryId,
@@ -155,7 +259,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           IsSubmit: isSaveClick,
           UserId: user?.employeeId,
           ScrapMasterAttachmentAdds: fileList ? mapFiles(fileList) : [],
-          ScrapMasterDetailsAdds: [],
+          ScrapMasterDetailsAdds: allScrapDetailsRecords ?? [],
           ReUseScrapMasterDetailsAdds: [],
         };
         debugger;
@@ -234,7 +338,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
     });
   };
 
-  //Handle file upload
+  // Handle file upload
   const handleUpload = async (file: any) => {
     const MAX_FILES = 5;
     const MAX_FILE_SIZE_MB = 10;
@@ -431,6 +535,11 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           const returnValue = data.Data;
 
           form.setFieldsValue({
+            RequestBy: returnValue.RequestBy,
+            DivisionId: returnValue.DivisionId,
+            DepartmentId: returnValue.DepartmentId,
+            DivisionName: returnValue.DivisionName,
+            DepartmentName: returnValue.DepartmentName,
             ScrapTicketNo: returnValue.ScrapTicketNo,
             MovementTypeId: returnValue.MovementTypeId,
             CategoryId: returnValue.CategoryId,
@@ -455,6 +564,14 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
 
           if (returnValue.CategoryId > 0) {
             setCategortyEvent(returnValue.CategoryId);
+          }
+
+          let bindScrapMasterDetailsView = returnValue.ScrapMasterDetailsView;
+          if (
+            bindScrapMasterDetailsView &&
+            Array.isArray(bindScrapMasterDetailsView)
+          ) {
+            setScrapDetails(bindScrapMasterDetailsView);
           }
         })
         .catch((error) => {

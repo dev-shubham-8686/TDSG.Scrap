@@ -87,6 +87,17 @@ namespace TDSGScrapManagement.Data.Repositories
                 vWScrapmaster.UserId = findScrapMaster.CreatedBy;
                 vWScrapmaster.Status = findScrapMaster.Status;
 
+                var findEmp = await _masterContext.EmployeeMasters.Where(x => x.EmployeeID == findScrapMaster.CreatedBy).Select(c => new { c.EmployeeName, c.DepartmentID }).SingleOrDefaultAsync();
+
+                var findDept = await _masterContext.DepartmentMasters.Where(x => x.DepartmentID == findEmp.DepartmentID).Select(c => new { c.Name, c.DivisionID }).SingleOrDefaultAsync();
+
+                var findDevision = await _masterContext.DivisionMasters.Where(x => x.DivisionID == findDept.DivisionID).Select(c => new { c.Name }).SingleOrDefaultAsync();
+
+                vWScrapmaster.RequestBy = findEmp?.EmployeeName;
+                vWScrapmaster.DepartmentName = findDept?.Name;
+                vWScrapmaster.DepartmentId = findEmp?.DepartmentID;
+                vWScrapmaster.DivisionName = findDevision?.Name;
+                vWScrapmaster.DivisionId = findDept?.DivisionID;
 
                 var getScrapMasterAttchments = await _context.ScrapMasterAttachments.Where(c => c.ScrapId == ScrapId && c.IsDeleted == false)
                     .Select(c => new ScrapMasterAttachmentView

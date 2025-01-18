@@ -54,6 +54,12 @@ namespace TDSGScrapManagement.Model.View
         public List<ScrapMasterDetailsView> ScrapMasterDetailsView { get; set; } = new();
 
         public List<ReUseScrapMasterDetailsView> ReUseScrapMasterDetailsView { get; set; } = new();
+
+        public string? DivisionName { get; set; }
+
+        public string? DepartmentName { get; set; }
+
+        public string? UserName { get; set; }
     }
 
     public class ScrapMasterAttachmentView

@@ -3,10 +3,12 @@ import * as React from "react";
 import { Button, Input, Modal, notification, Spin } from "antd";
 import { CloseOutlined, SearchOutlined } from "@ant-design/icons";
 import {
+  faCircleExclamation,
   faEdit,
   faEye,
   faFileExport,
   faRecycle,
+  faTrash,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import ExportToExcel from "../../common/ExportToExcel";
@@ -17,6 +19,7 @@ import { UserContext } from "../../../context/userContext";
 import { getScrapMasterListByUser } from "../../../api/query/getScrapMasterListByUser";
 import { STATUS_COLOUR_CLASS } from "../../../GLOBAL_CONSTANT";
 import { displayRequestStatus } from "../../../utils/utility";
+import { scrapMasterDelete } from "../../../api/command/scrapMasterDelete";
 
 const MyReqTab: React.FC = () => {
   const navigate = useNavigate();
@@ -214,6 +217,41 @@ const MyReqTab: React.FC = () => {
     },
   });
 
+  const handleDelete = (id: string): void => {
+    scrapMasterDelete(id)
+      .then(() => {
+        loadData({ pagination, sorter });
+        notification.success({
+          message: "Successfully Deleted",
+          description: "Scrap Ticket has been deleted.",
+        });
+      })
+      .catch((error) => {
+        notification.error({
+          message: "Failed to delete",
+          description: error.message,
+        });
+      });
+  };
+
+  const showDeleteConfirm = (id: string): void => {
+    Modal.confirm({
+      title: "Are you sure you want to delete this scrap ticket?",
+      icon: (
+        <FontAwesomeIcon
+          icon={faCircleExclamation}
+          style={{ marginRight: "10px", marginTop: "5px" }}
+        />
+      ),
+      okText: "Yes",
+      cancelText: "No",
+      okType: "primary",
+      okButtonProps: { className: "btn btn-primary save-btn" },
+      cancelButtonProps: { className: "btn-outline-primary no-btn" },
+      onOk: () => handleDelete(id),
+    });
+  };
+
   const columns: ColumnsType<any> = [
     {
       title: "Scrap Ticket No",
@@ -316,6 +354,13 @@ const MyReqTab: React.FC = () => {
             className="action-btn"
             icon={<FontAwesomeIcon title="Edit" icon={faEdit} />}
             onClick={() => handleEdit(record.ScrapId)}
+          />
+
+          <Button
+            title="Delete"
+            className="action-btn"
+            icon={<FontAwesomeIcon title="Delete" icon={faTrash} />}
+            onClick={() => showDeleteConfirm(record.ScrapId)}
           />
         </span>
       ),

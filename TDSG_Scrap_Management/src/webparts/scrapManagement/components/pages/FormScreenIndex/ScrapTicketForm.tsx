@@ -11,16 +11,22 @@ import {
   Table,
   Spin,
   InputNumber,
+  Modal,
 } from "antd";
 import { UploadOutlined } from "@ant-design/icons";
 const { Option } = Select;
 import { v4 as uuidv4 } from "uuid"; // For generating unique IDs
-import { faTrash } from "@fortawesome/free-solid-svg-icons";
+import {
+  faCircleExclamation,
+  faTrash,
+} from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { UserContext } from "../../../context/userContext";
 import useScrapMasterSelection from "../../../api/query/useGetScrapMasterSelection";
 import { previewFile } from "../../../api/fileUploadApi";
 import { DOCUMENT_LIBRARIES } from "../../../GLOBAL_CONSTANT";
+import { deleteScrapDetails } from "../../../api/command/deleteScrapDetails";
+import displayjsx from "../../../utils/displayjsx";
 
 const ScrapTicketForm: React.FC<any> = ({
   form,
@@ -45,8 +51,10 @@ const ScrapTicketForm: React.FC<any> = ({
   const data = {
     ScrapTicketNo: null,
     RequestBy: user?.employeeName,
-    DivisionId: user?.employeeDivision,
-    DepartmentId: user?.employeeDepartment,
+    DivisionId: user?.divisionId,
+    DepartmentId: user?.departmentId,
+    DivisionName: user?.employeeDivision,
+    DepartmentName: user?.employeeDepartment,
     IsReUseMaterial: false,
     IsReadAttachedDoc: false,
   };
@@ -172,10 +180,48 @@ const ScrapTicketForm: React.FC<any> = ({
     console.log(scrapDetails);
   };
 
-  const handleDeleteRow = (id: number) => {
-    setScrapDetails(
-      scrapDetails.filter((row: any) => row.ScrapDetailsId !== id)
-    );
+  const handleDelete = (id: string): void => {
+    deleteScrapDetails(id)
+      .then((res) => {
+        let rData = res.Data;
+        if (rData === true) {
+          void displayjsx.showSuccess(`Scrap Details removed successfully.`);
+          setScrapDetails(
+            scrapDetails.filter((row: any) => row.ScrapDetailsId != id)
+          );
+        }
+      })
+      .catch((error) => {
+        void displayjsx.showErrorMsg(`Failed to delete.`);
+      });
+  };
+
+  const showDeleteConfirm = (id: string): void => {
+    Modal.confirm({
+      title: "Are you sure you want to delete this scrap detail?",
+      icon: (
+        <FontAwesomeIcon
+          icon={faCircleExclamation}
+          style={{ marginRight: "10px", marginTop: "5px" }}
+        />
+      ),
+      okText: "Yes",
+      cancelText: "No",
+      okType: "primary",
+      okButtonProps: { className: "btn btn-primary save-btn" },
+      cancelButtonProps: { className: "btn-outline-primary no-btn" },
+      onOk: () => handleDelete(id),
+    });
+  };
+
+  const handleDeleteRow = (id: number, ScrapId: number, IsNew: boolean) => {
+    if (!IsNew && ScrapId > 0) {
+      showDeleteConfirm(id.toString());
+    } else {
+      setScrapDetails(
+        scrapDetails.filter((row: any) => row.ScrapDetailsId !== id)
+      );
+    }
   };
 
   const handleInputChange = (value: any, field: string, id: number) => {
@@ -257,6 +303,7 @@ const ScrapTicketForm: React.FC<any> = ({
               record.ScrapDetailsId
             )
           }
+          disabled={isViewMode}
         />
       ),
     },
@@ -273,6 +320,7 @@ const ScrapTicketForm: React.FC<any> = ({
               record.ScrapDetailsId
             )
           }
+          disabled={isViewMode}
         />
       ),
     },
@@ -311,6 +359,7 @@ const ScrapTicketForm: React.FC<any> = ({
           onChange={(value) =>
             handleInputChange(value, "UOMId", record.ScrapDetailsId)
           }
+          disabled={isViewMode}
         >
           {masters?.UOMMasterSelView.map((item) => (
             <Option key={item.UOMId} value={item.UOMId}>
@@ -323,15 +372,16 @@ const ScrapTicketForm: React.FC<any> = ({
     {
       title: "SAP Area",
       width: 150,
-      dataIndex: "SAPId",
+      dataIndex: "SAPAreaId",
       render: (SAPAreaId: any, record: any) => (
         <Select
           placeholder="Select SAP Area"
           style={{ width: "95%" }}
           value={SAPAreaId}
           onChange={(value) =>
-            handleInputChange(value, "SAPId", record.ScrapDetailsId)
+            handleInputChange(value, "SAPAreaId", record.ScrapDetailsId)
           }
+          disabled={isViewMode}
         >
           {masters?.SAPMasterSelView.map((item) => (
             <Option key={item.SAPId} value={item.SAPId}>
@@ -373,6 +423,7 @@ const ScrapTicketForm: React.FC<any> = ({
           onChange={(e) =>
             handleInputChange(e.target.value, "GlCode", record.ScrapDetailsId)
           }
+          disabled={isViewMode}
         />
       ),
     },
@@ -385,6 +436,7 @@ const ScrapTicketForm: React.FC<any> = ({
           onChange={(e) =>
             handleInputChange(e.target.value, "Memo", record.ScrapDetailsId)
           }
+          disabled={isViewMode}
         />
       ),
     },
@@ -404,7 +456,10 @@ const ScrapTicketForm: React.FC<any> = ({
           title="Delete"
           className="action-btn"
           icon={<FontAwesomeIcon title="Delete" icon={faTrash} />}
-          onClick={() => handleDeleteRow(record.ScrapDetailsId)}
+          onClick={() =>
+            handleDeleteRow(record.ScrapDetailsId, record.ScrapId, record.IsNew)
+          }
+          disabled={isViewMode}
         />
       ),
     },
@@ -587,21 +642,27 @@ const ScrapTicketForm: React.FC<any> = ({
             </Form.Item>
           </Col>
           <Col span={6}>
-            <Form.Item label="Division" name="DivisionId">
+            <Form.Item label="Division" name="DivisionName">
               <Input
                 style={{ width: "95%" }}
                 placeholder="Division"
                 disabled={true}
               />
             </Form.Item>
+            <Form.Item label="DivisionId" name="DivisionId" hidden>
+              <Input disabled={true} />
+            </Form.Item>
           </Col>
           <Col span={6}>
-            <Form.Item label="Department" name="DepartmentId">
+            <Form.Item label="Department" name="DepartmentName">
               <Input
                 style={{ width: "95%" }}
                 placeholder="Department"
                 disabled={true}
               />
+            </Form.Item>
+            <Form.Item label="DepartmentId" name="DepartmentId" hidden>
+              <Input disabled={true} />
             </Form.Item>
           </Col>
         </Row>
@@ -869,7 +930,11 @@ const ScrapTicketForm: React.FC<any> = ({
                   style={{ width: "200px" }} // Adjust width for consistent alignment
                   disabled={isViewMode}
                 />
-                <Button type="primary" onClick={handleAddRow} disabled={isViewMode}>
+                <Button
+                  type="primary"
+                  onClick={handleAddRow}
+                  disabled={isViewMode}
+                >
                   Add Rows
                 </Button>
               </Col>
