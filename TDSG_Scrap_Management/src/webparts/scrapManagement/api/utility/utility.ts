@@ -262,6 +262,15 @@ export const getBase64StringFromBlobUrl = (url: string): Promise<string> => {
     });
 };
 
+// Function to convert file to Base64
+export const getBase64 = (file: File): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = (error) => reject(error);
+  });
+
 export default {
   redirectToHome,
   downloadPDF,
@@ -271,4 +280,5 @@ export default {
   convertBase64ToFile,
   generateUniqueFileNameWitCtiNumber,
   getBase64StringFromBlobUrl,
+  getBase64
 };

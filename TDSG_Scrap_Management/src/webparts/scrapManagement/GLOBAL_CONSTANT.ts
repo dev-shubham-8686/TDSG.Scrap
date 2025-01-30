@@ -33,6 +33,7 @@ export const DOCUMENT_LIBRARIES = {
   Scrap_Doc_Dir: "ScrapDocs",
   Scrap_Doc_Dir_PreFix: "scrap_dir_",
   Scrap_MasterAttchment: "MasterAttachments",
+  Scrap_Details_SerialNumAttachment: "SerialNumAttachments"
 };
 // export const SERVICE_URL =
 //   //"http://localhost:5246"

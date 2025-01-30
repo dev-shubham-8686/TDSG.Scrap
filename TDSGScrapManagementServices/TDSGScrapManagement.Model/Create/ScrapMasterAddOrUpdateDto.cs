@@ -53,7 +53,8 @@ namespace TDSGScrapManagement.Model.Create
 
         public List<ScrapMasterDetailsAdd> ScrapMasterDetailsAdds { get; set; } = new();
 
-        public List<ReUseScrapMasterDetailsAdd> ReUseScrapMasterDetailsAdds {  get; set; }  = new();
+        public List<ReUseScrapMasterDetailsAdd> ReUseScrapMasterDetailsAdds { get; set; } = new();
+        public List<SerialNumMasterDelete> SerialNumMasterDeletes { get; set; } = new();
     }
 
 
@@ -86,6 +87,9 @@ namespace TDSGScrapManagement.Model.Create
 
         public string? GlCode { get; set; }
         public string? Memo { get; set; }
+        public List<ScrapMasterDetailsAttachmentAdd> ScrapMasterDetailsAttachmentAdds { get; set; } = new();
+
+        public List<SerialNumMasterAdd> SerialNumMasterAdds { get; set; } = new();
 
     }
 
@@ -109,9 +113,46 @@ namespace TDSGScrapManagement.Model.Create
         public string? Memo { get; set; }
     }
 
+    public class ScrapMasterDetailsAttachmentAdd
+    {
+        public int ScrapDetailsAttachmentId { get; set; }
+
+        public int? ScrapDetailsId { get; set; }
+
+        public string? DocumentName { get; set; }
+
+        public string? DocumentFilePath { get; set; }
+
+        public string? FileBaseString { get; set; }
+    }
+
     public class GeneratScrapMaster_ScrapTicketNo_Result
     {
         [Key]
         public string? ScrapTicketNo { get; set; }
+    }
+
+
+    public class SerialNumMasterAdd
+    {
+        public int SerialNumId { get; set; }
+
+        public int? ScrapDetailsId { get; set; }
+
+        public string? SerialNumText { get; set; }
+    }
+
+    public class SerialNumMasterDelete
+    {
+        public int SerialNumId { get; set; }
+
+        public int? ScrapDetailsId { get; set; }
+
+        public string? SerialNumText { get; set; }
+    }
+
+    public class ImportExcelData
+    {
+       public List<string>  SerialNumTextList { get; set; } = new List<string>();
     }
 }

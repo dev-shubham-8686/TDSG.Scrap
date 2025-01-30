@@ -41,60 +41,102 @@ interface ScrapTicketMainProps {
 
 export interface ScrapMasterDetailsModel {
   ScrapDetailsId: number;
-  ScrapId?: number;
-  Description?: string;
-  MaterialCode?: string;
-  Quantity?: string;
-  UOMId?: number;
-  SAPAreaId?: number;
-  GlCode?: string;
-  Memo?: string;
-  IsNew?: boolean;
+  ScrapId?: number | null;
+  Description?: string | null;
+  MaterialCode?: string | null;
+  Quantity?: string | null;
+  UOMId?: number | null;
+  SAPAreaId?: number | null;
+  GlCode?: string | null;
+  Memo?: string | null;
+  IsNew?: boolean | null;
+  ScrapMasterDetailsAttachmentView: AppUploadFileModel[];
+  SerialNumMasterView: SerialNumMasterModel[];
+}
+
+export interface ScrapMasterDetailsAttachmentModel {
+  ScrapDetailsAttachmentId: number;
+  ScrapDetailsId?: number | null;
+  DocumentName?: string | null;
+  DocumentFilePath?: string | null;
+  FileBaseString?: string | null;
+}
+
+export interface ScrapMasterAttachmentModel {
+  ScrapAttachmentId: number;
+  ScrapId?: number | null;
+  DocumentName?: string | null;
+  DocumentFilePath?: string | null;
+}
+
+export interface ReUseScrapMasterDetailsModel {
+  ReUseScrapDetailsId: number;
+  ScrapId?: number | null;
+  Description?: string | null;
+  MaterialCode?: string | null;
+  Quantity?: string | null;
+  UOMId?: number | null;
+  SAPAreaId?: number | null;
+  GlCode?: string | null;
+  Memo?: string | null;
+  IsNew?: boolean | null;
+}
+
+export interface AppUploadFileModel {
+  uid: string;
+  name?: string | null;
+  status?: string | null;
+  url?: string | null;
+  fileBaseString?: string | null;
+}
+
+export interface SerialNumMasterModel {
+  SerialNumId: string;
+  ScrapDetailsId: number | null;
+  SerialNumText: string | null;
+  IsNew?: boolean | null;
 }
 
 const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const webPartContext = React.useContext(WebPartContext);
+  const user = React.useContext(UserContext);
   const { isFromMyRequest, isApproverRequest, isFromAllRequest } =
     location.state || {};
+
   console.log(
     "FromTabState:::",
     isFromMyRequest,
     isApproverRequest,
     isFromAllRequest
   );
+
   const currentTabState = "1";
-  const user = React.useContext(UserContext);
   const { id } = useParams<{ id: string }>(); // For update/view mode
   const isEditMode = Boolean(id); // Check if we're in edit mode
-  const [isSaveClick, setIsSaveClick] = React.useState(false);
+
   const [form] = Form.useForm();
   const [loading, setLoading] = React.useState(false);
-  const [fileList, setFileList] = React.useState<any>([]);
+
+  //#region SerailNumState
+  const [serialNumList, setSerialNumList] = React.useState<
+    SerialNumMasterModel[]
+  >([]);
+
+  const [deletedSerialNumList, setDeletedSerialNumList] = React.useState<
+    SerialNumMasterModel[]
+  >([]);
+  //#endregion
+
+  //#region Form States
+  const [isSaveClick, setIsSaveClick] = React.useState(false);
+  const [fileList, setFileList] = React.useState<AppUploadFileModel[]>([]);
+  // const [serialNumFileList, setSerialNumFileList] = React.useState<any>([]);
   const [intialFolderName, setIntialFolderName] = React.useState<string>(
     `${user?.employeeId}_${Date.now().toString().slice(-6)}`
   );
   const [categoryEvent, setCategortyEvent] = React.useState(null);
-
-  const webPartContext = React.useContext(WebPartContext);
-
-  const mapFiles = (fileList: any) => {
-    if (isEditMode) {
-      // In edit mode, filter files where status is not 'done' (i.e., new files)
-      return fileList
-        .filter((fileObj: any) => fileObj.status == null) // Only new files are processed
-        .map((fileObj: any) => ({
-          DocumentName: fileObj.name,
-          DocumentFilePath: fileObj.name, // You can adjust this if the actual file path differs
-        }));
-    } else {
-      // In non-edit mode, map all files (create mode)
-      return fileList.map((fileObj: any) => ({
-        DocumentName: fileObj.name,
-        DocumentFilePath: fileObj.name, // Map existing/new files for create mode
-      }));
-    }
-  };
 
   const initialScrapDetails: ScrapMasterDetailsModel[] = [
     // {
@@ -104,10 +146,69 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
     //   SerialNumbers: Array(4).fill({ Name: "12" }), // Ensure 5 blank fields
     // },
   ];
-  // const initialScrapDetailsv2: any = [];
+
+  const initialReUseScrapDetails: ReUseScrapMasterDetailsModel[] = [
+    // {
+    //   Id: 1,
+    //   Description: "test",
+    //   Category: [{ Id: 1, title: "First" }],
+    //   SerialNumbers: Array(4).fill({ Name: "12" }), // Ensure 5 blank fields
+    // },
+  ];
+
   const [scrapDetails, setScrapDetails] =
     useState<ScrapMasterDetailsModel[]>(initialScrapDetails);
-  // const [scrapDetailv2, setScrapDetailsv2] = useState(initialScrapDetailsv2);
+  const [reUseScrapDetail, setReUseScrapDetail] = useState<
+    ReUseScrapMasterDetailsModel[]
+  >(initialReUseScrapDetails);
+
+  //#endregion
+
+  //#region Files Mapping
+
+  const mapFiles = (
+    fileList: AppUploadFileModel[]
+  ): ScrapMasterAttachmentModel[] => {
+    if (isEditMode) {
+      // In edit mode, filter files where status is not 'done' (i.e., new files)
+      return fileList
+        .filter((fileObj) => fileObj.status == null) // Only new files are processed
+        .map(
+          (fileObj) =>
+            ({
+              DocumentName: fileObj.name,
+              DocumentFilePath: fileObj.name, // You can adjust this if the actual file path differs
+            } as ScrapMasterAttachmentModel)
+        );
+    } else {
+      // In non-edit mode, map all files (create mode)
+      return fileList.map(
+        (fileObj) =>
+          ({
+            DocumentName: fileObj.name,
+            DocumentFilePath: fileObj.name, // Map existing/new files for create mode
+          } as ScrapMasterAttachmentModel)
+      );
+    }
+  };
+
+  const mapSerialNumFiles = (
+    fileList: AppUploadFileModel[]
+  ): ScrapMasterDetailsAttachmentModel[] => {
+    // In non-edit mode, map all files (create mode)
+    return fileList.map(
+      (fileObj) =>
+        ({
+          DocumentName: fileObj.name,
+          DocumentFilePath: fileObj.name, // Map existing/new files for create mode
+          FileBaseString: fileObj.fileBaseString
+        } as ScrapMasterDetailsAttachmentModel)
+    );
+  };
+
+  //#endregion
+
+  //#region Form Submit
 
   const onSaveButton = () => {
     Modal.confirm({
@@ -199,11 +300,61 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       .validateFields()
       .then(() => {
         console.log("done");
-
+        debugger;
         const newScrapDetailsRecords = scrapDetails
-          .filter((row: ScrapMasterDetailsModel) => row.IsNew)
-          .map((row: ScrapMasterDetailsModel) => ({
+          .filter((row) => row.IsNew)
+          .map((row) => ({
             ScrapDetailsId: 0,
+            ScrapId: 0,
+            Description: row.Description,
+            MaterialCode: row.MaterialCode,
+            Quantity: row.Quantity,
+            UOMId: row.UOMId,
+            SAPAreaId: row.SAPAreaId,
+            GlCode: row.GlCode,
+            Memo: row.Memo,
+            ScrapMasterDetailsAttachmentAdds:
+              row.ScrapMasterDetailsAttachmentView
+                ? mapSerialNumFiles(row.ScrapMasterDetailsAttachmentView)
+                : [],
+            SerialNumMasterAdds:
+              serialNumList
+                .filter(
+                  (x) => x.IsNew && x.ScrapDetailsId == row.ScrapDetailsId
+                )
+                .map((x) => ({
+                  SerialNumId: 0,
+                  ScrapDetailsId: 0,
+                  SerialNumText: x.SerialNumText,
+                })) ?? [],
+          }));
+
+        const existingScrapDetailsRecords = scrapDetails
+          .filter((row) => !row.IsNew)
+          .map((row) => ({
+            ScrapDetailsId: row.ScrapDetailsId,
+            ScrapId: row.ScrapId,
+            Description: row.Description,
+            MaterialCode: row.MaterialCode,
+            Quantity: row.Quantity,
+            UOMId: row.UOMId,
+            SAPAreaId: row.SAPAreaId,
+            GlCode: row.GlCode,
+            Memo: row.Memo,
+            SerialNumMasterAdds:
+              serialNumList
+                .filter((x) => x.ScrapDetailsId == row.ScrapDetailsId)
+                .map((x) => ({
+                  SerialNumId: x.IsNew ? 0 : x.SerialNumId,
+                  ScrapDetailsId: x.ScrapDetailsId,
+                  SerialNumText: x.SerialNumText,
+                })) ?? [],
+          }));
+
+        const newReUseScrapDetailsRecords = reUseScrapDetail
+          .filter((row) => row.IsNew)
+          .map((row) => ({
+            ReUseScrapDetailsId: 0,
             ScrapId: 0,
             Description: row.Description,
             MaterialCode: row.MaterialCode,
@@ -214,10 +365,10 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
             Memo: row.Memo,
           }));
 
-        const existingScrapDetailsRecords = scrapDetails
-          .filter((row: ScrapMasterDetailsModel) => !row.IsNew)
-          .map((row: ScrapMasterDetailsModel) => ({
-            ScrapDetailsId: row.ScrapDetailsId,
+        const existingReUseScrapDetailsRecords = reUseScrapDetail
+          .filter((row) => !row.IsNew)
+          .map((row) => ({
+            ReUseScrapDetailsId: row.ReUseScrapDetailsId,
             ScrapId: row.ScrapId,
             Description: row.Description,
             MaterialCode: row.MaterialCode,
@@ -233,12 +384,99 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           ...existingScrapDetailsRecords,
         ];
 
+        const allReUseScrapDetailsRecords = [
+          ...newReUseScrapDetailsRecords,
+          ...existingReUseScrapDetailsRecords,
+        ];
+
+        debugger;
+        //apply validattion
+        if (allScrapDetailsRecords) {
+          const validateData: any = allScrapDetailsRecords;
+          const allSerialNumbers = new Set(); // Store unique serial numbers for validation
+          for (const x of validateData) {
+            if(x.ScrapMasterDetailsAttachmentAdds != null && x.ScrapMasterDetailsAttachmentAdds.length > 0){
+              continue;
+            }
+            const ScrapDetailsId = x.ScrapDetailsId;
+            const Description = x.Description;
+            const quantityCount = x.Quantity;
+            const serialNumCount = x.SerialNumMasterAdds?.length ?? 0;
+            const deleteSerialNumCount =
+              deletedSerialNumList.filter(
+                (y) => y.ScrapDetailsId === ScrapDetailsId
+              ).length ?? 0;
+
+            // Case 1: Quantity is null but serial numbers exist
+            if (
+              (quantityCount == null || quantityCount == 0) &&
+              (serialNumCount > 0 || deleteSerialNumCount > 0)
+            ) {
+              void displayjsx.showErrorMsg(
+                `Error in ${Description}: Quantity is required when serial numbers exist.`
+              );
+              return false;
+            }
+
+            // Case 2: Quantity is greater than 0, but serial numbers do not match
+            if (quantityCount > 0 && serialNumCount > 0) {
+              if (quantityCount !== serialNumCount) {
+                void displayjsx.showErrorMsg(
+                  `Error in ${Description}: Quantity (${quantityCount}) must match the number of serial numbers (${serialNumCount}).`
+                );
+                return false;
+              }
+            }
+
+            // Case 3: Quantity exists, serial numbers exist, and some serial numbers are deleted
+            if (
+              quantityCount > 0 &&
+              serialNumCount > 0 &&
+              deleteSerialNumCount > 0
+            ) {
+              const totalCount = serialNumCount + deleteSerialNumCount;
+              const remainCount = totalCount - deleteSerialNumCount;
+
+              if (quantityCount !== remainCount) {
+                void displayjsx.showErrorMsg(
+                  `Error in ${Description}: After deleting ${deleteSerialNumCount} serial numbers, remaining count (${remainCount}) must match quantity (${quantityCount}).`
+                );
+                return false;
+              }
+            }
+
+            // Case 4: Quantity matches the serial number count (Valid Case)
+            if (quantityCount === serialNumCount) {
+              const chkSerialNum = x.SerialNumMasterAdds;
+              if (chkSerialNum) {
+                for (const obj of chkSerialNum) {
+                  if (!obj.SerialNumText || obj.SerialNumText.trim() === "") {
+                    void displayjsx.showErrorMsg(
+                      `Error in ${Description}: Serial numbers cannot be empty or null.`
+                    );
+                    return false;
+                  }
+                  // Check for duplicate serial numbers across all records
+                  if (allSerialNumbers.has(obj.SerialNumText.trim())) {
+                    void displayjsx.showErrorMsg(
+                      `Error in ${Description}: Serial number "${obj.SerialNumText}" is duplicated.`
+                    );
+                    return false;
+                  }
+                  allSerialNumbers.add(obj.SerialNumText.trim()); // Store unique serial numbers
+                }
+              }
+              continue; // No error, proceed to the next record
+            }
+          }
+        }
+
         console.log("Form Submitted with Values:", {
           newScrapDetailsRecords,
           existingScrapDetailsRecords,
         });
 
-        let data = {
+        const data = {
           ScrapId: id ? parseInt(id, 10) : 0,
           ScrapTicketNo: values.ScrapTicketNo,
           RequestBy: values.RequestBy,
@@ -260,7 +498,9 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           UserId: user?.employeeId,
           ScrapMasterAttachmentAdds: fileList ? mapFiles(fileList) : [],
           ScrapMasterDetailsAdds: allScrapDetailsRecords ?? [],
-          ReUseScrapMasterDetailsAdds: [],
+          ReUseScrapMasterDetailsAdds: allReUseScrapDetailsRecords ?? [],
+          SerialNumMasterDeletes:
+            deletedSerialNumList.filter((x) => !x.IsNew) ?? [],
         };
         debugger;
         setLoading(true);
@@ -327,14 +567,20 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       });
   };
 
-  const mapScrapMasterAttachments = (attachments: any[]) => {
+  //#endregion
+
+  //#region MasterAttchment Handles
+
+  const mapScrapMasterAttachments = (
+    attachments: ScrapMasterAttachmentModel[]
+  ): AppUploadFileModel[] => {
     return attachments.map((fileObj) => {
       return {
-        uid: fileObj.ScrapAttachmentId, // Unique ID of the file
+        uid: fileObj.ScrapAttachmentId.toString() ?? "", // Unique ID of the file
         name: fileObj.DocumentName, // File name
         status: "done", // Status of the upload (done, uploading, etc.)
         url: null, // You can set this if you have a URL for the file
-      };
+      } as AppUploadFileModel;
     });
   };
 
@@ -526,6 +772,227 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
     }
   };
 
+  //#endregion
+
+  //#region SerialNumAttchment Handles
+
+  // const mapSerialNumFilesAttachments = (attachments: any[]) => {
+  //   return attachments.map((fileObj) => {
+  //     return {
+  //       uid: fileObj.ScrapDetailsAttachmentId, // Unique ID of the file
+  //       name: fileObj.DocumentName, // File name
+  //       status: "done", // Status of the upload (done, uploading, etc.)
+  //       url: null, // You can set this if you have a URL for the file
+  //     };
+  //   });
+  // };
+
+  // Handle file upload
+  // const handleSerialNumFileUpload = async (
+  //   file: any,
+  //   ScrapDetailsId: string
+  // ) => {
+  //   file.ScrapDetailsId = ScrapDetailsId;
+  //   const MAX_FILES = 1;
+  //   const MAX_FILE_SIZE_MB = 10;
+  //   const ALLOWED_FILE_TYPES = [
+  //     //"application/msword",
+  //     //"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  //     "application/vnd.ms-excel",
+  //     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  //     //"application/pdf",
+  //     //"application/vnd.ms-powerpoint",
+  //     //"application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  //     //"image/jpeg", // Added for JPG and JPEG
+  //     //"image/png", // Added for PNG
+  //   ];
+
+  //   // Check if the file with the same name already exists in the fileList
+  //   const isDuplicate = serialNumFileList.some(
+  //     (existingFile: any) => existingFile.name === file.name
+  //   );
+
+  //   if (isDuplicate) {
+  //     // Display a message indicating that the file already exists
+  //     void displayjsx.showErrorMsg(
+  //       `File with the name "${file.name}" already exists.`
+  //     );
+  //     return false; // Prevent the file from being added to the list
+  //   }
+
+  //   // Validate the maximum file count
+  //   if (fileList.length >= MAX_FILES) {
+  //     void displayjsx.showErrorMsg(
+  //       `Cannot upload more than ${MAX_FILES} files.`
+  //     );
+  //     return false;
+  //   }
+
+  //   // Validate file size (convert size from bytes to MB)
+  //   const fileSizeInMB = file.size / (1024 * 1024);
+  //   if (fileSizeInMB > MAX_FILE_SIZE_MB) {
+  //     void displayjsx.showErrorMsg(
+  //       `File "${file.name}" exceeds the size limit of ${MAX_FILE_SIZE_MB} MB.`
+  //     );
+  //     return false;
+  //   }
+
+  //   // Validate file type using `some` instead of `includes`
+  //   const isAllowedFileType = ALLOWED_FILE_TYPES.some(
+  //     (type) => type === file.type
+  //   );
+
+  //   if (!isAllowedFileType) {
+  //     void displayjsx.showErrorMsg(
+  //       `File type not supported. Allowed types are: Excel.`
+  //     );
+  //     return false;
+  //   }
+
+  //   if (isEditMode) {
+  //     const folderName = DOCUMENT_LIBRARIES.Scrap_Doc_Dir_PreFix + id;
+  //     const uploadFileItem = file; // Process only the new file
+
+  //     if (uploadFileItem && folderName) {
+  //       try {
+  //         setLoading(true);
+
+  //         // Check and create folder if necessary
+  //         const isValidFolder = await checkAndCreateFolder(
+  //           webPartContext,
+  //           DOCUMENT_LIBRARIES.Scrap_Doc_Dir,
+  //           folderName,
+  //           DOCUMENT_LIBRARIES.Scrap_Details_SerialNumAttachment
+  //         );
+
+  //         console.log(isValidFolder);
+  //         // Upload the file
+  //         await uploadFile(
+  //           webPartContext,
+  //           DOCUMENT_LIBRARIES.Scrap_Doc_Dir,
+  //           folderName,
+  //           uploadFileItem,
+  //           uploadFileItem.name,
+  //           DOCUMENT_LIBRARIES.Scrap_Details_SerialNumAttachment
+  //         );
+
+  //         // Add a record in the technical attachments
+  //         await addScrapMasterAttchment(user?.employeeId.toString() ?? "", {
+  //           ScrapId: id,
+  //           DocumentName: uploadFileItem.name,
+  //           //CreatedBy: user?.employeeId,
+  //         });
+
+  //         // Refresh the technical instruction to get the updated file list
+  //         const data = await getScrapMasterById(id!);
+  //         const returnValue = data.Data;
+  //         setSerialNumFileList(
+  //           mapSerialNumFilesAttachments(returnValue.ScrapMasterAttachmentView)
+  //         );
+  //         void displayjsx.showSuccess(
+  //           `${uploadFileItem.name} saved successfully.`
+  //         );
+  //       } catch (error) {
+  //         setLoading(false);
+  //         void displayjsx.showErrorMsg(
+  //           `Failed to saved ${uploadFileItem.name}.`
+  //         );
+  //         //console.error("Error uploading files:", error);
+  //       } finally {
+  //         setLoading(false);
+  //       }
+  //     }
+  //   } else {
+  //     if (intialFolderName == "") {
+  //       setIntialFolderName(
+  //         `${user?.employeeId}_${Date.now().toString().slice(-6)}`
+  //       );
+  //     } else {
+  //     }
+
+  //     const folderName = intialFolderName;
+
+  //     const uploadFileItem = file; // Process only the new file
+  //     if (uploadFileItem) {
+  //       try {
+  //         setLoading(true);
+  //         // Check and create folder if necessary
+  //         const isValidFolder = await checkAndCreateFolder(
+  //           webPartContext,
+  //           DOCUMENT_LIBRARIES.Scrap_Doc_Dir,
+  //           folderName,
+  //           DOCUMENT_LIBRARIES.Scrap_Details_SerialNumAttachment
+  //         );
+
+  //         console.log(isValidFolder);
+  //         // Upload the file
+  //         await uploadFile(
+  //           webPartContext,
+  //           DOCUMENT_LIBRARIES.Scrap_Doc_Dir,
+  //           folderName,
+  //           uploadFileItem,
+  //           uploadFileItem.name,
+  //           DOCUMENT_LIBRARIES.Scrap_Details_SerialNumAttachment
+  //         );
+  //         // If no duplicate, add the file to the fileList directly
+  //         setSerialNumFileList([...serialNumFileList, file]);
+  //       } catch (error) {
+  //         setLoading(false);
+  //         void displayjsx.showErrorMsg(
+  //           `Failed to saved ${uploadFileItem.name}.`
+  //         );
+  //       } finally {
+  //         setLoading(false);
+  //       }
+  //     }
+  //   }
+
+  //   // Return false to prevent the default upload behavior
+  //   return false;
+  // };
+
+  // Handle file removal
+  // const handleSerialNumFileRemove = async (file: any, record: any) => {
+  //   const confirm = await DeleteFileModal(file.name);
+  //   if (confirm) {
+  //     if (isEditMode && file.status == "done") {
+  //       setLoading(true);
+  //       deleteScrapSerialAttchment(file.uid)
+  //         .then(() => {
+  //           setLoading(false);
+  //           debugger;
+  //           //const newFileList = serialNumFileList.filter((f: any) => f.uid !== file.uid);
+  //           record.ScrapMasterDetailsAttachmentView =
+  //             record.ScrapMasterDetailsAttachmentView.filter(
+  //               (f: any) => f.ScrapDetailsId != file.uid
+  //             );
+
+  //           void displayjsx.showSuccess(`${file.name} removed successfully.`);
+  //           //message.success(`${file.name} removed successfully.`);
+  //           //setSerialNumFileList(newFileList);
+  //         })
+  //         .catch((error) => {
+  //           setLoading(false);
+  //           void displayjsx.showErrorMsg(`Failed to remove ${file.name}.`);
+  //           //message.error(`Failed to remove ${file.name}.`);
+  //         });
+  //     } else {
+  //       //const newFileList = serialNumFileList.filter((f: any) => f.uid !== file.uid);
+  //       record.ScrapMasterDetailsAttachmentView =
+  //         record.ScrapMasterDetailsAttachmentView.filter(
+  //           (f: any) => f.uid !== file.uid
+  //         );
+  //       setScrapDetails((prevData) => [...prevData]);
+  //       void displayjsx.showSuccess(`${file.name} removed successfully.`);
+  //       //message.success(`${file.name} removed successfully.`);
+  //       //setSerialNumFileList(newFileList);
+  //     }
+  //   }
+  // };
+
+  //#endregion
+
+  //#region  Load Data In Edit
   const loadData = (): void => {
     if (isEditMode || isViewMode) {
       setLoading(true);
@@ -566,12 +1033,36 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
             setCategortyEvent(returnValue.CategoryId);
           }
 
-          let bindScrapMasterDetailsView = returnValue.ScrapMasterDetailsView;
+          const bindScrapMasterDetailsView = returnValue.ScrapMasterDetailsView;
           if (
             bindScrapMasterDetailsView &&
             Array.isArray(bindScrapMasterDetailsView)
           ) {
             setScrapDetails(bindScrapMasterDetailsView);
+
+            // Map and flatten Serial Number Master View
+            const bindSerialList = bindScrapMasterDetailsView.flatMap((x) => {
+              return x.SerialNumMasterView.map((serialNum: any) => ({
+                SerialNumId: serialNum.SerialNumId,
+                ScrapDetailsId: serialNum.ScrapDetailsId,
+                SerialNumText: serialNum.SerialNumText,
+                IsNew: false,
+              }));
+            });
+
+            // Update Serial Number List
+            if (bindSerialList && Array.isArray(bindSerialList)) {
+              setSerialNumList(bindSerialList);
+            }
+          }
+
+          const bindReUseScrapMasterDetailsView =
+            returnValue.ReUseScrapMasterDetailsView;
+          if (
+            bindReUseScrapMasterDetailsView &&
+            Array.isArray(bindReUseScrapMasterDetailsView)
+          ) {
+            setReUseScrapDetail(bindReUseScrapMasterDetailsView);
           }
         })
         .catch((error) => {
@@ -583,6 +1074,10 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   React.useEffect(() => {
     loadData();
   }, [isEditMode, isViewMode]);
+
+  //#endregion
+
+  //#region TabChanges Handles
 
   const getKeyFromTabState = (tabState: string): string => {
     switch (tabState) {
@@ -649,19 +1144,23 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       children: (
         <ScrapTicketForm
           form={form}
-          scrapDetails={scrapDetails}
-          setScrapDetails={setScrapDetails}
-          // scrapDetailv2={scrapDetailv2}
-          // setScrapDetailsv2={setScrapDetailsv2}
+          id={id}
+          onFinish={onFinish}
           isEditMode={isEditMode}
           isViewMode={isViewMode}
-          onFinish={onFinish}
+          intialFolderName={intialFolderName}
+          categoryEvent={categoryEvent}
+          scrapDetails={scrapDetails}
+          setScrapDetails={setScrapDetails}
+          reUseScrapDetail={reUseScrapDetail}
+          setReUseScrapDetail={setReUseScrapDetail}
           fileList={fileList}
           handleUpload={handleUpload}
           handleRemove={handleRemove}
-          intialFolderName={intialFolderName}
-          id={id}
-          categoryEvent={categoryEvent}
+          serialNumList={serialNumList}
+          setSerialNumList={setSerialNumList}
+          deletedSerialNumList={deletedSerialNumList}
+          setDeletedSerialNumList={setDeletedSerialNumList}
         />
       ),
     },
@@ -676,6 +1175,10 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
     //   children: <>3</>,
     // },
   ];
+
+  //#endregion
+
+  //#region Renders
 
   return (
     <PageLayout title={"Scrap Ticket"}>
@@ -728,6 +1231,8 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       <Spin spinning={loading} fullscreen />
     </PageLayout>
   );
+
+  //#endregion
 };
 
 export default ScrapTicketMain;

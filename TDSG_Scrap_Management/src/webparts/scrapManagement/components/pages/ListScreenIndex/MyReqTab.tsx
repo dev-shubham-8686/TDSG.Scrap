@@ -327,10 +327,10 @@ const MyReqTab: React.FC = () => {
       render: (text) => (
         <span
           className={`status-badge status-badge-${
-            STATUS_COLOUR_CLASS[text] ?? "draft"
+            STATUS_COLOUR_CLASS[text] ?? ""
           }`}
         >
-          {displayRequestStatus(text ?? "Draft")}
+          {displayRequestStatus(text ?? "-")}
         </span>
       ),
     },

@@ -213,5 +213,47 @@ namespace TDSGScrapManagementServices.Controllers
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
         }
+
+        [HttpPost("AddScrapSerialAttchment")]
+        public async Task<IActionResult> AddScrapSerialAttchment(int UserId, ScrapMasterDetailsAttachmentAdd scrapMasterDetailsAttachmentAdd)
+        {
+
+            try
+            {
+                var response = new ResponseModel();
+
+                var addScrapMasterAttchment = await _scrapMasterService.AddScrapSerialAttchment(scrapMasterDetailsAttachmentAdd, UserId);
+
+                response.Data = addScrapMasterAttchment;
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+        }
+
+        [HttpDelete("DeleteScrapSerialAttchment")]
+        public async Task<IActionResult> DeleteScrapSerialAttchment(int ScrapDetailsAttachmentId)
+        {
+
+            try
+            {
+                var response = new ResponseModel();
+
+                var deleteScrapMasterAttchment = await _scrapMasterService.DeleteScrapSerialAttchment(ScrapDetailsAttachmentId);
+
+                response.Data = deleteScrapMasterAttchment;
+
+                return Ok(response);
+            }
+
+            catch (Exception ex)
+            {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+
+        }
     }
 }

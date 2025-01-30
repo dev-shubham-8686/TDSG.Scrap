@@ -20,6 +20,8 @@ namespace TDSGScrapManagement.Model.Models
 
         public string? DocumentFilePath { get; set; }
 
+        public string? FileBaseString { get; set; }
+
         public bool? IsDeleted { get; set; }
 
         public DateTime? CreatedAt { get; set; }

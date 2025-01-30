@@ -98,6 +98,10 @@ const ScrapListingMain: React.FC = () => {
       >
         New Request
       </Button>
+
+      <Button  type="primary" style={{marginLeft: "4px"}} onClick={() => navigate("/masterlist")}>
+          Master
+      </Button>
     </span>
   );
 

@@ -9,7 +9,7 @@ using TDSGScrapManagement.Model.Models;
 
 namespace TDSGScrapManagement.BusinessLogic.Service
 {
-    public class CategoryMasterService : BaseService<CategoryMaster>, ICategoryMasterService
+    public class CategoryMasterService : ICategoryMasterService
     {
         #region Properties
         private readonly ICategoryMasterRepository _categoryMasterRepository;
@@ -17,7 +17,6 @@ namespace TDSGScrapManagement.BusinessLogic.Service
 
         #region Constructors
         public CategoryMasterService(ICategoryMasterRepository categoryMasterRepository)
-          : base(categoryMasterRepository)
         {
             this._categoryMasterRepository = categoryMasterRepository;
         }

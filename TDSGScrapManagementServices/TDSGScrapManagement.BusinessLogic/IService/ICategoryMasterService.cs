@@ -7,8 +7,8 @@ using TDSGScrapManagement.Model.Models;
 
 namespace TDSGScrapManagement.BusinessLogic.IService
 {
-    public interface ICategoryMasterService: IBaseService<CategoryMaster>
+    public interface ICategoryMasterService
     {
-        Task<IEnumerable<CategoryMaster>> GetAllAsync();
+        //Task<IEnumerable<CategoryMaster>> GetAllAsync();
     }
 }

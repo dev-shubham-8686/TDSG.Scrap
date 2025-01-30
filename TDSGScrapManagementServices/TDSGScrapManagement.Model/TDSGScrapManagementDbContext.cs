@@ -66,5 +66,7 @@ public partial class TDSGScrapManagementDbContext : DbContext
     public virtual DbSet<ScrapMasterAttachment> ScrapMasterAttachments { get; set; }
 
     public virtual DbSet<ScrapMasterDetailsAttachment> ScrapMasterDetailsAttachments { get; set; }
+
+    public virtual DbSet<SerialNumMaster> SerialNumMasters { get; set; }
 }
 

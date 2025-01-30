@@ -24,8 +24,8 @@ builder.Services.AddScoped<IRoleService, RoleService>();
 builder.Services.AddScoped<IAuthRepository, AuthRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
-builder.Services.AddScoped<ICategoryMasterService, CategoryMasterService>();
-builder.Services.AddScoped<ICategoryMasterRepository, CategoryMasterRepository>();
+builder.Services.AddScoped<IAppMasterService, AppMasterService>();
+builder.Services.AddScoped<IAppMasterRepository, AppMasterRepository>();
 
 builder.Services.AddScoped<IScrapMasterRepository, ScrapMasterRepository>();
 builder.Services.AddScoped<IScrapMasterService, ScrapMasterService>();

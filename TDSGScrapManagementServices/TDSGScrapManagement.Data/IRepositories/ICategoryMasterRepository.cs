@@ -7,7 +7,7 @@ using TDSGScrapManagement.Model.Models;
 
 namespace TDSGScrapManagement.Data.IRepositories
 {
-    public interface  ICategoryMasterRepository: IBaseRepository<CategoryMaster>
+    public interface  ICategoryMasterRepository
     {
         Task<IEnumerable<CategoryMaster>> GetAllAsync();
     }

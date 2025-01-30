@@ -92,6 +92,29 @@ namespace TDSGScrapManagement.Model.View
         public string? GlCode { get; set; }
         public string? Memo { get; set; }
 
+        public List<ScrapMasterDetailsAttachmentView> ScrapMasterDetailsAttachmentView { get; set; } = new();
+
+        public List<SerialNumMasterView> SerialNumMasterView { get; set; } = new(); 
+    }
+
+    public class SerialNumMasterView
+    {
+        public int SerialNumId { get; set; }
+
+        public int? ScrapDetailsId { get; set; }
+
+        public string? SerialNumText { get; set; }
+    }
+
+    public class ScrapMasterDetailsAttachmentView
+    {
+        public int ScrapDetailsAttachmentId { get; set; }
+
+        public int? ScrapDetailsId { get; set; }
+
+        public string? DocumentName { get; set; }
+
+        public string? DocumentFilePath { get; set; }
     }
 
     public class ReUseScrapMasterDetailsView
@@ -113,8 +136,6 @@ namespace TDSGScrapManagement.Model.View
         public string? GlCode { get; set; }
         public string? Memo { get; set; }
     }
-
-
 
     public class GetScrapMasterSelectionViewModel
     {

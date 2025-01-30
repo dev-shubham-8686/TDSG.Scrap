@@ -10,7 +10,7 @@ using TDSGScrapManagement.Model.Models;
 
 namespace TDSGScrapManagement.Data.Repositories
 {
-    public class CategoryMasterRepository: BaseRepository<CategoryMaster>, ICategoryMasterRepository
+    public class CategoryMasterRepository: ICategoryMasterRepository
     {
         #region Properties
         private readonly TDSGScrapManagementDbContext _context;
@@ -18,7 +18,6 @@ namespace TDSGScrapManagement.Data.Repositories
 
         #region Constructor
         public CategoryMasterRepository(TDSGScrapManagementDbContext context)
-            : base(context)
         {
             _context = context;
         }

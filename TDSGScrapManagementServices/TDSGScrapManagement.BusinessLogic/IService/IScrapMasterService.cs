@@ -27,5 +27,9 @@ namespace TDSGScrapManagement.BusinessLogic.IService
         Task<bool> DeleteScrapDetails(int ScrapDetailsId);
 
         Task<bool> DeleteReUseScrapDetails(int ReUseScrapDetailsId);
+
+        Task<bool> DeleteScrapSerialAttchment(int ScrapDetailsAttachmentId);
+
+        Task<List<ScrapMasterDetailsAttachmentView>> AddScrapSerialAttchment(ScrapMasterDetailsAttachmentAdd scrapMasterDetailsAttachmentAdd, int UserId);
     }
 }

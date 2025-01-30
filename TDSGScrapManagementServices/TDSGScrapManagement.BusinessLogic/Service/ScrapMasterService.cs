@@ -63,5 +63,15 @@ namespace TDSGScrapManagement.BusinessLogic.Service
         {
             return await _scrapMasterRepository.DeleteReUseScrapDetails(ReUseScrapDetailsId);
         }
+
+        public async Task<bool> DeleteScrapSerialAttchment(int ScrapDetailsAttachmentId)
+        {
+            return await _scrapMasterRepository.DeleteScrapSerialAttchment(ScrapDetailsAttachmentId);
+        }
+
+        public async Task<List<ScrapMasterDetailsAttachmentView>> AddScrapSerialAttchment(ScrapMasterDetailsAttachmentAdd scrapMasterDetailsAttachmentAdd, int UserId)
+        {
+            return await _scrapMasterRepository.AddScrapSerialAttchment(scrapMasterDetailsAttachmentAdd, UserId);
+        }
     }
 }
