@@ -16,6 +16,8 @@ namespace TDSGScrapManagement.Model.Models
 
         public int? ScrapDetailsId { get; set; }  
 
+        public int? ScrapDetailsAttachmentId { get; set; }
+
         public string? SerialNumText { get; set; }
 
         public bool? IsDeleted { get; set; }

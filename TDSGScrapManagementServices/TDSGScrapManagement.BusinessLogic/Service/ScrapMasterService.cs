@@ -73,5 +73,10 @@ namespace TDSGScrapManagement.BusinessLogic.Service
         {
             return await _scrapMasterRepository.AddScrapSerialAttchment(scrapMasterDetailsAttachmentAdd, UserId);
         }
+
+        public async Task<List<SerialNumByScrapDetailsIdView>> GetSerialNumByScrapDetailsId(int ScrapDetailsId)
+        {
+            return await _scrapMasterRepository.GetSerialNumByScrapDetailsId(ScrapDetailsId);
+        }
     }
 }

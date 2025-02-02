@@ -55,6 +55,10 @@ namespace TDSGScrapManagement.Model.Create
 
         public List<ReUseScrapMasterDetailsAdd> ReUseScrapMasterDetailsAdds { get; set; } = new();
         public List<SerialNumMasterDelete> SerialNumMasterDeletes { get; set; } = new();
+
+        public List<int> DeletedScrapDetailsAttachmentIds { get; set; } = new();
+
+        public string? ValidationMsg { get; set; }
     }
 
 
@@ -91,6 +95,7 @@ namespace TDSGScrapManagement.Model.Create
 
         public List<SerialNumMasterAdd> SerialNumMasterAdds { get; set; } = new();
 
+
     }
 
     public class ReUseScrapMasterDetailsAdd
@@ -125,6 +130,11 @@ namespace TDSGScrapManagement.Model.Create
 
         public string? FileBaseString { get; set; }
     }
+
+    //public class DeletedScrapMasterDetailsAttachment
+    //{
+        
+    //}
 
     public class GeneratScrapMaster_ScrapTicketNo_Result
     {

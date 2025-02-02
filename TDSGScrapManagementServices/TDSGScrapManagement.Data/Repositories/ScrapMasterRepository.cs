@@ -21,7 +21,7 @@ using TDSGScrapManagement.Model.View;
 
 namespace TDSGScrapManagement.Data.Repositories
 {
-    public class ScrapMasterRepository: IScrapMasterRepository
+    public class ScrapMasterRepository : IScrapMasterRepository
     {
         #region Properties
         private readonly TDSGScrapManagementDbContext _context;
@@ -69,7 +69,8 @@ namespace TDSGScrapManagement.Data.Repositories
 
             var findScrapMaster = await _context.ScrapMaster.FindAsync(ScrapId);
 
-            if (findScrapMaster != null) {
+            if (findScrapMaster != null)
+            {
 
                 vWScrapmaster.ScrapId = findScrapMaster.ScrapId;
                 vWScrapmaster.Comments = findScrapMaster.Comments;
@@ -126,8 +127,9 @@ namespace TDSGScrapManagement.Data.Repositories
                         UOMId = c.UOMId,
                         SAPAreaId = c.SAPAreaId,
                         GlCode = c.GlCode,
-                        Memo = c.Memo 
-                        
+                        Memo = c.Memo,
+                        IsFileUpload = c.IsFileUpload,
+                        IsSerialAdd = c.IsSerialAdd
                     })
                     .ToListAsync();
 
@@ -150,7 +152,7 @@ namespace TDSGScrapManagement.Data.Repositories
                         .Where(x => x.ScrapDetailsId == detail.ScrapDetailsId && x.IsDeleted == false)
                         .Select(x => new SerialNumMasterView
                         {
-                           SerialNumId = x.SerialNumId,
+                            SerialNumId = x.SerialNumId,
                             ScrapDetailsId = x.ScrapDetailsId,
                             SerialNumText = x.SerialNumText
                         }).ToListAsync();
@@ -179,12 +181,196 @@ namespace TDSGScrapManagement.Data.Repositories
             return vWScrapmaster;
         }
 
+        public async Task<string> ScrapSerailValidation(bool Created, bool Updated, ScrapMasterAddOrUpdateDto scrapMasterAddOrUpdateDto)
+        {
+            if (Created)
+            {
+                if (scrapMasterAddOrUpdateDto.ScrapMasterDetailsAdds != null && scrapMasterAddOrUpdateDto.ScrapMasterDetailsAdds.Count > 0)
+                {
+                    var allSerialNumbers = new HashSet<string>(); // Store all serial numbers across all files and manually added
+
+                    foreach (var srpDetailDto in scrapMasterAddOrUpdateDto.ScrapMasterDetailsAdds)
+                    {
+                        bool IsUploadFile = false;
+                        double quantity = srpDetailDto.Quantity ?? 0;
+                        int totalSerialsCount = 0; // Track total serials for validation
+                        var serialsFromFiles = new HashSet<string>();
+                        var description = srpDetailDto.Description; // Get description
+
+                        if (srpDetailDto.ScrapMasterDetailsAttachmentAdds != null && srpDetailDto.ScrapMasterDetailsAttachmentAdds.Count > 0)
+                        {
+                            IsUploadFile = true;
+
+                            // Import serials from all uploaded Excel files
+                            foreach (var serialFile in srpDetailDto.ScrapMasterDetailsAttachmentAdds)
+                            {
+                                var importExcel = await ImportExcel(serialFile.FileBaseString);
+
+                                if (importExcel != null && importExcel.SerialNumTextList != null && importExcel.SerialNumTextList.Count > 0)
+                                {
+                                    foreach (var serial in importExcel.SerialNumTextList)
+                                    {
+                                        if (allSerialNumbers.Contains(serial))
+                                        {
+                                            return $"Duplicate serial number '{serial}' found in uploaded files for '{description}'.";
+                                        }
+                                        serialsFromFiles.Add(serial);
+                                        allSerialNumbers.Add(serial);
+                                    }
+                                }
+                            }
+                            totalSerialsCount += serialsFromFiles.Count;
+                        }
+
+                        if (!IsUploadFile)
+                        {
+                            if (srpDetailDto.SerialNumMasterAdds != null && srpDetailDto.SerialNumMasterAdds.Count > 0)
+                            {
+                                foreach (var manualSerial in srpDetailDto.SerialNumMasterAdds)
+                                {
+                                    if (allSerialNumbers.Contains(manualSerial.SerialNumText))
+                                    {
+                                        return $"Duplicate serial number '{manualSerial.SerialNumText}' found in manually added serials for '{description}'.";
+                                    }
+                                    allSerialNumbers.Add(manualSerial.SerialNumText);
+                                }
+                                totalSerialsCount += srpDetailDto.SerialNumMasterAdds.Count;
+                            }
+                        }
+
+                        // Validate total serials count matches quantity
+                        if (totalSerialsCount != quantity)
+                        {
+                            return $"Serial number count ({totalSerialsCount}) does not match quantity ({quantity}) for '{description}'.";
+                        }
+                    }
+                }
+            }
+            else if (Updated)
+            {
+                if (scrapMasterAddOrUpdateDto.ScrapMasterDetailsAdds != null && scrapMasterAddOrUpdateDto.ScrapMasterDetailsAdds.Count > 0)
+                {
+                    var allSerialNumbers = new HashSet<string>(); // Store all serial numbers across all files and manually added
+
+                    foreach (var srpDetailDto in scrapMasterAddOrUpdateDto.ScrapMasterDetailsAdds)
+                    {
+                        bool IsUploadFile = false;
+                        double quantity = srpDetailDto.Quantity ?? 0;
+                        int totalSerialsCount = 0; // Track total serials for validation
+                        var serialsFromFiles = new HashSet<string>();
+                        var description = srpDetailDto.Description; // Get description
+
+                        if (srpDetailDto.ScrapMasterDetailsAttachmentAdds != null && srpDetailDto.ScrapMasterDetailsAttachmentAdds.Count > 0)
+                        {
+                            IsUploadFile = true;
+                            // Check the new file and old file
+
+                            var serialNewFile = srpDetailDto.ScrapMasterDetailsAttachmentAdds.Where(c => c.ScrapDetailsAttachmentId == 0).FirstOrDefault();
+
+                            if (serialNewFile != null)
+                            {
+                                // Import serials from all uploaded Excel files
+                                //foreach (var serialFile in serialNewFile)
+                                //{
+                                var serialFile = serialNewFile;
+
+                                if (!string.IsNullOrEmpty(serialFile.FileBaseString))
+                                {
+                                    var importExcel = await ImportExcel(serialFile.FileBaseString);
+
+                                    if (importExcel != null && importExcel.SerialNumTextList != null && importExcel.SerialNumTextList.Count > 0)
+                                    {
+                                        foreach (var serial in importExcel.SerialNumTextList)
+                                        {
+                                            if (allSerialNumbers.Contains(serial))
+                                            {
+                                                return $"Duplicate serial number '{serial}' found in new uploaded files for '{description}'.";
+                                            }
+                                            serialsFromFiles.Add(serial);
+                                            allSerialNumbers.Add(serial);
+                                        }
+                                    }
+                                }
+
+                                //}
+                                totalSerialsCount += serialsFromFiles.Count;
+                            }
+                            else
+                            {
+                                var serialExistingFile = srpDetailDto.ScrapMasterDetailsAttachmentAdds.Where(c => c.ScrapDetailsAttachmentId > 0).FirstOrDefault();
+
+                                if (serialExistingFile != null)
+                                {
+                                    var getSerialNum = await _context.SerialNumMasters
+                                        .Where(c => c.ScrapDetailsAttachmentId == serialExistingFile.ScrapDetailsAttachmentId && c.IsDeleted == false)
+                                        .ToListAsync();
+
+                                    if (getSerialNum != null)
+                                    {
+                                        foreach (var serial in getSerialNum)
+                                        {
+                                            if (allSerialNumbers.Contains(serial.SerialNumText))
+                                            {
+                                                return $"Duplicate serial number '{serial.SerialNumText}' found in uploaded files for '{description}'.";
+                                            }
+                                            serialsFromFiles.Add(serial.SerialNumText);
+                                            allSerialNumbers.Add(serial.SerialNumText);
+                                        }
+
+                                        totalSerialsCount += serialsFromFiles.Count;
+                                    }
+                                }
+
+                            }
+
+
+                        }
+
+                        if (!IsUploadFile)
+                        {
+                            if (srpDetailDto.SerialNumMasterAdds != null && srpDetailDto.SerialNumMasterAdds.Count > 0)
+                            {
+                                foreach (var manualSerial in srpDetailDto.SerialNumMasterAdds)
+                                {
+                                    if (allSerialNumbers.Contains(manualSerial.SerialNumText))
+                                    {
+                                        return $"Duplicate serial number '{manualSerial.SerialNumText}' found in manually added serials for '{description}'.";
+                                    }
+                                    allSerialNumbers.Add(manualSerial.SerialNumText);
+                                }
+                                totalSerialsCount += srpDetailDto.SerialNumMasterAdds.Count;
+                            }
+                        }
+
+                        // Validate total serials count matches quantity
+                        if (totalSerialsCount != quantity)
+                        {
+                            return $"Serial number count ({totalSerialsCount}) does not match quantity ({quantity}) for '{description}'.";
+                        }
+                    }
+                }
+            }
+
+            return null; // Validation passed
+        }
+
+
+
         public async Task<ScrapMasterAddOrUpdateDto> ScrapMasterAddOrUpdate(ScrapMasterAddOrUpdateDto scrapMasterAddOrUpdateDto)
         {
 
             var chkScrapMaster = await _context.ScrapMaster.FindAsync(scrapMasterAddOrUpdateDto.ScrapId);
             int ScrapId = 0;
-            if (chkScrapMaster == null) {
+            if (chkScrapMaster == null)
+            {
+
+                var validate = await ScrapSerailValidation(true, false, scrapMasterAddOrUpdateDto);
+
+                if (validate != null)
+                {
+                    scrapMasterAddOrUpdateDto.ValidationMsg = validate;
+                    return scrapMasterAddOrUpdateDto;
+                }
 
                 var newScrapMaster = new ScrapMaster();
                 newScrapMaster.CreatedAt = DateTime.Now;
@@ -223,9 +409,9 @@ namespace TDSGScrapManagement.Data.Repositories
                 var divisionCodeParam = new Microsoft.Data.SqlClient.SqlParameter("@DivisionCode", getDivision?.ShortCode);
                 var productionLineParam = new Microsoft.Data.SqlClient.SqlParameter("@ProductionLine", getProductLine?.ProductLineCode);
 
-               var ScrapTicketNo = _context.Set<GeneratScrapMaster_ScrapTicketNo_Result>()
-                           .FromSqlRaw("EXEC [dbo].[SPP_GenerateScrapMaster_ScrapTicketNo] @ScrapId, @DivisionCode, @ProductionLine", scrapIdParam, divisionCodeParam, productionLineParam)
-                           .ToList();
+                var ScrapTicketNo = _context.Set<GeneratScrapMaster_ScrapTicketNo_Result>()
+                            .FromSqlRaw("EXEC [dbo].[SPP_GenerateScrapMaster_ScrapTicketNo] @ScrapId, @DivisionCode, @ProductionLine", scrapIdParam, divisionCodeParam, productionLineParam)
+                            .ToList();
 
                 var getScrapMaster = await _context.ScrapMaster.Where(c => c.ScrapId == ScrapId && c.IsDeleted == false).SingleOrDefaultAsync();
 
@@ -374,8 +560,14 @@ namespace TDSGScrapManagement.Data.Repositories
                         await _context.ScrapMasterDetails.AddAsync(newScrapMasterDetails);
                         await _context.SaveChangesAsync();
 
+                        bool IsUploadFile = false;
+
                         if (srpDetailDto.ScrapMasterDetailsAttachmentAdds != null && srpDetailDto.ScrapMasterDetailsAttachmentAdds.Count > 0)
                         {
+                            IsUploadFile = true;
+
+                            newScrapMasterDetails.IsFileUpload = true;
+
                             var objs = srpDetailDto.ScrapMasterDetailsAttachmentAdds.Select(c => new ScrapMasterDetailsAttachment
                             {
                                 FileBaseString = c.FileBaseString,
@@ -403,6 +595,7 @@ namespace TDSGScrapManagement.Data.Repositories
                                         {
                                             var addSerialNum = new SerialNumMaster()
                                             {
+                                                ScrapDetailsAttachmentId = serialFile.ScrapDetailsAttachmentId,
                                                 CreatedAt = DateTime.Now,
                                                 CreatedBy = scrapMasterAddOrUpdateDto.UserId,
                                                 SerialNumText = serial,
@@ -420,20 +613,25 @@ namespace TDSGScrapManagement.Data.Repositories
 
                         }
 
-                        if (srpDetailDto.SerialNumMasterAdds != null && srpDetailDto.SerialNumMasterAdds.Count > 0) {
-
-                            var objs = srpDetailDto.SerialNumMasterAdds.Select(c => new SerialNumMaster
+                        if (IsUploadFile == false)
+                        {
+                            if (srpDetailDto.SerialNumMasterAdds != null && srpDetailDto.SerialNumMasterAdds.Count > 0)
                             {
-                                ScrapDetailsId = newScrapMasterDetails.ScrapDetailsId,
-                                SerialNumText = c.SerialNumText,
-                                IsDeleted = false,
-                                CreatedAt = DateTime.Now,
-                                CreatedBy = scrapMasterAddOrUpdateDto.UserId
-                            }).ToList();
+                                newScrapMasterDetails.IsSerialAdd = true;
 
-                            await _context.SerialNumMasters.AddRangeAsync(objs);
-                            await _context.SaveChangesAsync();
+                                var objs = srpDetailDto.SerialNumMasterAdds.Select(c => new SerialNumMaster
+                                {
+                                    ScrapDetailsId = newScrapMasterDetails.ScrapDetailsId,
+                                    SerialNumText = c.SerialNumText,
+                                    IsDeleted = false,
+                                    CreatedAt = DateTime.Now,
+                                    CreatedBy = scrapMasterAddOrUpdateDto.UserId
+                                }).ToList();
 
+                                await _context.SerialNumMasters.AddRangeAsync(objs);
+                                await _context.SaveChangesAsync();
+
+                            }
                         }
 
                     }
@@ -467,7 +665,16 @@ namespace TDSGScrapManagement.Data.Repositories
                 return scrapMasterAddOrUpdateDto;
 
             }
-            else if(chkScrapMaster != null){
+            else if (chkScrapMaster != null)
+            {
+
+                var validate = await ScrapSerailValidation(false, true, scrapMasterAddOrUpdateDto);
+
+                if (validate != null)
+                {
+                    scrapMasterAddOrUpdateDto.ValidationMsg = validate;
+                    return scrapMasterAddOrUpdateDto;
+                }
 
                 chkScrapMaster.UpdatedAt = DateTime.Now;
                 chkScrapMaster.UpdatedBy = scrapMasterAddOrUpdateDto.UserId;
@@ -533,8 +740,14 @@ namespace TDSGScrapManagement.Data.Repositories
                         await _context.ScrapMasterDetails.AddAsync(newScrapMasterDetails);
                         await _context.SaveChangesAsync();
 
+                        bool IsUploadFile = false;
+
                         if (srpDetailDto.ScrapMasterDetailsAttachmentAdds != null && srpDetailDto.ScrapMasterDetailsAttachmentAdds.Count > 0)
                         {
+                            IsUploadFile = true;
+
+                            newScrapMasterDetails.IsFileUpload = true;
+
                             var objs = srpDetailDto.ScrapMasterDetailsAttachmentAdds.Select(c => new ScrapMasterDetailsAttachment
                             {
                                 FileBaseString = c.FileBaseString,
@@ -552,6 +765,8 @@ namespace TDSGScrapManagement.Data.Repositories
                             //import excel
                             foreach (var serialFile in objs)
                             {
+
+
                                 var importExcel = await ImportExcel(serialFile.FileBaseString);
 
                                 if (importExcel != null)
@@ -562,6 +777,7 @@ namespace TDSGScrapManagement.Data.Repositories
                                         {
                                             var addSerialNum = new SerialNumMaster()
                                             {
+                                                ScrapDetailsAttachmentId = serialFile.ScrapDetailsAttachmentId,
                                                 CreatedAt = DateTime.Now,
                                                 CreatedBy = scrapMasterAddOrUpdateDto.UserId,
                                                 SerialNumText = serial,
@@ -578,21 +794,25 @@ namespace TDSGScrapManagement.Data.Repositories
                             }
                         }
 
-                        if (srpDetailDto.SerialNumMasterAdds != null && srpDetailDto.SerialNumMasterAdds.Count > 0)
+                        if (IsUploadFile == false)
                         {
-
-                            var objs = srpDetailDto.SerialNumMasterAdds.Select(c => new SerialNumMaster
+                            if (srpDetailDto.SerialNumMasterAdds != null && srpDetailDto.SerialNumMasterAdds.Count > 0)
                             {
-                                ScrapDetailsId = newScrapMasterDetails.ScrapDetailsId,
-                                SerialNumText = c.SerialNumText,
-                                IsDeleted= false,
-                                CreatedAt = DateTime.Now,
-                                CreatedBy = scrapMasterAddOrUpdateDto.UserId
-                            }).ToList();
+                                newScrapMasterDetails.IsSerialAdd = true;
 
-                            await _context.SerialNumMasters.AddRangeAsync(objs);
-                            await _context.SaveChangesAsync();
+                                var objs = srpDetailDto.SerialNumMasterAdds.Select(c => new SerialNumMaster
+                                {
+                                    ScrapDetailsId = newScrapMasterDetails.ScrapDetailsId,
+                                    SerialNumText = c.SerialNumText,
+                                    IsDeleted = false,
+                                    CreatedAt = DateTime.Now,
+                                    CreatedBy = scrapMasterAddOrUpdateDto.UserId
+                                }).ToList();
 
+                                await _context.SerialNumMasters.AddRangeAsync(objs);
+                                await _context.SaveChangesAsync();
+
+                            }
                         }
 
                     }
@@ -657,6 +877,8 @@ namespace TDSGScrapManagement.Data.Repositories
                     //}
                     #endregion
 
+                    #region Update Records
+
                     // Update existing records
                     var updateRecords = scrapMasterAddOrUpdateDto.ScrapMasterDetailsAdds
                         .Where(c => c.ScrapDetailsId > 0)
@@ -680,41 +902,116 @@ namespace TDSGScrapManagement.Data.Repositories
                             existingRecord.UpdatedBy = scrapMasterAddOrUpdateDto.UserId;
                         }
 
-                        if (updateRecord.SerialNumMasterAdds != null && updateRecord.SerialNumMasterAdds.Count > 0)
+                        bool IsUploadFile = false;
+
+                        if (updateRecord.ScrapMasterDetailsAttachmentAdds != null && updateRecord.ScrapMasterDetailsAttachmentAdds.Count > 0)
                         {
-                            var createObjs = updateRecord.SerialNumMasterAdds.Where(c => c.SerialNumId == 0 && c.ScrapDetailsId > 0).Select(c =>
-                            new SerialNumMaster
+                            IsUploadFile = true;
+
+                            var objs = updateRecord.ScrapMasterDetailsAttachmentAdds.Where(c => c.ScrapDetailsAttachmentId == 0).Select(c => new ScrapMasterDetailsAttachment
                             {
+                                FileBaseString = c.FileBaseString,
+                                DocumentName = c.DocumentName,
+                                DocumentFilePath = $"/ScrapDocs/scrap_dir_{ScrapId}/SerialNumAttachment/{c.DocumentName}",
                                 ScrapDetailsId = updateRecord.ScrapDetailsId,
-                                SerialNumText = c.SerialNumText,
                                 IsDeleted = false,
                                 CreatedAt = DateTime.Now,
                                 CreatedBy = scrapMasterAddOrUpdateDto.UserId
                             }).ToList();
 
-                            var updateObjs = updateRecord.SerialNumMasterAdds.Where(c => c.SerialNumId > 0 && c.ScrapDetailsId > 0).ToList();
+                            await _context.ScrapMasterDetailsAttachments.AddRangeAsync(objs);
+                            await _context.SaveChangesAsync();
 
-                            foreach(var c in updateObjs)
+                            //import excel
+                            foreach (var serialFile in objs)
                             {
-                                var data = await _context.SerialNumMasters.Where(x => x.SerialNumId == c.SerialNumId).SingleOrDefaultAsync();
 
-                                if (data != null)
+                                var importExcel = await ImportExcel(serialFile.FileBaseString);
+
+                                if (importExcel != null)
                                 {
-                                    data.SerialNumText = c.SerialNumText;
-                                    data.UpdatedAt = DateTime.Now;
-                                    data.UpdatedBy = scrapMasterAddOrUpdateDto.UserId;
+                                    if (importExcel.SerialNumTextList != null && importExcel.SerialNumTextList.Count > 0)
+                                    {
+                                        foreach (var serial in importExcel.SerialNumTextList)
+                                        {
+                                            var addSerialNum = new SerialNumMaster()
+                                            {
+                                                ScrapDetailsAttachmentId = serialFile.ScrapDetailsAttachmentId,
+                                                CreatedAt = DateTime.Now,
+                                                CreatedBy = scrapMasterAddOrUpdateDto.UserId,
+                                                SerialNumText = serial,
+                                                ScrapDetailsId = serialFile.ScrapDetailsId,
+                                                IsDeleted = false
+                                            };
+
+                                            await _context.AddAsync(addSerialNum);
+                                        }
+
+                                        await _context.SaveChangesAsync();
+                                    }
                                 }
                             }
-
-                            await _context.SerialNumMasters.AddRangeAsync(createObjs);
-                            //await _context.SaveChangesAsync();
-
                         }
+
+                        if (IsUploadFile == false)
+                        {
+                            if (updateRecord.SerialNumMasterAdds != null && updateRecord.SerialNumMasterAdds.Count > 0)
+                            {
+                                var createObjs = updateRecord.SerialNumMasterAdds.Where(c => c.SerialNumId == 0 && c.ScrapDetailsId > 0).Select(c =>
+                                new SerialNumMaster
+                                {
+                                    ScrapDetailsId = updateRecord.ScrapDetailsId,
+                                    SerialNumText = c.SerialNumText,
+                                    IsDeleted = false,
+                                    CreatedAt = DateTime.Now,
+                                    CreatedBy = scrapMasterAddOrUpdateDto.UserId
+                                }).ToList();
+
+                                var updateObjs = updateRecord.SerialNumMasterAdds.Where(c => c.SerialNumId > 0 && c.ScrapDetailsId > 0).ToList();
+
+                                foreach (var c in updateObjs)
+                                {
+                                    var data = await _context.SerialNumMasters.Where(x => x.SerialNumId == c.SerialNumId).SingleOrDefaultAsync();
+
+                                    if (data != null)
+                                    {
+                                        data.SerialNumText = c.SerialNumText;
+                                        data.UpdatedAt = DateTime.Now;
+                                        data.UpdatedBy = scrapMasterAddOrUpdateDto.UserId;
+                                    }
+                                }
+
+                                await _context.SerialNumMasters.AddRangeAsync(createObjs);
+                                //await _context.SaveChangesAsync();
+
+                            }
+                        }
+
                     }
 
-                    foreach(var deleteSerial in scrapMasterAddOrUpdateDto.SerialNumMasterDeletes)
+                    foreach (var ScrapDetailsAttachmentId in scrapMasterAddOrUpdateDto.DeletedScrapDetailsAttachmentIds)
                     {
-                        if(deleteSerial.SerialNumId > 0 && deleteSerial.ScrapDetailsId > 0)
+                        var getAttachment = await _context.ScrapMasterDetailsAttachments.FindAsync(ScrapDetailsAttachmentId);
+                        if (getAttachment != null)
+                        {
+                            getAttachment.IsDeleted = true;
+
+                            var getSerialNums = await _context.SerialNumMasters.Where(c => c.ScrapDetailsAttachmentId == ScrapDetailsAttachmentId).ToListAsync();
+
+                            foreach (var serialNum in getSerialNums)
+                            {
+                                serialNum.DeletedAt = DateTime.Now;
+                                serialNum.IsDeleted = true;
+                            }
+
+                        }
+
+
+                    }
+
+                    foreach (var deleteSerial in scrapMasterAddOrUpdateDto.SerialNumMasterDeletes)
+                    {
+                        if (deleteSerial.SerialNumId > 0 && deleteSerial.ScrapDetailsId > 0)
                         {
                             var getSerial = await _context.SerialNumMasters.FindAsync(deleteSerial.SerialNumId);
                             getSerial.DeletedAt = DateTime.Now;
@@ -724,6 +1021,8 @@ namespace TDSGScrapManagement.Data.Repositories
 
                     // Save changes to the database
                     await _context.SaveChangesAsync();
+
+                    #endregion
                 }
 
                 if (scrapMasterAddOrUpdateDto.ReUseScrapMasterDetailsAdds != null && scrapMasterAddOrUpdateDto.ReUseScrapMasterDetailsAdds.Count > 0)
@@ -848,8 +1147,8 @@ namespace TDSGScrapManagement.Data.Repositories
 
             data.SAPMasterSelView = await _context.SAPMaster.Select(c => new SAPMasterSelView
             {
-               SAPId = c.SAPId,
-               SAPName = c.SAPName
+                SAPId = c.SAPId,
+                SAPName = c.SAPName
 
             }).ToListAsync();
 
@@ -905,7 +1204,7 @@ namespace TDSGScrapManagement.Data.Repositories
         {
             var getAttachment = await _context.ScrapMasterAttachments.FindAsync(ScrapAttachmentId);
 
-            if(getAttachment == null)
+            if (getAttachment == null)
             {
                 return false;
             }
@@ -960,18 +1259,18 @@ namespace TDSGScrapManagement.Data.Repositories
                     {
                         var getExistingSerials = await _context.SerialNumMasters.Where(c => c.ScrapDetailsId == scrapMasterDetailsAttachmentAdd.ScrapDetailsId).ToListAsync();
 
-                        if(getExistingSerials != null && getExistingSerials.Count > 0)
+                        if (getExistingSerials != null && getExistingSerials.Count > 0)
                         {
-                            foreach(var s in getExistingSerials)
+                            foreach (var s in getExistingSerials)
                             {
                                 s.IsDeleted = true;
                                 s.DeletedAt = DateTime.Now;
                             }
                         }
 
-                        if(importExcel.SerialNumTextList != null && importExcel.SerialNumTextList.Count > 0)
+                        if (importExcel.SerialNumTextList != null && importExcel.SerialNumTextList.Count > 0)
                         {
-                            foreach(var serial in importExcel.SerialNumTextList)
+                            foreach (var serial in importExcel.SerialNumTextList)
                             {
                                 var addSerialNum = new SerialNumMaster()
                                 {
@@ -1015,7 +1314,7 @@ namespace TDSGScrapManagement.Data.Repositories
 
                 return getScrapMasterDetilsAttchments;
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 return null;
             }
@@ -1087,7 +1386,7 @@ namespace TDSGScrapManagement.Data.Repositories
                         int serialColumnIndex = headers.IndexOf("SerialNumbers") + 1;
 
                         var serialNumbersSet = new HashSet<string>(); // For duplicate check
-                        
+
 
                         // Iterate through rows, skipping the header row
                         foreach (var row in worksheet.RowsUsed().Skip(1))
@@ -1128,6 +1427,20 @@ namespace TDSGScrapManagement.Data.Repositories
         {
             await Task.Delay(100); // Simulate async processing
             Console.WriteLine($"Processed {extractedData.Count} serial numbers successfully.");
+        }
+
+        public async Task<List<SerialNumByScrapDetailsIdView>> GetSerialNumByScrapDetailsId(int ScrapDetailsId)
+        {
+            var serialNumList = await _context.SerialNumMasters.Where(c => c.ScrapDetailsId == ScrapDetailsId && c.IsDeleted == false)
+                .Select(c => new SerialNumByScrapDetailsIdView
+                {
+                    SerialNumId = c.SerialNumId,
+                    ScrapDetailsId = c.ScrapDetailsId,
+                    SerialNumText = c.SerialNumText
+                })
+                .ToListAsync();
+
+            return serialNumList;
         }
 
     }

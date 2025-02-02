@@ -92,9 +92,13 @@ export interface AppUploadFileModel {
 
 export interface SerialNumMasterModel {
   SerialNumId: string;
-  ScrapDetailsId: number | null;
-  SerialNumText: string | null;
+  ScrapDetailsId?: number | null;
+  SerialNumText?: string | null;
   IsNew?: boolean | null;
+}
+
+export interface DeleteSerialFileModel {
+  ScrapDetailsAttachmentId?: string;
 }
 
 const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
@@ -126,6 +130,10 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
 
   const [deletedSerialNumList, setDeletedSerialNumList] = React.useState<
     SerialNumMasterModel[]
+  >([]);
+
+  const [deletedSerialFileList, setDeletedSerialFileList] = React.useState<
+    DeleteSerialFileModel[]
   >([]);
   //#endregion
 
@@ -193,15 +201,19 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   };
 
   const mapSerialNumFiles = (
-    fileList: AppUploadFileModel[]
+    fileList: any[]
   ): ScrapMasterDetailsAttachmentModel[] => {
     // In non-edit mode, map all files (create mode)
     return fileList.map(
       (fileObj) =>
         ({
-          DocumentName: fileObj.name,
-          DocumentFilePath: fileObj.name, // Map existing/new files for create mode
-          FileBaseString: fileObj.fileBaseString
+          ScrapDetailsAttachmentId: !fileObj.IsNew
+            ? fileObj.ScrapDetailsAttachmentId
+            : 0,
+          ScrapDetailsId: !fileObj.IsNew ? fileObj.ScrapDetailsId : 0,
+          DocumentName: fileObj.DocumentName,
+          DocumentFilePath: fileObj.DocumentName, // Map existing/new files for create mode
+          FileBaseString: fileObj.FileBaseString ?? null,
         } as ScrapMasterDetailsAttachmentModel)
     );
   };
@@ -341,6 +353,10 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
             SAPAreaId: row.SAPAreaId,
             GlCode: row.GlCode,
             Memo: row.Memo,
+            ScrapMasterDetailsAttachmentAdds:
+              row.ScrapMasterDetailsAttachmentView
+                ? mapSerialNumFiles(row.ScrapMasterDetailsAttachmentView)
+                : [],
             SerialNumMasterAdds:
               serialNumList
                 .filter((x) => x.ScrapDetailsId == row.ScrapDetailsId)
@@ -395,7 +411,10 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           const validateData: any = allScrapDetailsRecords;
           const allSerialNumbers = new Set(); // Store unique serial numbers for validation
           for (const x of validateData) {
-            if(x.ScrapMasterDetailsAttachmentAdds != null && x.ScrapMasterDetailsAttachmentAdds.length > 0){
+            if (
+              x.ScrapMasterDetailsAttachmentAdds != null &&
+              x.ScrapMasterDetailsAttachmentAdds.length > 0
+            ) {
               continue;
             }
             const ScrapDetailsId = x.ScrapDetailsId;
@@ -410,7 +429,8 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
             // Case 1: Quantity is null but serial numbers exist
             if (
               (quantityCount == null || quantityCount == 0) &&
-              (serialNumCount > 0 || deleteSerialNumCount > 0)
+              serialNumCount > 0
+              //|| deleteSerialNumCount > 0
             ) {
               void displayjsx.showErrorMsg(
                 `Error in ${Description}: Quantity is required when serial numbers exist.`
@@ -501,6 +521,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           ReUseScrapMasterDetailsAdds: allReUseScrapDetailsRecords ?? [],
           SerialNumMasterDeletes:
             deletedSerialNumList.filter((x) => !x.IsNew) ?? [],
+          DeletedScrapDetailsAttachmentIds: deletedSerialFileList ?? [],
         };
         debugger;
         setLoading(true);
@@ -509,6 +530,12 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
             setLoading(false);
 
             const getResObj = response.Data;
+
+            if (getResObj.ValidationMsg != null) {
+              void displayjsx.showErrorMsg(getResObj.ValidationMsg);
+              return false;
+            }
+
             const ScrapId = getResObj.ScrapId;
             //console.log(getResObj);
 
@@ -1161,6 +1188,8 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           setSerialNumList={setSerialNumList}
           deletedSerialNumList={deletedSerialNumList}
           setDeletedSerialNumList={setDeletedSerialNumList}
+          deletedSerialFileList={deletedSerialFileList}
+          setDeletedSerialFileList={setDeletedSerialFileList}
         />
       ),
     },

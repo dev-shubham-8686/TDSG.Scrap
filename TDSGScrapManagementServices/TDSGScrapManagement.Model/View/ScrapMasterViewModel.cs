@@ -92,6 +92,10 @@ namespace TDSGScrapManagement.Model.View
         public string? GlCode { get; set; }
         public string? Memo { get; set; }
 
+        public bool? IsFileUpload { get; set; } 
+
+        public bool? IsSerialAdd { get; set; }
+
         public List<ScrapMasterDetailsAttachmentView> ScrapMasterDetailsAttachmentView { get; set; } = new();
 
         public List<SerialNumMasterView> SerialNumMasterView { get; set; } = new(); 
@@ -223,5 +227,14 @@ namespace TDSGScrapManagement.Model.View
         public int UOMId { get; set; }
 
         public string? UOMName { get; set; }
+    }
+
+    public class SerialNumByScrapDetailsIdView
+    {
+        public int SerialNumId { get; set; }
+
+        public int? ScrapDetailsId { get; set; }
+
+        public string? SerialNumText { get; set; }
     }
 }

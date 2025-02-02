@@ -255,5 +255,26 @@ namespace TDSGScrapManagementServices.Controllers
             }
 
         }
+
+        [HttpGet("GetSerialNumByScrapDetailsId")]
+        public async Task<IActionResult> GetSerialNumByScrapDetailsId(int ScrapDetailsId)
+        {
+
+            try
+            {
+                var response = new ResponseModel();
+
+                var getSerialNumList = await _scrapMasterService.GetSerialNumByScrapDetailsId(ScrapDetailsId);
+
+                response.Data = getSerialNumList;
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+
+        }
     }
 }

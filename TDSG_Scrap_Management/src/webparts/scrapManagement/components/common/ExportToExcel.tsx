@@ -1,11 +1,11 @@
 import React, { useState, useImperativeHandle, forwardRef } from "react";
 import { Modal, DatePicker, Form, Row, Col, Spin } from "antd";
 import dayjs from "dayjs";
-import { technicalExcelListing } from "../../api/technicalInstructionApi";
+//import { technicalExcelListing } from "../../api/technicalInstructionApi";
 import { UserContext } from "../../context/userContext";
-import { downloadExcelFileListing } from "../../api/utility/utility";
+//import { downloadExcelFileListing } from "../../api/utility/utility";
 import isSameOrAfter from "dayjs/plugin/isSameOrAfter";
-import displayjsx from "../../utils/displayjsx";
+//import displayjsx from "../../utils/displayjsx";
 
 interface ExportToExcelProps {
   type: string;
@@ -68,24 +68,25 @@ const ExportToExcel = forwardRef(({ type }: ExportToExcelProps, ref) => {
       const toDate = values.toDate
         ? dayjs(values.toDate).format("YYYY-MM-DD")
         : "";
-      //console.log(fromDate);
-      //console.log(toDate);
-      technicalExcelListing(
-        fromDate,
-        toDate,
-        user?.employeeId.toString() ?? "",
-        type
-      )
-        .then((data) => {
-          setExcelLoading(false);
-          // Trigger file download from the response
-          downloadExcelFileListing(data.ReturnValue);
-          void displayjsx.showSuccess("File downloaded successfully.");
-        })
-        .catch((err) => {
-          setExcelLoading(false);
-          console.log(err);
-        });
+      console.log(fromDate);
+      console.log(toDate);
+      console.log(user);
+      // technicalExcelListing(
+      //   fromDate,
+      //   toDate,
+      //   user?.employeeId.toString() ?? "",
+      //   type
+      // )
+      //   .then((data) => {
+      //     setExcelLoading(false);
+      //     // Trigger file download from the response
+      //     downloadExcelFileListing(data.ReturnValue);
+      //     void displayjsx.showSuccess("File downloaded successfully.");
+      //   })
+      //   .catch((err) => {
+      //     setExcelLoading(false);
+      //     console.log(err);
+      //   });
       // Call the API to export data with the selected dates
       //await exportDataToExcel(fromDate, toDate);
 

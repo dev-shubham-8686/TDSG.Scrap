@@ -35,13 +35,18 @@ import { DOCUMENT_LIBRARIES } from "../../../GLOBAL_CONSTANT";
 import { deleteScrapDetails } from "../../../api/command/deleteScrapDetails";
 import displayjsx from "../../../utils/displayjsx";
 import { deleteReUseScrapDetails } from "../../../api/command/deleteReUseScrapDetails";
-import { deleteScrapSerialAttchment } from "../../../api/command/deleteScrapSerialAttchment";
+//import { deleteScrapSerialAttchment } from "../../../api/command/deleteScrapSerialAttchment";
 import DeleteFileModal from "../../common/deleteFileModal";
 import { WebPartContext } from "../../../context/webpartContext";
-import { addScrapSerialAttchment } from "../../../api/command/addScrapSerialAttchment";
-import { getScrapMasterById } from "../../../api/query/getScrapMasterById";
-import { AppUploadFileModel, SerialNumMasterModel } from "./ScrapTicketMain";
+//import { addScrapSerialAttchment } from "../../../api/command/addScrapSerialAttchment";
+//import { getScrapMasterById } from "../../../api/query/getScrapMasterById";
+import {
+  DeleteSerialFileModel,
+  // AppUploadFileModel,
+  SerialNumMasterModel,
+} from "./ScrapTicketMain";
 import { getBase64 } from "../../../api/utility/utility";
+import { getSerialNumByScrapDetailsId } from "../../../api/query/getSerialNumByScrapDetailsId";
 
 interface IScrapTicketFormProps {
   form: any;
@@ -64,6 +69,10 @@ interface IScrapTicketFormProps {
   setDeletedSerialNumList: React.Dispatch<
     React.SetStateAction<SerialNumMasterModel[]>
   >;
+  deletedSerialFileList: DeleteSerialFileModel[];
+  setDeletedSerialFileList: React.Dispatch<
+    React.SetStateAction<DeleteSerialFileModel[]>
+  >;
 }
 
 const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
@@ -85,6 +94,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
   setSerialNumList,
   deletedSerialNumList,
   setDeletedSerialNumList,
+  deletedSerialFileList,
+  setDeletedSerialFileList,
 }) => {
   const { data: masters, isLoading: mastersIsLoading } =
     useScrapMasterSelection();
@@ -105,6 +116,9 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     IsReadAttachedDoc: false,
   };
 
+  const [isModalVisible, setIsModalVisible] = React.useState(false);
+  const [serialApiNumData, setSerialApiNumData] = React.useState<any[]>([]);
+
   const [isUploadModalVisible, setIsUploadModalVisible] = useState(false);
   const [selectedRecord, setSelectedRecord] = useState<any>(null);
 
@@ -116,6 +130,19 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
   const handleUploadModalClose = () => {
     setIsUploadModalVisible(false);
     setSelectedRecord(null);
+  };
+
+  const handleView = async (record: any) => {
+    try {
+      setLoading(true);
+      const data = await getSerialNumByScrapDetailsId(record.ScrapDetailsId);
+      setSerialApiNumData(data.Data); // Set fetched data
+      setIsModalVisible(true); // Show the modal
+    } catch (error) {
+      console.error("Error fetching serial numbers:", error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   // const [numRowsv2, setNumRowsv2] = useState(1);
@@ -242,6 +269,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       Memo: null,
       IsNew: true,
       ScrapMasterDetailsAttachmentView: [],
+      IsFileUpload: null,
+      IsSerialAdd: null,
       // Category: [{ Id: 1, title: "First" }], // Default category for new row
       // SerialNumbers: Array(5).fill({ Name: "" }), // Initialize with 5 blank fields
     }));
@@ -296,16 +325,15 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     }
   };
 
-  const mapSerialNumFilesAttachments = (
-    attachments: any
-  ): AppUploadFileModel[] => {
+  const mapSerialNumFilesAttachments = (attachments: any): any[] => {
+    debugger;
     return attachments.map((fileObj: any) => {
       return {
         uid: fileObj.ScrapDetailsAttachmentId, // Unique ID of the file
         name: fileObj.DocumentName, // File name
-        status: "done", // Status of the upload (done, uploading, etc.)
+        status: !fileObj.IsNew ? "done" : null, // Status of the upload (done, uploading, etc.)
         url: null, // You can set this if you have a URL for the file
-      } as AppUploadFileModel;
+      } as any;
     });
   };
 
@@ -320,63 +348,29 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
   const handleSerialNumFileRemove2 = async (file: any, record: any) => {
     const confirm = await DeleteFileModal(file.name);
     if (confirm) {
-      if (isEditMode && file.status == "done") {
-        setLoading(true);
-        deleteScrapSerialAttchment(file.uid)
-          .then(() => {
-            setLoading(false);
-            debugger;
-            //const newFileList = serialNumFileList.filter((f: any) => f.uid !== file.uid);
-            //record.ScrapMasterDetailsAttachmentView = record.ScrapMasterDetailsAttachmentView.filter((f: any) => f.ScrapDetailsId != file.uid);
-            // Update ScrapDetails and remove the file from ScrapMasterDetailsAttachmentView
-            setScrapDetails(
-              scrapDetails.map((row: any) =>
-                row.ScrapDetailsId === record.ScrapDetailsId
-                  ? {
-                      ...row,
-                      ScrapMasterDetailsAttachmentView:
-                        row.ScrapMasterDetailsAttachmentView.filter(
-                          (attachment: any) =>
-                            attachment.ScrapDetailsAttachmentId !== file.uid
-                        ),
-                    }
-                  : row
-              )
-            );
-            void displayjsx.showSuccess(`${file.name} removed successfully.`);
-            //message.success(`${file.name} removed successfully.`);
-            //setSerialNumFileList(newFileList);
-          })
-          .catch((error) => {
-            setLoading(false);
-            void displayjsx.showErrorMsg(`Failed to remove ${file.name}.`);
-            //message.error(`Failed to remove ${file.name}.`);
-          })
-          .finally(() => {
-            setIsUploadModalVisible(false);
-          });
-      } else {
-        //const newFileList = serialNumFileList.filter((f: any) => f.uid !== file.uid);
-        setScrapDetails(
-          scrapDetails.map((row: any) =>
-            row.ScrapDetailsId === record.ScrapDetailsId
-              ? {
-                  ...row,
-                  ScrapMasterDetailsAttachmentView:
-                    row.ScrapMasterDetailsAttachmentView.filter(
-                      (attachment: any) =>
-                        attachment.ScrapDetailsAttachmentId !== file.uid
-                    ),
-                }
-              : row
-          )
-        );
-
-        void displayjsx.showSuccess(`${file.name} removed successfully.`);
-        setIsUploadModalVisible(false);
-        //message.success(`${file.name} removed successfully.`);
-        //setSerialNumFileList(newFileList);
+      if (file.status === "done") {
+        setDeletedSerialFileList((x) => [...x, file.uid]);
       }
+
+      setScrapDetails(
+        scrapDetails.map((row: any) =>
+          row.ScrapDetailsId === record.ScrapDetailsId
+            ? {
+                ...row,
+                ScrapMasterDetailsAttachmentView:
+                  row.ScrapMasterDetailsAttachmentView.filter(
+                    (attachment: any) =>
+                      attachment.ScrapDetailsAttachmentId !== file.uid
+                  ),
+              }
+            : row
+        )
+      );
+
+      void displayjsx.showSuccess(`${file.name} removed successfully.`);
+      setIsUploadModalVisible(false);
+      //message.success(`${file.name} removed successfully.`);
+      //setSerialNumFileList(newFileList);
     }
   };
 
@@ -446,7 +440,10 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       return false;
     }
 
-    if (isEditMode && !record.IsNew) {
+    if (
+      isEditMode
+      //&& !record.IsNew
+    ) {
       const folderName = DOCUMENT_LIBRARIES.Scrap_Doc_Dir_PreFix + id;
       const uploadFileItem = file; // Process only the new file
 
@@ -475,24 +472,40 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           );
 
           // Add a record in the technical attachments
-          await addScrapSerialAttchment(user?.employeeId.toString() ?? "", {
-            ScrapDetailsId: record.ScrapDetailsId,
-            DocumentName: uniqueFileName,
-            FileBaseString: await getBase64(file),
-            //CreatedBy: user?.employeeId,
-          });
+          // await addScrapSerialAttchment(user?.employeeId.toString() ?? "", {
+          //   ScrapDetailsId: record.ScrapDetailsId,
+          //   DocumentName: uniqueFileName,
+          //   FileBaseString: await getBase64(file),
+          //   //CreatedBy: user?.employeeId,
+          // });
 
           // Refresh the technical instruction to get the updated file list
-          const data = await getScrapMasterById(id!);
-          const returnValue = data.Data.ScrapMasterDetailsView;
-          debugger;
-          const getScrapDetails = returnValue.find(
-            (x: any) => x.ScrapDetailsId == record.ScrapDetailsId
-          );
-          const getFileList = getScrapDetails.ScrapMasterDetailsAttachmentView;
-          debugger;
+          // const data = await getScrapMasterById(id!);
+          // const returnValue = data.Data.ScrapMasterDetailsView;
+          // debugger;
+          // const getScrapDetails = returnValue.find(
+          //   (x: any) => x.ScrapDetailsId == record.ScrapDetailsId
+          // );
+          // const getFileList = getScrapDetails.ScrapMasterDetailsAttachmentView;
+          // debugger;
+
+          let uploadNewFile = {
+            ScrapDetailsAttachmentId: file.uid,
+            ScrapDetailsId: record.ScrapDetailsId,
+            DocumentName: uniqueFileName,
+            DocumentFilePath: null,
+            FileBaseString: await getBase64(file),
+            IsNew: true,
+            //url: null,
+          };
+
+          let newFiles = [
+            ...record.ScrapMasterDetailsAttachmentView,
+            uploadNewFile,
+          ];
+
           handleInputChange(
-            getFileList,
+            newFiles,
             "ScrapMasterDetailsAttachmentView",
             record.ScrapDetailsId
           );
@@ -564,10 +577,12 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           debugger;
 
           let uploadNewFile = {
-            uid: file.uid,
-            name: uniqueFileName,
-            url: null,
-            fileBaseString: await getBase64(file),
+            ScrapDetailsAttachmentId: file.uid,
+            ScrapDetailsId: record.ScrapDetailsId,
+            DocumentName: uniqueFileName,
+            DocumentFilePath: null,
+            FileBaseString: await getBase64(file),
+            IsNew: true,
           };
 
           let newFiles = [
@@ -684,7 +699,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     if (!IsNew && ReUseScrapDetailsId > 0) {
       showReUseScrapDeleteConfirm(id.toString());
     } else {
-      setScrapDetails(
+      setReUseScrapDetail(
         reUseScrapDetail.filter((row: any) => row.ReUseScrapDetailsId !== id)
       );
     }
@@ -1028,53 +1043,18 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       render: (text: string, record: any) => (
         <>
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            {/* <Upload
-              maxCount={1}
-              fileList={
-                record.IsNew
-                  ? record.ScrapMasterDetailsAttachmentView
-                  : mapSerialNumFilesAttachments(
-                      record.ScrapMasterDetailsAttachmentView
-                    )
-              }
-              multiple
-              beforeUpload={(file) => handleSerialNumFileUpload2(file, record)}
-              onRemove={(file) => handleSerialNumFileRemove2(file, record)}
-              onPreview={(file) => {
-                if (file.status == "done") {
-                  previewFile(
-                    file,
-                    DOCUMENT_LIBRARIES.Scrap_Doc_Dir,
-                    `${DOCUMENT_LIBRARIES.Scrap_Doc_Dir_PreFix + id}`,
-                    DOCUMENT_LIBRARIES.Scrap_Details_SerialNumAttachment
-                  );
-                } else if (intialFolderName != "") {
-                  previewFile(
-                    file,
-                    DOCUMENT_LIBRARIES.Scrap_Doc_Dir,
-                    `${intialFolderName}`,
-                    DOCUMENT_LIBRARIES.Scrap_Details_SerialNumAttachment
-                  );
-                }
-              }}
-            >
-               <Button icon={<UploadOutlined />} disabled={isViewMode}>
-                  Upload Document
-                </Button>
-            </Upload> */}
+            {!record.IsSerialAdd ? (
+              <Button
+                title="Upload"
+                className="action-btn"
+                icon={<FontAwesomeIcon title="Upload" icon={faFileUpload} />}
+                onClick={() => handleUploadModalOpen(record)}
+              />
+            ) : null}
 
-            {/* {record.SerialNumMasterAdds == null ||
-            record.SerialNumMasterAdds.length == 0 ? ( */}
-            <Button
-              title="Upload"
-              className="action-btn"
-              icon={<FontAwesomeIcon title="Upload" icon={faFileUpload} />}
-              onClick={() => handleUploadModalOpen(record)}
-            />
-            {/* ) : null} */}
-
-            {record.ScrapMasterDetailsAttachmentView != null &&
-            record.ScrapMasterDetailsAttachmentView.length > 0 ? null : (
+            {(record.ScrapMasterDetailsAttachmentView != null &&
+              record.ScrapMasterDetailsAttachmentView.length > 0) ||
+            record.IsFileUpload ? null : (
               <Button
                 title="Add"
                 className="action-btn"
@@ -1083,12 +1063,14 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
               />
             )}
 
-            <Button
-              title="View"
-              className="action-btn"
-              icon={<FontAwesomeIcon title="View" icon={faEye} />}
-              //onClick={() => handleView(record.ScrapId)}
-            />
+            {!record.IsNew && (
+              <Button
+                title="View"
+                className="action-btn"
+                icon={<FontAwesomeIcon title="View" icon={faEye} />}
+                onClick={() => handleView(record)}
+              />
+            )}
           </div>
         </>
       ),
@@ -1096,7 +1078,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     {
       title: "Action",
       render: (text: any, record: any) => (
-        // <Button onClick={() => handleDeleteRow(record.Id)}>Delete</Button>
         <Button
           title="Delete"
           className="action-btn"
@@ -1267,7 +1248,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     {
       title: "Action",
       render: (text: any, record: any) => (
-        // <Button onClick={() => handleDeleteRow(record.Id)}>Delete</Button>
         <Button
           title="Delete"
           className="action-btn"
@@ -1286,6 +1266,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
   ];
   //#endregion
 
+  console.log(selectedRecord);
   return (
     <>
       <Form
@@ -1741,11 +1722,13 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
             <Upload
               maxCount={1}
               fileList={
-                selectedRecord.IsNew
-                  ? selectedRecord.ScrapMasterDetailsAttachmentView
-                  : mapSerialNumFilesAttachments(
-                      selectedRecord.ScrapMasterDetailsAttachmentView
-                    )
+                // selectedRecord.IsNew
+                //   ?
+                //   selectedRecord.ScrapMasterDetailsAttachmentView
+                //   :
+                mapSerialNumFilesAttachments(
+                  selectedRecord.ScrapMasterDetailsAttachmentView
+                )
               }
               multiple
               beforeUpload={(file) =>
@@ -1755,7 +1738,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 handleSerialNumFileRemove2(file, selectedRecord)
               }
               onPreview={(file) => {
-                if (file.status == "done") {
+                if (file.status === "done") {
                   previewFile(
                     file,
                     DOCUMENT_LIBRARIES.Scrap_Doc_Dir,
@@ -1780,6 +1763,35 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
               </Button>
             </Upload>
           )}
+        </Modal>
+
+        <Modal
+          title="Serial Numbers"
+          open={isModalVisible}
+          onCancel={() => setIsModalVisible(false)}
+          footer={null}
+        >
+          <Table
+            dataSource={serialApiNumData}
+            rowKey="SerialNumId"
+            pagination={false} // Optional: Disable pagination if unnecessary
+          >
+            <Table.Column
+              title="Serial Number ID"
+              dataIndex="SerialNumId"
+              key="SerialNumId"
+            />
+            <Table.Column
+              title="Scrap Details ID"
+              dataIndex="ScrapDetailsId"
+              key="ScrapDetailsId"
+            />
+            <Table.Column
+              title="Serial Number"
+              dataIndex="SerialNumText"
+              key="SerialNumText"
+            />
+          </Table>
         </Modal>
       </Form>
       <Spin spinning={mastersIsLoading || loading} fullscreen />

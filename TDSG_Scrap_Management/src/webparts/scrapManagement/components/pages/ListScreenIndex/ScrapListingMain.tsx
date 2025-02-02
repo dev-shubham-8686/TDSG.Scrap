@@ -91,7 +91,7 @@ const ScrapListingMain: React.FC = () => {
           })
         }
         icon={
-          <span style={{ marginRight: "5px" }}>
+          <span style={{ marginRight: "2px" }}>
             <FontAwesomeIcon className="me-1 mt-50" icon={faCirclePlus} />
           </span>
         }

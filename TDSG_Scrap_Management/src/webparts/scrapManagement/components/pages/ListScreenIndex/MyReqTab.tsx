@@ -13,7 +13,6 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import ExportToExcel from "../../common/ExportToExcel";
 import { useNavigate } from "react-router-dom";
-import { technicalReopen } from "../../../api/technicalInstructionApi";
 import displayjsx from "../../../utils/displayjsx";
 import { UserContext } from "../../../context/userContext";
 import { getScrapMasterListByUser } from "../../../api/query/getScrapMasterListByUser";
@@ -140,11 +139,12 @@ const MyReqTab: React.FC = () => {
     }
     setRevisonLoading(true);
     try {
-      await technicalReopen(
-        revTecId,
-        user?.employeeId.toString() ?? "",
-        comment
-      );
+      // await technicalReopen(
+      //   revTecId,
+      //   user?.employeeId.toString() ?? "",
+      //   comment
+      // );
+      console.log(revTecId);
       void displayjsx.showSuccess("Revision added successfully.");
       window.location.reload(); // Reload the page after success
     } catch (error) {

@@ -29,6 +29,10 @@ namespace TDSGScrapManagement.Model.Models
         public string? GlCode { get; set; }
         public string? Memo { get; set; }
 
+        public bool? IsFileUpload { get; set; }
+
+        public bool? IsSerialAdd { get; set; }
+
         public bool? IsDeleted { get; set; }
 
         public DateTime? CreatedAt { get; set; }

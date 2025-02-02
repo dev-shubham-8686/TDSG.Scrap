@@ -32,5 +32,7 @@ namespace TDSGScrapManagement.Data.IRepositories
 
        Task<List<ScrapMasterDetailsAttachmentView>> AddScrapSerialAttchment(ScrapMasterDetailsAttachmentAdd scrapMasterDetailsAttachmentAdd, int UserId);
 
+       Task<List<SerialNumByScrapDetailsIdView>> GetSerialNumByScrapDetailsId(int ScrapDetailsId);
+
     }
 }
