@@ -21,33 +21,12 @@ export const WEB_URL =
   "https://synopsandbox.sharepoint.com/sites/e-app-stage";
 // //"https://tdsgj.sharepoint.com/sites/e-app-stage"
 
-// export const DOCUMENT_LIBRARIES = {
-//   Technical_Attachment: "TechnicalSheetDocs",
-//   Technical_Attachment__Related_Document: "RelatedDocuments",
-//   Technical_Attachment__Outline_Attachment: "OutlineAttachment",
-//   Technical_Attchment__Closure_Attachment: "ClosureAttachment",
-//   Technical_Attchment__NotificationPdf_Attachment: "NotificationPdf_Attachment"
-// };
-
 export const DOCUMENT_LIBRARIES = {
   Scrap_Doc_Dir: "ScrapDocs",
   Scrap_Doc_Dir_PreFix: "scrap_dir_",
   Scrap_MasterAttchment: "MasterAttachments",
-  Scrap_Details_SerialNumAttachment: "SerialNumAttachments"
+  Scrap_Details_SerialNumAttachment: "SerialNumAttachments",
 };
-// export const SERVICE_URL =
-//   //"http://localhost:5246"
-//   "https://localhost:44353"
-//   //"https://cellformservice-qa.tdsgj.co.in/"
-//   //"https://cellformservice-stage.tdsgj.co.in"
-//   //"https://localhost:7190"
-//  //"https://localhost:7190/api/Technical"
-// ;
-
-export const TECNICAL_API_SERVICE_URL = "https://localhost:7010/api/ScrapMaster";
-
-// //export const TECNICAL_ROOT_SERVICE_URL = "https://localhost:7190";
-export const TECNICAL_ROOT_SERVICE_URL = "https://localhost:7010";
 
 // export const DATE_FORMAT = "dd-MM-yyyy";
 export const EXCEL_DATE_FORMAT = "YYYY-MM-DD";

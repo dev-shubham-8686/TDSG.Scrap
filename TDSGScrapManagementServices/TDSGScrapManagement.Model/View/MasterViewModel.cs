@@ -110,4 +110,18 @@ namespace TDSGScrapManagement.Model.View
     }
 
 
+    public class DivisionViewDto
+    {
+        public int? DivisionID { get; set; }
+
+        public string? Name { get; set; }
+    }
+
+    public class DepartmentViewDto
+    {
+        public int? DepartmentID { get; set; }
+
+        public string? Name { get; set; }
+    }
+
 }

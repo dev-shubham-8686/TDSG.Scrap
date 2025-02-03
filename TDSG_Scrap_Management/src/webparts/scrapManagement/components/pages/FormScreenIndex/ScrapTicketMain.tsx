@@ -22,18 +22,20 @@ import { checkAndCreateFolder, uploadFile } from "../../../api/fileUploadApi";
 import { addScrapMasterAttchment } from "../../../api/command/addScrapMasterAttchment";
 import DeleteFileModal from "../../common/deleteFileModal";
 import { deleteScrapMasterAttchment } from "../../../api/command/deleteScrapMasterAttchment";
+import HistoryTab from "./HistoryTab";
+import Workflow from "./WorkflowTab";
 
-const TAB_KEYS = {
-  FORM: "1",
-  HISTORY: "2",
-  WORKFLOW: "3",
-};
+// const TAB_KEYS = {
+//   FORM: "1",
+//   HISTORY: "2",
+//   WORKFLOW: "3",
+// };
 
-const TAB_NAME = {
-  FORM: "formTab",
-  HISTORY: "historyTab",
-  WORKFLOW: "workflowTab",
-};
+// const TAB_NAME = {
+//   FORM: "formTab",
+//   HISTORY: "historyTab",
+//   WORKFLOW: "workflowTab",
+// };
 
 interface ScrapTicketMainProps {
   isViewMode: boolean;
@@ -116,7 +118,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
     isFromAllRequest
   );
 
-  const currentTabState = "1";
+  //const currentTabState = "1";
   const { id } = useParams<{ id: string }>(); // For update/view mode
   const isEditMode = Boolean(id); // Check if we're in edit mode
 
@@ -1106,31 +1108,21 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
 
   //#region TabChanges Handles
 
-  const getKeyFromTabState = (tabState: string): string => {
-    switch (tabState) {
-      case TAB_NAME.HISTORY:
-        return TAB_KEYS.HISTORY;
-      case TAB_NAME.WORKFLOW:
-        return TAB_KEYS.WORKFLOW;
-      default:
-        return TAB_KEYS.FORM;
-    }
-  };
-
-  // const handleTabChange = (key: string) => {
-  //   navigate("/", {
-  //     state: {
-  //       currentTabState:
-  //         key == TAB_KEYS.FORM
-  //           ? TAB_NAME.FORM
-  //           : key == TAB_KEYS.HISTORY
-  //           ? TAB_NAME.HISTORY
-  //           : key == TAB_KEYS.WORKFLOW
-  //           ? TAB_NAME.WORKFLOW
-  //           : TAB_NAME.FORM,
-  //     },
-  //   });
+  // const getKeyFromTabState = (tabState: string): string => {
+  //   switch (tabState) {
+  //     case TAB_NAME.HISTORY:
+  //       return TAB_KEYS.HISTORY;
+  //     case TAB_NAME.WORKFLOW:
+  //       return TAB_KEYS.WORKFLOW;
+  //     default:
+  //       return TAB_KEYS.FORM;
+  //   }
   // };
+  const [activeKey, setActiveKey] = useState("1")
+
+  const handleTabChange = (key: string) => {
+    setActiveKey(key);
+  };
 
   const operations = (
     <span>
@@ -1193,16 +1185,16 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
         />
       ),
     },
-    // {
-    //   key: "2",
-    //   label: "My Approved Approvals",
-    //   children: <>2</>,
-    // },
-    // {
-    //   key: "3",
-    //   label: "My Approvals Requests",
-    //   children: <>3</>,
-    // },
+    {
+      key: "2",
+      label: "Histroy",
+      children: <HistoryTab ScrapId={id?.toString() ?? ""} />,
+    },
+    {
+      key: "3",
+      label: "Workflow",
+      children: <Workflow approverTasks={[]} />,
+    },
   ];
 
   //#endregion
@@ -1252,8 +1244,9 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           <Tabs
             tabBarExtraContent={operations}
             items={items}
-            //onChange={handleTabChange}
-            activeKey={getKeyFromTabState(currentTabState)}
+            onChange={handleTabChange}
+            //activeKey={getKeyFromTabState(activeKey)}
+            activeKey={activeKey}
           />
         </div>
       </div>

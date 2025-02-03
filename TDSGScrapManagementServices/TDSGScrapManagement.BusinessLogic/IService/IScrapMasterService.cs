@@ -10,7 +10,9 @@ namespace TDSGScrapManagement.BusinessLogic.IService
 {
     public interface IScrapMasterService
     {
-        Task<string> GetScrapMasterListByUser(int createdBy, int skip, int take, string order, string orderBy, string searchColumn, string searchValue);
+        Task<string> GetScrapMasterListByUser(int createdBy, int skip, int take, string order, string orderBy, string searchColumn, string searchValue, string DivisionID, string DepartmentID);
+
+        Task<string> GetScrapMasterList(int createdBy, int skip, int take, string order, string orderBy, string searchColumn, string searchValue, string DivisionID, string DepartmentID);
 
         Task<ScrapMasterViewModel> GetScrapMasterById(int ScrapId);
 
@@ -33,5 +35,10 @@ namespace TDSGScrapManagement.BusinessLogic.IService
         Task<List<ScrapMasterDetailsAttachmentView>> AddScrapSerialAttchment(ScrapMasterDetailsAttachmentAdd scrapMasterDetailsAttachmentAdd, int UserId);
 
         Task<List<SerialNumByScrapDetailsIdView>> GetSerialNumByScrapDetailsId(int ScrapDetailsId);
+
+        Task<List<DivisionViewDto>> GetDivision();
+
+        Task<List<DepartmentViewDto>> GetDepartment();
+
     }
 }

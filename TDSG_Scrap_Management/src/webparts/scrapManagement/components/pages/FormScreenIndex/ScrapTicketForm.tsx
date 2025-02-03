@@ -1049,6 +1049,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 className="action-btn"
                 icon={<FontAwesomeIcon title="Upload" icon={faFileUpload} />}
                 onClick={() => handleUploadModalOpen(record)}
+                disabled={isViewMode}
               />
             ) : null}
 
@@ -1060,6 +1061,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 className="action-btn"
                 icon={<FontAwesomeIcon title="Add" icon={faPlusCircle} />}
                 onClick={() => handleSerialModelOpen(record)}
+                disabled={isViewMode}
               />
             )}
 
@@ -1774,9 +1776,9 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           <Table
             dataSource={serialApiNumData}
             rowKey="SerialNumId"
-            pagination={false} // Optional: Disable pagination if unnecessary
+            pagination={{ pageSize: 5 }} // Set pagination with 5 items per page
           >
-            <Table.Column
+            {/* <Table.Column
               title="Serial Number ID"
               dataIndex="SerialNumId"
               key="SerialNumId"
@@ -1785,6 +1787,11 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
               title="Scrap Details ID"
               dataIndex="ScrapDetailsId"
               key="ScrapDetailsId"
+            /> */}
+            <Table.Column
+              title="No."
+              key="index"
+              render={(_, __, index) => index + 1} // Index starts from 1
             />
             <Table.Column
               title="Serial Number"

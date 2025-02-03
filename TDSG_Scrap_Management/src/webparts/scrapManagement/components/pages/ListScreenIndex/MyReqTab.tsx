@@ -1,6 +1,6 @@
 import Table, { ColumnsType, TablePaginationConfig } from "antd/es/table";
 import * as React from "react";
-import { Button, Input, Modal, notification, Spin } from "antd";
+import { Button, Input, Modal, notification, Select, Spin } from "antd";
 import { CloseOutlined, SearchOutlined } from "@ant-design/icons";
 import {
   faCircleExclamation,
@@ -19,6 +19,8 @@ import { getScrapMasterListByUser } from "../../../api/query/getScrapMasterListB
 import { STATUS_COLOUR_CLASS } from "../../../GLOBAL_CONSTANT";
 import { displayRequestStatus } from "../../../utils/utility";
 import { scrapMasterDelete } from "../../../api/command/scrapMasterDelete";
+import { getDivision } from "../../../api/query/getDivision";
+import { getDepartment } from "../../../api/query/getDepartment";
 
 const MyReqTab: React.FC = () => {
   const navigate = useNavigate();
@@ -38,10 +40,15 @@ const MyReqTab: React.FC = () => {
   const user = React.useContext(UserContext);
   console.log(user?.email);
   const [visible, setVisible] = React.useState(false);
-  const [revisonLoading, setRevisonLoading] = React.useState(false);
+  const [ringiLoading, setRingiLoading] = React.useState(false);
   const [comment, setComment] = React.useState("");
-  const [revTecId, setRevTecId] = React.useState("");
+  const [ringiSrpId, setRingiSrpId] = React.useState("");
   const [selectedRowKeys, setSelectedRowKeys] = React.useState([]);
+  const [divisionId, setDivisionId] = React.useState(null);
+  const [departmentId, setDepartmentId] = React.useState(null);
+  const [divisions, setDivisions] = React.useState([]);
+  const [departments, setDepartments] = React.useState([]);
+
   const loadData = React.useCallback((params: any) => {
     setLoading(true);
     getScrapMasterListByUser({
@@ -50,6 +57,8 @@ const MyReqTab: React.FC = () => {
       searchColumn: params.searchColumn,
       searchText: params.searchText,
       createdBy: user?.employeeId, // Pass the createdBy from user context
+      DivisionID: params.divisionId,
+      DepartmentID: params.departmentId
     })
       .then((resultData) => {
         setLoading(false);
@@ -69,7 +78,7 @@ const MyReqTab: React.FC = () => {
   }, []);
 
   React.useEffect(() => {
-    loadData({ pagination, sorter, searchText, searchColumn });
+    loadData({ pagination, sorter, searchText, searchColumn, divisionId, departmentId });
   }, [
     pagination.current,
     pagination.pageSize,
@@ -77,7 +86,39 @@ const MyReqTab: React.FC = () => {
     sorter.orderBy,
     searchText,
     searchColumn,
+    divisionId,
+    departmentId
   ]);
+
+  const fetchDivisions = async () => {
+    try {
+      const response = await getDivision();
+      setDivisions(response.Data);
+    } catch (error) {
+      console.error("Error fetching divisions", error);
+    }
+  };
+
+  const fetchDepartments = async () => {
+    try {
+      const response = await getDepartment();
+      setDepartments(response.Data);
+    } catch (error) {
+      console.error("Error fetching departments", error);
+    }
+  };
+
+  React.useEffect(() => {
+   void fetchDivisions();
+   void fetchDepartments();
+  }, []);
+
+  const clearFilters = () => {
+    setSearchText("");
+    setSearchColumn("");
+    setDivisionId(null);
+    setDepartmentId(null);
+  };
 
   const handleTableChange = (
     pagination: TablePaginationConfig,
@@ -97,7 +138,7 @@ const MyReqTab: React.FC = () => {
   };
 
   const handleSearch = (): void => {
-    loadData({ pagination, sorter, searchText });
+    loadData({ pagination, sorter, searchText, divisionId, departmentId });
   };
 
   const handleExportToExcel = (): void => {
@@ -123,11 +164,15 @@ const MyReqTab: React.FC = () => {
   };
 
   const handleView = (id: string): void => {
-    navigate(`/form/view/${id}`);
+    navigate(`/form/view/${id}`, {state: {
+      isFromMyRequest: true
+    }});
   };
 
   const handleEdit = (id: string): void => {
-    navigate(`/form/edit/${id}`);
+    navigate(`/form/edit/${id}`, {state: {
+      isFromMyRequest: true
+    }});
   };
 
   const handleFinalSubmit = async () => {
@@ -137,20 +182,20 @@ const MyReqTab: React.FC = () => {
       );
       return; // Stop further execution if validation fails
     }
-    setRevisonLoading(true);
+    setRingiLoading(true);
     try {
       // await technicalReopen(
       //   revTecId,
       //   user?.employeeId.toString() ?? "",
       //   comment
       // );
-      console.log(revTecId);
+      console.log(ringiSrpId);
       void displayjsx.showSuccess("Revision added successfully.");
       window.location.reload(); // Reload the page after success
     } catch (error) {
-      setRevisonLoading(false);
+      setRingiLoading(false);
     } finally {
-      setRevisonLoading(false);
+      setRingiLoading(false);
     }
   };
 
@@ -158,8 +203,8 @@ const MyReqTab: React.FC = () => {
 
   const handleAddRevision = (id: string): void => {
     setComment("");
-    setRevTecId("");
-    setRevTecId(id);
+    setRingiSrpId("");
+    setRingiSrpId(id);
     showModal();
   };
 
@@ -390,29 +435,53 @@ const MyReqTab: React.FC = () => {
             />
             {searchText && (
               <CloseOutlined
-                onClick={() => {
-                  setSearchText("");
-                  setSearchColumn("");
-                }}
+                onClick={clearFilters}
                 className="text-gray-400 cursor-pointer"
                 style={{
                   position: "absolute",
                   right: "10px",
                   top: "50%",
                   transform: "translateY(-50%)",
-                  zIndex: 1,
-                  cursor: "pointer",
                 }}
               />
             )}
           </div>
+
+          <Select
+            placeholder="Select Division"
+            value={divisionId}
+            onChange={(value) => setDivisionId(value)}
+            style={{ width: "200px" }}
+            allowClear
+            options={divisions.map((div: any) => ({
+              value: div.DivisionID,
+              label: div.Name,
+            }))}
+          />
+
+          <Select
+            placeholder="Select Department"
+            value={departmentId}
+            onChange={(value) => setDepartmentId(value)}
+            style={{ width: "200px" }}
+            allowClear
+            options={departments.map((dept: any) => ({
+              value: dept.DepartmentID,
+              label: dept.Name,
+            }))}
+          />
+
           <Button
             type="primary"
             icon={<SearchOutlined />}
-            onClick={handleSearch}
+            onClick={() => handleSearch}
             className="whitespace-nowrap"
           >
             Search
+          </Button>
+
+          <Button onClick={clearFilters}  type="primary">
+            Clear
           </Button>
         </div>
 
@@ -458,7 +527,7 @@ const MyReqTab: React.FC = () => {
         scroll={{ x: "max-content", y: "300px" }}
         className="no-radius-table dashboard-table"
       />
-      <Spin spinning={revisonLoading} fullscreen />
+      <Spin spinning={ringiLoading} fullscreen />
 
       {
         <Modal

@@ -5,6 +5,8 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCirclePlus } from "@fortawesome/free-solid-svg-icons";
 import PageLayout from "../../pageLayout/PageLayout";
 import MyReqTab from "./MyReqTab";
+import AllReqTab from "./AllReqTab";
+import MyApproveTab from "./MyApproveTab";
 
 const TAB_KEYS = {
   MY_REQUESTS_KEY: "1",
@@ -73,35 +75,43 @@ const ScrapListingMain: React.FC = () => {
       >
         Substitute
       </Button> */}
-      <Button
-        type="primary"
-        className="btn btn-primary mb-8"
-        onClick={() =>
-          navigate("/form/create", {
-            state: {
-              isFromMyRequest:
-                currentTabState == TAB_NAME.MY_REQUESTS_TAB ? true : false,
-              isApproverRequest:
-                currentTabState == TAB_NAME.APPROVED_REQUESTS_TAB
-                  ? true
-                  : false,
-              isFromAllRequest:
-                currentTabState == TAB_NAME.ALL_REQUESTS_TAB ? true : false,
-            },
-          })
-        }
-        icon={
-          <span style={{ marginRight: "2px" }}>
-            <FontAwesomeIcon className="me-1 mt-50" icon={faCirclePlus} />
-          </span>
-        }
-      >
-        New Request
-      </Button>
+      {currentTabState === TAB_NAME.MY_REQUESTS_TAB && (
+        <span>
+          <Button
+            type="primary"
+            className="btn btn-primary mb-8"
+            onClick={() =>
+              navigate("/form/create", {
+                state: {
+                  isFromMyRequest: true,
+                  //   currentTabState == TAB_NAME.MY_REQUESTS_TAB ? true : false,
+                  // isApproverRequest:
+                  //   currentTabState == TAB_NAME.APPROVED_REQUESTS_TAB
+                  //     ? true
+                  //     : false,
+                  // isFromAllRequest:
+                  //   currentTabState == TAB_NAME.ALL_REQUESTS_TAB ? true : false,
+                },
+              })
+            }
+            icon={
+              <span style={{ marginRight: "2px" }}>
+                <FontAwesomeIcon className="me-1 mt-50" icon={faCirclePlus} />
+              </span>
+            }
+          >
+            New Request
+          </Button>
 
-      <Button  type="primary" style={{marginLeft: "4px"}} onClick={() => navigate("/masterlist")}>
-          Master
-      </Button>
+          {/* <Button
+            type="primary"
+            style={{ marginLeft: "4px" }}
+            onClick={() => navigate("/masterlist")}
+          >
+            Master
+          </Button> */}
+        </span>
+      )}
     </span>
   );
 
@@ -114,12 +124,12 @@ const ScrapListingMain: React.FC = () => {
     {
       key: "2",
       label: "My Approved Approvals",
-      children: <>2</>,
+      children: <MyApproveTab />,
     },
     {
       key: "3",
       label: "All Requests",
-      children: <>3</>,
+      children: <AllReqTab />,
     },
   ];
 

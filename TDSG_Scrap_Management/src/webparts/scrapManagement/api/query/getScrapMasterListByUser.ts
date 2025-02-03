@@ -11,7 +11,10 @@ export const getScrapMasterListByUser = async (params: any) => {
           order: params.sorter.order || "Desc", // ASC or DESC
           orderBy: params.sorter.orderBy || "CreatedDate", // field to order by
           searchColumn: params.searchColumn || "", // if a specific column needs to be searched
-          searchValue: params.searchText || "" // the search text
+          searchValue: params.searchText || "", // the search text
+          DivisionID: params.DivisionID || "",
+          DepartmentID: params.DepartmentID || ""
+
         }
       });
   

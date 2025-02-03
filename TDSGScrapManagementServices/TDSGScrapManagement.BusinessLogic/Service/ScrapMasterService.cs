@@ -19,9 +19,14 @@ namespace TDSGScrapManagement.BusinessLogic.Service
             _scrapMasterRepository = scrapMasterRepository;
         }
 
-        public async Task<string> GetScrapMasterListByUser(int createdBy, int skip, int take, string order, string orderBy, string searchColumn, string searchValue)
+        public async Task<string> GetScrapMasterListByUser(int createdBy, int skip, int take, string order, string orderBy, string searchColumn, string searchValue, string DivisionID, string DepartmentID)
         {
-            return await _scrapMasterRepository.GetScrapMasterListByUser(createdBy, skip, take, order, orderBy, searchColumn, searchValue);
+            return await _scrapMasterRepository.GetScrapMasterListByUser(createdBy, skip, take, order, orderBy, searchColumn, searchValue, DivisionID, DepartmentID);
+        }
+
+        public async Task<string> GetScrapMasterList(int createdBy, int skip, int take, string order, string orderBy, string searchColumn, string searchValue, string DivisionID, string DepartmentID)
+        {
+            return await _scrapMasterRepository.GetScrapMasterList(createdBy, skip, take, order, orderBy, searchColumn, searchValue, DivisionID, DepartmentID);
         }
 
         public async Task<ScrapMasterViewModel> GetScrapMasterById(int ScrapId)
@@ -77,6 +82,16 @@ namespace TDSGScrapManagement.BusinessLogic.Service
         public async Task<List<SerialNumByScrapDetailsIdView>> GetSerialNumByScrapDetailsId(int ScrapDetailsId)
         {
             return await _scrapMasterRepository.GetSerialNumByScrapDetailsId(ScrapDetailsId);
+        }
+
+        public async Task<List<DivisionViewDto>> GetDivision()
+        {
+            return await _scrapMasterRepository.GetDivision();
+        }
+
+        public async Task<List<DepartmentViewDto>> GetDepartment()
+        {
+            return await _scrapMasterRepository.GetDepartment();
         }
     }
 }

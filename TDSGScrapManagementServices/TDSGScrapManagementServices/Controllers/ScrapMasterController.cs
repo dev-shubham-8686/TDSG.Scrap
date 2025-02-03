@@ -20,13 +20,14 @@ namespace TDSGScrapManagementServices.Controllers
 
 
         [HttpGet("GetScrapMasterListByUser")]
-        public async Task<IActionResult> GetScrapMasterListByUser(int createdBy, int skip, int take, string order = "", string orderBy = "", string searchColumn = "", string searchValue = "")
+        public async Task<IActionResult> GetScrapMasterListByUser(int createdBy, int skip, int take, string order = "", string orderBy = "", 
+            string searchColumn = "", string searchValue = "", string DivisionID = "", string DepartmentID = "")
         {
             try
             {
                 var response = new ResponseModel();
 
-                var data = await _scrapMasterService.GetScrapMasterListByUser(createdBy, skip, take, order, orderBy, searchColumn, searchValue);
+                var data = await _scrapMasterService.GetScrapMasterListByUser(createdBy, skip, take, order, orderBy, searchColumn, searchValue, DivisionID, DepartmentID);
 
                 response.Data = data;
 
@@ -38,6 +39,28 @@ namespace TDSGScrapManagementServices.Controllers
             }
 
             
+        }
+
+        [HttpGet("GetScrapMasterList")]
+        public async Task<IActionResult> GetScrapMasterList(int createdBy, int skip, int take, string order = "", string orderBy = "",
+            string searchColumn = "", string searchValue = "", string DivisionID = "", string DepartmentID = "")
+        {
+            try
+            {
+                var response = new ResponseModel();
+
+                var data = await _scrapMasterService.GetScrapMasterList(createdBy, skip, take, order, orderBy, searchColumn, searchValue, DivisionID, DepartmentID);
+
+                response.Data = data;
+
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+
+
         }
 
         [HttpGet("GetScrapMasterById")]
@@ -275,6 +298,45 @@ namespace TDSGScrapManagementServices.Controllers
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
 
+        }
+
+        [HttpGet("GetDivision")]
+        public async Task<IActionResult> GetDivision()
+        {
+            try
+            {
+                var response = new ResponseModel();
+
+                var getDivisionList = await _scrapMasterService.GetDivision();
+
+                response.Data = getDivisionList;
+
+                return Ok(response);
+            }
+            catch(Exception ex)
+            {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+        }
+
+        [HttpGet("GetDepartment")]
+        public async Task<IActionResult> GetDepartment()
+        {
+            try
+            {
+                var response = new ResponseModel();
+
+                var getDepartmentList = await _scrapMasterService.GetDepartment();
+
+                response.Data = getDepartmentList;
+
+                return Ok(response);
+
+            }
+            catch(Exception ex)
+            {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
         }
     }
 }
