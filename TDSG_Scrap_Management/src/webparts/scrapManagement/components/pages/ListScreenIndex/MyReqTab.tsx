@@ -155,7 +155,6 @@ const MyReqTab: React.FC = () => {
             title="Delete"
             className="action-btn"
             icon={<FontAwesomeIcon title="Delete" icon={faTrash} />}
-            //onClick={() => showDeleteConfirm(record.ScrapId)}
           />
         </span>
       ),
