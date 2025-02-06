@@ -1,14 +1,12 @@
 import React from "react";
 import { Table, Button, Row, Col } from "antd";
 import { useNavigate } from "react-router-dom";
-// import "../../../../../../src/styles/customStyles.css";
 import { LeftCircleFilled } from "@ant-design/icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEye } from "@fortawesome/free-solid-svg-icons";
 import PageLayout from "../../pageLayout/PageLayout";
 
 const MasterTab: React.FC = () => {
-  //   const [searchText, setSearchText] = useState("");
   const navigate = useNavigate();
 
   // Sample master table data

@@ -9,18 +9,9 @@ import {
   //  Popconfirm
 } from "antd";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faEdit,
-  faEye,
-  //faTrash
-} from "@fortawesome/free-solid-svg-icons";
-//import dayjs from "dayjs";
+import { faEdit, faEye } from "@fortawesome/free-solid-svg-icons";
 import { UserContext } from "../../../context/userContext";
-import {
-  //CloseOutlined,
-  LeftCircleFilled,
-  //SearchOutlined,
-} from "@ant-design/icons";
+import { LeftCircleFilled } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import displayjsx from "../../../utils/displayjsx";
 import { useGetAppMaster } from "../../../api/query/getAppMaster";
@@ -170,40 +161,6 @@ const SAPMasterPage: React.FC = () => {
       render: (IsDeleted: boolean) => (IsDeleted ? "Yes" : "No"), // Display Yes/No for IsActive
       sorter: (a: any, b: any) => a.IsDeleted - b.IsDeleted,
     },
-    // {
-    //   title: "Created Date",
-    //   dataIndex: "CreatedDate",
-    //   key: "CreatedDate",
-    //   render: (CreatedDate: string) => (
-    //     <span>
-    //       {CreatedDate ? dayjs(CreatedDate).format("DD-MM-YYYY") : ""}
-    //     </span>
-    //   ),
-    //   sorter: (a: any, b: any) =>
-    //     dayjs(a.CreatedDate).unix() - dayjs(b.CreatedDate).unix(),
-    // },
-    // {
-    //   title: "Created By",
-    //   dataIndex: "UserName",
-    //   key: "UserName",
-    // },
-    // {
-    //   title: "Modified Date",
-    //   dataIndex: "ModifiedDate",
-    //   key: "ModifiedDate",
-    //   render: (ModifiedDate: string) => (
-    //     <span>
-    //       {ModifiedDate ? dayjs(ModifiedDate).format("DD-MM-YYYY") : ""}
-    //     </span>
-    //   ),
-    //   sorter: (a: any, b: any) =>
-    //     dayjs(a.ModifiedDate).unix() - dayjs(b.ModifiedDate).unix(),
-    // },
-    // {
-    //   title: "Modified By",
-    //   dataIndex: "UpdatedUserName",
-    //   key: "UpdatedUserName",
-    // },
     {
       title: "Actions",
       key: "actions",
@@ -222,19 +179,6 @@ const SAPMasterPage: React.FC = () => {
             icon={<FontAwesomeIcon title="Edit" icon={faEdit} />}
             onClick={() => handleEdit(record)}
           />
-          {/* <Popconfirm
-            title="Are you sure to delete this record?"
-            onConfirm={() => handleDelete(record.EquipmentId!)}
-            okText="Yes"
-            cancelText="No"
-          >
-            <Button
-              title="Delete"
-              className="action-btn"
-              icon={<FontAwesomeIcon title="Delete" icon={faTrash} />}
-              //onClick={() => handleDelete(record.EquipmentId)}
-            />
-          </Popconfirm> */}
         </span>
       ),
     },

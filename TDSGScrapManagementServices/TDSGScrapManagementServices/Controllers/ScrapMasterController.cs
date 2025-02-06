@@ -25,9 +25,11 @@ namespace TDSGScrapManagementServices.Controllers
         {
             try
             {
+                var getUserId = GetUserId();
+
                 var response = new ResponseModel();
 
-                var data = await _scrapMasterService.GetScrapMasterListByUser(createdBy, skip, take, order, orderBy, searchColumn, searchValue, DivisionID, DepartmentID);
+                var data = await _scrapMasterService.GetScrapMasterListByUser(getUserId, skip, take, order, orderBy, searchColumn, searchValue, DivisionID, DepartmentID);
 
                 response.Data = data;
 
@@ -47,9 +49,11 @@ namespace TDSGScrapManagementServices.Controllers
         {
             try
             {
+                var getUserId = GetUserId();
+
                 var response = new ResponseModel();
 
-                var data = await _scrapMasterService.GetScrapMasterList(createdBy, skip, take, order, orderBy, searchColumn, searchValue, DivisionID, DepartmentID);
+                var data = await _scrapMasterService.GetScrapMasterList(getUserId, skip, take, order, orderBy, searchColumn, searchValue, DivisionID, DepartmentID);
 
                 response.Data = data;
 
@@ -91,6 +95,10 @@ namespace TDSGScrapManagementServices.Controllers
             
             try
             {
+                var getUserId = GetUserId();
+
+                scrapMasterAddOrUpdateDto.UserId = getUserId;
+
                 var response = new ResponseModel();
 
                 var getScrapMaster = await _scrapMasterService.ScrapMasterAddOrUpdate(scrapMasterAddOrUpdateDto);
@@ -223,9 +231,11 @@ namespace TDSGScrapManagementServices.Controllers
 
             try
             {
+                var getUserId = GetUserId();
+
                 var response = new ResponseModel();
 
-                var addScrapMasterAttchment = await _scrapMasterService.AddScrapMasterAttchment(scrapMasterAttachmentAdd, UserId);
+                var addScrapMasterAttchment = await _scrapMasterService.AddScrapMasterAttchment(scrapMasterAttachmentAdd, getUserId);
 
                 response.Data = addScrapMasterAttchment;
 
@@ -243,9 +253,11 @@ namespace TDSGScrapManagementServices.Controllers
 
             try
             {
+                var getUserId = GetUserId();
+
                 var response = new ResponseModel();
 
-                var addScrapMasterAttchment = await _scrapMasterService.AddScrapSerialAttchment(scrapMasterDetailsAttachmentAdd, UserId);
+                var addScrapMasterAttchment = await _scrapMasterService.AddScrapSerialAttchment(scrapMasterDetailsAttachmentAdd, getUserId);
 
                 response.Data = addScrapMasterAttchment;
 

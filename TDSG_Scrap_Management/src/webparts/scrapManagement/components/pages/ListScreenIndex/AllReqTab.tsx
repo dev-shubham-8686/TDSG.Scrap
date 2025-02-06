@@ -12,7 +12,6 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import ExportToExcel from "../../common/ExportToExcel";
 import { useNavigate } from "react-router-dom";
-// import displayjsx from "../../../utils/displayjsx";
 import { UserContext } from "../../../context/userContext";
 import { STATUS_COLOUR_CLASS } from "../../../GLOBAL_CONSTANT";
 import { displayRequestStatus } from "../../../utils/utility";
@@ -38,10 +37,6 @@ const AllReqTab: React.FC = () => {
   const [sorter, setSorter] = React.useState({ order: "", orderBy: "" });
   const user = React.useContext(UserContext);
   console.log(user?.email);
-  //   const [visible, setVisible] = React.useState(false);
-  //   const [revisonLoading, setRevisonLoading] = React.useState(false);
-  //   const [comment, setComment] = React.useState("");
-  //   const [revTecId, setRevTecId] = React.useState("");
   const [selectedRowKeys, setSelectedRowKeys] = React.useState([]);
   const [divisionId, setDivisionId] = React.useState(null);
   const [departmentId, setDepartmentId] = React.useState(null);
@@ -502,15 +497,6 @@ const AllReqTab: React.FC = () => {
         </div>
 
         <div>
-          {/* <Button
-            type="primary"
-            style={{ marginRight: "10px" }}
-            onClick={() => handleAddRevision("1")}
-          >
-            <FontAwesomeIcon title="View" icon={faRecycle} className="me-1" />
-            Generate Ringi
-          </Button> */}
-
           {/* Export to Excel button */}
           <Button type="primary" onClick={handleExportToExcel}>
             <FontAwesomeIcon
@@ -543,37 +529,6 @@ const AllReqTab: React.FC = () => {
         scroll={{ x: "max-content", y: "300px" }}
         className="no-radius-table dashboard-table"
       />
-      {/* <Spin spinning={revisonLoading} fullscreen /> */}
-
-      {/* {
-        <Modal
-          title={<>Ringi Purpose</>}
-          maskClosable={false}
-          open={visible}
-          onCancel={() => setVisible(false)}
-          footer={[
-            <Button key="cancel" onClick={() => setVisible(false)}>
-              Cancel
-            </Button>,
-            <Button
-              key="submit"
-              type="primary"
-              onClick={handleFinalSubmit}
-              disabled={comment.trim() === ""} // Disable if comment is empty
-            >
-              Generate
-            </Button>,
-          ]}
-        >
-          <Input.TextArea
-            placeholder="Enter Ringi Purpose"
-            rows={4}
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            style={{ margin: "10px 0px 10px 0px" }}
-          />
-        </Modal>
-      } */}
     </div>
   );
 };

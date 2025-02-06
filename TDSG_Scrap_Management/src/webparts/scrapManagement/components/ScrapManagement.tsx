@@ -1,10 +1,7 @@
 import * as React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { HashRouter, Route, Routes } from "react-router-dom";
-//import "../../../styles/dist/tailwind.css";
-//import styles from "./ScrapManagement.module.scss";
 import type { IScrapManagementProps } from "./IScrapManagementProps";
-//import { escape } from "@microsoft/sp-lodash-subset";
 import { WebPartContext } from "../context/webpartContext";
 import NotFound from "./pages/notFound";
 import ScrapListingMain from "./pages/ListScreenIndex/ScrapListingMain";

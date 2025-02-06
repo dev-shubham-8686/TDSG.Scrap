@@ -1,8 +1,6 @@
 import { saveAs } from "file-saver";
 import { REQUEST_STATUS } from "../../GLOBAL_CONSTANT";
 import { showInfo } from "./displayjsx";
-//import * as React from "react";
-//import { WebPartContext } from "../../context/WebPartContext";
 import { SPHttpClient } from "@microsoft/sp-http";
 
 export const create_UUID = (): string => {

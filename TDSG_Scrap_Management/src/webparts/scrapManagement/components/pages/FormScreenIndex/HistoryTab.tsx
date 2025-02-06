@@ -2,13 +2,6 @@ import React, { useEffect, useState } from "react";
 import { Table } from "antd";
 import { TablePaginationConfig } from "antd/es/table";
 
-// interface HistoryRecord {
-//   historyID: string;
-//   comment: string;
-//   actionTakenBy: string;
-//   actionTakenDateTime: string;
-// }
-
 const HistoryTab: React.FC<{ ScrapId: string }> = ({ ScrapId }) => {
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -20,18 +13,6 @@ const HistoryTab: React.FC<{ ScrapId: string }> = ({ ScrapId }) => {
 
   const loadHistoryData = () => {
     setLoading(true);
-    // GetHistoryData(technicalId)
-    //   .then((responseData) => {
-    //     setData(responseData.ReturnValue);
-    //     setPagination((prev) => ({
-    //       ...prev,
-    //       total: responseData.length,
-    //     }));
-    //     setLoading(false);
-    //   })
-    //   .catch((error) => {
-    //     setLoading(false);
-    //   });
     setData([]); //~
   };
 

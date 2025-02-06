@@ -35,14 +35,10 @@ import { DOCUMENT_LIBRARIES } from "../../../GLOBAL_CONSTANT";
 import { useDeleteScrapDetails } from "../../../api/command/deleteScrapDetails";
 import displayjsx from "../../../utils/displayjsx";
 import { useDeleteReUseScrapDetails } from "../../../api/command/deleteReUseScrapDetails";
-//import { deleteScrapSerialAttchment } from "../../../api/command/deleteScrapSerialAttchment";
 import DeleteFileModal from "../../common/deleteFileModal";
 import { WebPartContext } from "../../../context/webpartContext";
-//import { addScrapSerialAttchment } from "../../../api/command/addScrapSerialAttchment";
-//import { getScrapMasterById } from "../../../api/query/getScrapMasterById";
 import {
   DeleteSerialFileModel,
-  // AppUploadFileModel,
   SerialNumMasterModel,
 } from "./ScrapTicketMain";
 import { getBase64 } from "../../../api/utility/utility";
@@ -151,62 +147,15 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     }
   };
 
-  // const [numRowsv2, setNumRowsv2] = useState(1);
-  //   const [currentScrapDetailIdv2, setCurrentScrapDetailIdv2] = useState<
-  //   number | null
-  // >(null);
+  
 
-  // const handleAddRowv2 = () => {
-  //   const rowsToAdd = numRowsv2 > 0 ? numRowsv2 : 1; // Ensure at least one row is added
-  //   const newRows = Array.from({ length: rowsToAdd }, (_, index) => ({
-  //     Id: uuidv4(),
-  //     Description: "",
-  //     MaterialCode: "",
-  //     Quantity: "",
-  //     UOM: [{ Id: 1, title: "First" }],
-  //     SAP_Area: [{ Id: 1, title: "First" }],
-  //     GL_Code: "",
-  //     Memo: "",
-  //     isNew: true,
-  //     Category: [{ Id: 1, title: "First" }], // Default category for new row
-  //     //SerialNumbers: Array(5).fill({ Name: "" }), // Initialize with 5 blank fields
-  //   }));
-  //   setScrapDetailsv2([...scrapDetailv2, ...newRows]);
-  //   console.log(scrapDetailv2);
-  // };
-
-  // const handleDeleteRowv2 = (id: number) => {
-  //   setScrapDetailsv2(scrapDetailv2.filter((row: any) => row.Id !== id));
-  // };
-
-  // const handleInputChangev2 = (value: any, field: string, id: number) => {
-  //   setScrapDetailsv2(
-  //     scrapDetailv2.map((row: any) =>
-  //       row.Id === id ? { ...row, [field]: value } : row
-  //     )
-  //   );
-  // };
-
-  // To hold the number of rows user wants to add
-
-  // const [isModalVisible, setIsModalVisible] = useState(false); // Modal visibility state
-  // const [currentScrapDetailId, setCurrentScrapDetailId] = useState<
-  //   number | null
-  // >(null); // Current ScrapDetail ID to manage serial numbers
-  // const [serialNumbers, setSerialNumbers] = useState<string[]>(
-  //   Array(5).fill("")
-  // ); // Default 5 blank serial numbers
+  
 
   //#region Form Category And Handle Changes
 
   const availableSubCategories = masters?.SubCategoryMasterSelView || [];
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const [filteredSubCategories, setFilteredSubCategories] = useState<any[]>([]);
-
-  // Filter subcategories based on selected category
-  // const filteredSubCategories = masters?.SubCategoryMasterSelView.filter(
-  //   (sub) => sub.CategoryId === selectedCategory
-  // );
 
   // Filter subcategories based on selected category
   React.useEffect(() => {
@@ -1000,28 +949,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       ),
     },
 
-    // {
-    //   title: "Category",
-    //   dataIndex: "Category",
-    //   render: (category: any, record: any) => (
-    //     <Select
-    //       value={category[0].Id}
-    //       onChange={(value) =>
-    //         handleInputChange(
-    //           [{ Id: value, title: "Selected" }],
-    //           "Category",
-    //           record.Id
-    //         )
-    //       }
-    //     >
-    //       {data.Category.map((item) => (
-    //         <Option key={item.Id} value={item.Id}>
-    //           {item.title}
-    //         </Option>
-    //       ))}
-    //     </Select>
-    //   ),
-    // },
+
     {
       title: "GL Code",
       dataIndex: "GlCode",
@@ -1797,16 +1725,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
             rowKey="SerialNumId"
             pagination={{ pageSize: 5 }} // Set pagination with 5 items per page
           >
-            {/* <Table.Column
-              title="Serial Number ID"
-              dataIndex="SerialNumId"
-              key="SerialNumId"
-            />
-            <Table.Column
-              title="Scrap Details ID"
-              dataIndex="ScrapDetailsId"
-              key="ScrapDetailsId"
-            /> */}
             <Table.Column
               title="No."
               key="index"

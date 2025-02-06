@@ -546,7 +546,8 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
         };
         debugger;
         setLoading(true);
-        useScrapMasterAddOrUpdateMutation.mutateAsync(data)
+        useScrapMasterAddOrUpdateMutation
+          .mutateAsync(data)
           .then(async (response) => {
             setLoading(false);
 
@@ -720,11 +721,14 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           );
 
           // Add a record in the technical attachments
-          await useAddScrapMasterAttachmentMutation.mutateAsync({ UserId : user?.employeeId.toString() ?? "", data: {
-            ScrapId: id,
-            DocumentName: uploadFileItem.name,
-            //CreatedBy: user?.employeeId,
-          }});
+          await useAddScrapMasterAttachmentMutation.mutateAsync({
+            UserId: user?.employeeId.toString() ?? "",
+            data: {
+              ScrapId: id,
+              DocumentName: uploadFileItem.name,
+              //CreatedBy: user?.employeeId,
+            },
+          });
 
           // Refresh the technical instruction to get the updated file list
           const data = await getScrapMasterById(id!);
@@ -802,7 +806,8 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
     if (confirm) {
       if (isEditMode && file.status == "done") {
         setLoading(true);
-        useDeleteScrapMasterAttchmentMutation.mutateAsync(file.uid)
+        useDeleteScrapMasterAttchmentMutation
+          .mutateAsync(file.uid)
           .then(() => {
             setLoading(false);
             const newFileList = fileList.filter((f: any) => f.uid !== file.uid);
@@ -823,224 +828,6 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       }
     }
   };
-
-  //#endregion
-
-  //#region SerialNumAttchment Handles
-
-  // const mapSerialNumFilesAttachments = (attachments: any[]) => {
-  //   return attachments.map((fileObj) => {
-  //     return {
-  //       uid: fileObj.ScrapDetailsAttachmentId, // Unique ID of the file
-  //       name: fileObj.DocumentName, // File name
-  //       status: "done", // Status of the upload (done, uploading, etc.)
-  //       url: null, // You can set this if you have a URL for the file
-  //     };
-  //   });
-  // };
-
-  // Handle file upload
-  // const handleSerialNumFileUpload = async (
-  //   file: any,
-  //   ScrapDetailsId: string
-  // ) => {
-  //   file.ScrapDetailsId = ScrapDetailsId;
-  //   const MAX_FILES = 1;
-  //   const MAX_FILE_SIZE_MB = 10;
-  //   const ALLOWED_FILE_TYPES = [
-  //     //"application/msword",
-  //     //"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  //     "application/vnd.ms-excel",
-  //     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-  //     //"application/pdf",
-  //     //"application/vnd.ms-powerpoint",
-  //     //"application/vnd.openxmlformats-officedocument.presentationml.presentation",
-  //     //"image/jpeg", // Added for JPG and JPEG
-  //     //"image/png", // Added for PNG
-  //   ];
-
-  //   // Check if the file with the same name already exists in the fileList
-  //   const isDuplicate = serialNumFileList.some(
-  //     (existingFile: any) => existingFile.name === file.name
-  //   );
-
-  //   if (isDuplicate) {
-  //     // Display a message indicating that the file already exists
-  //     void displayjsx.showErrorMsg(
-  //       `File with the name "${file.name}" already exists.`
-  //     );
-  //     return false; // Prevent the file from being added to the list
-  //   }
-
-  //   // Validate the maximum file count
-  //   if (fileList.length >= MAX_FILES) {
-  //     void displayjsx.showErrorMsg(
-  //       `Cannot upload more than ${MAX_FILES} files.`
-  //     );
-  //     return false;
-  //   }
-
-  //   // Validate file size (convert size from bytes to MB)
-  //   const fileSizeInMB = file.size / (1024 * 1024);
-  //   if (fileSizeInMB > MAX_FILE_SIZE_MB) {
-  //     void displayjsx.showErrorMsg(
-  //       `File "${file.name}" exceeds the size limit of ${MAX_FILE_SIZE_MB} MB.`
-  //     );
-  //     return false;
-  //   }
-
-  //   // Validate file type using `some` instead of `includes`
-  //   const isAllowedFileType = ALLOWED_FILE_TYPES.some(
-  //     (type) => type === file.type
-  //   );
-
-  //   if (!isAllowedFileType) {
-  //     void displayjsx.showErrorMsg(
-  //       `File type not supported. Allowed types are: Excel.`
-  //     );
-  //     return false;
-  //   }
-
-  //   if (isEditMode) {
-  //     const folderName = DOCUMENT_LIBRARIES.Scrap_Doc_Dir_PreFix + id;
-  //     const uploadFileItem = file; // Process only the new file
-
-  //     if (uploadFileItem && folderName) {
-  //       try {
-  //         setLoading(true);
-
-  //         // Check and create folder if necessary
-  //         const isValidFolder = await checkAndCreateFolder(
-  //           webPartContext,
-  //           DOCUMENT_LIBRARIES.Scrap_Doc_Dir,
-  //           folderName,
-  //           DOCUMENT_LIBRARIES.Scrap_Details_SerialNumAttachment
-  //         );
-
-  //         console.log(isValidFolder);
-  //         // Upload the file
-  //         await uploadFile(
-  //           webPartContext,
-  //           DOCUMENT_LIBRARIES.Scrap_Doc_Dir,
-  //           folderName,
-  //           uploadFileItem,
-  //           uploadFileItem.name,
-  //           DOCUMENT_LIBRARIES.Scrap_Details_SerialNumAttachment
-  //         );
-
-  //         // Add a record in the technical attachments
-  //         await addScrapMasterAttchment(user?.employeeId.toString() ?? "", {
-  //           ScrapId: id,
-  //           DocumentName: uploadFileItem.name,
-  //           //CreatedBy: user?.employeeId,
-  //         });
-
-  //         // Refresh the technical instruction to get the updated file list
-  //         const data = await getScrapMasterById(id!);
-  //         const returnValue = data.Data;
-  //         setSerialNumFileList(
-  //           mapSerialNumFilesAttachments(returnValue.ScrapMasterAttachmentView)
-  //         );
-  //         void displayjsx.showSuccess(
-  //           `${uploadFileItem.name} saved successfully.`
-  //         );
-  //       } catch (error) {
-  //         setLoading(false);
-  //         void displayjsx.showErrorMsg(
-  //           `Failed to saved ${uploadFileItem.name}.`
-  //         );
-  //         //console.error("Error uploading files:", error);
-  //       } finally {
-  //         setLoading(false);
-  //       }
-  //     }
-  //   } else {
-  //     if (intialFolderName == "") {
-  //       setIntialFolderName(
-  //         `${user?.employeeId}_${Date.now().toString().slice(-6)}`
-  //       );
-  //     } else {
-  //     }
-
-  //     const folderName = intialFolderName;
-
-  //     const uploadFileItem = file; // Process only the new file
-  //     if (uploadFileItem) {
-  //       try {
-  //         setLoading(true);
-  //         // Check and create folder if necessary
-  //         const isValidFolder = await checkAndCreateFolder(
-  //           webPartContext,
-  //           DOCUMENT_LIBRARIES.Scrap_Doc_Dir,
-  //           folderName,
-  //           DOCUMENT_LIBRARIES.Scrap_Details_SerialNumAttachment
-  //         );
-
-  //         console.log(isValidFolder);
-  //         // Upload the file
-  //         await uploadFile(
-  //           webPartContext,
-  //           DOCUMENT_LIBRARIES.Scrap_Doc_Dir,
-  //           folderName,
-  //           uploadFileItem,
-  //           uploadFileItem.name,
-  //           DOCUMENT_LIBRARIES.Scrap_Details_SerialNumAttachment
-  //         );
-  //         // If no duplicate, add the file to the fileList directly
-  //         setSerialNumFileList([...serialNumFileList, file]);
-  //       } catch (error) {
-  //         setLoading(false);
-  //         void displayjsx.showErrorMsg(
-  //           `Failed to saved ${uploadFileItem.name}.`
-  //         );
-  //       } finally {
-  //         setLoading(false);
-  //       }
-  //     }
-  //   }
-
-  //   // Return false to prevent the default upload behavior
-  //   return false;
-  // };
-
-  // Handle file removal
-  // const handleSerialNumFileRemove = async (file: any, record: any) => {
-  //   const confirm = await DeleteFileModal(file.name);
-  //   if (confirm) {
-  //     if (isEditMode && file.status == "done") {
-  //       setLoading(true);
-  //       deleteScrapSerialAttchment(file.uid)
-  //         .then(() => {
-  //           setLoading(false);
-  //           debugger;
-  //           //const newFileList = serialNumFileList.filter((f: any) => f.uid !== file.uid);
-  //           record.ScrapMasterDetailsAttachmentView =
-  //             record.ScrapMasterDetailsAttachmentView.filter(
-  //               (f: any) => f.ScrapDetailsId != file.uid
-  //             );
-
-  //           void displayjsx.showSuccess(`${file.name} removed successfully.`);
-  //           //message.success(`${file.name} removed successfully.`);
-  //           //setSerialNumFileList(newFileList);
-  //         })
-  //         .catch((error) => {
-  //           setLoading(false);
-  //           void displayjsx.showErrorMsg(`Failed to remove ${file.name}.`);
-  //           //message.error(`Failed to remove ${file.name}.`);
-  //         });
-  //     } else {
-  //       //const newFileList = serialNumFileList.filter((f: any) => f.uid !== file.uid);
-  //       record.ScrapMasterDetailsAttachmentView =
-  //         record.ScrapMasterDetailsAttachmentView.filter(
-  //           (f: any) => f.uid !== file.uid
-  //         );
-  //       setScrapDetails((prevData) => [...prevData]);
-  //       void displayjsx.showSuccess(`${file.name} removed successfully.`);
-  //       //message.success(`${file.name} removed successfully.`);
-  //       //setSerialNumFileList(newFileList);
-  //     }
-  //   }
-  // };
 
   //#endregion
 
@@ -1133,18 +920,6 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
 
   //#endregion
 
-  //#region TabChanges Handles
-
-  // const getKeyFromTabState = (tabState: string): string => {
-  //   switch (tabState) {
-  //     case TAB_NAME.HISTORY:
-  //       return TAB_KEYS.HISTORY;
-  //     case TAB_NAME.WORKFLOW:
-  //       return TAB_KEYS.WORKFLOW;
-  //     default:
-  //       return TAB_KEYS.FORM;
-  //   }
-  // };
   const [activeKey, setActiveKey] = useState("1");
 
   const handleTabChange = (key: string) => {
