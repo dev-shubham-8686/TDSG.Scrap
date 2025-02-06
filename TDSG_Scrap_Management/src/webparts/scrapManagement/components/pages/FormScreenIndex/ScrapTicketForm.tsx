@@ -37,10 +37,7 @@ import displayjsx from "../../../utils/displayjsx";
 import { useDeleteReUseScrapDetails } from "../../../api/command/deleteReUseScrapDetails";
 import DeleteFileModal from "../../common/deleteFileModal";
 import { WebPartContext } from "../../../context/webpartContext";
-import {
-  DeleteSerialFileModel,
-  SerialNumMasterModel,
-} from "./ScrapTicketMain";
+import { DeleteSerialFileModel, SerialNumMasterModel } from "./ScrapTicketMain";
 import { getBase64 } from "../../../api/utility/utility";
 import { useGetSerialNumByScrapDetailsId } from "../../../api/query/getSerialNumByScrapDetailsId";
 
@@ -99,9 +96,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
   const user = React.useContext(UserContext);
   const [loading, setLoading] = React.useState(false);
   const webPartContext = React.useContext(WebPartContext);
-  // const [deletedSerialNumList, setDeletedSerialNumList] = React.useState<
-  //   SerialNumMasterModel[]
-  // >([]);
   const data = {
     ScrapTicketNo: null,
     RequestBy: user?.employeeName,
@@ -146,10 +140,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       setLoading(false);
     }
   };
-
-  
-
-  
 
   //#region Form Category And Handle Changes
 
@@ -226,18 +216,17 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       ScrapMasterDetailsAttachmentView: [],
       IsFileUpload: null,
       IsSerialAdd: null,
-      // Category: [{ Id: 1, title: "First" }], // Default category for new row
-      // SerialNumbers: Array(5).fill({ Name: "" }), // Initialize with 5 blank fields
     }));
     setScrapDetails([...scrapDetails, ...newRows]);
     console.log(scrapDetails);
   };
 
-  const useDeleteScrapDetailsMutation = useDeleteScrapDetails()
+  const useDeleteScrapDetailsMutation = useDeleteScrapDetails();
 
   const handleDelete = (id: string): void => {
     setLoading(true);
-    useDeleteScrapDetailsMutation.mutateAsync(id)
+    useDeleteScrapDetailsMutation
+      .mutateAsync(id)
       .then((res) => {
         setLoading(false);
         let rData = res.Data;
@@ -326,8 +315,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
 
       void displayjsx.showSuccess(`${file.name} removed successfully.`);
       setIsUploadModalVisible(false);
-      //message.success(`${file.name} removed successfully.`);
-      //setSerialNumFileList(newFileList);
     }
   };
 
@@ -441,21 +428,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
             record.ScrapDetailsId
           );
 
-          // setScrapDetails(
-          //   scrapDetails.map((row: any) =>
-          //     row.ScrapDetailsId === record.ScrapDetailsId
-          //       ? {
-          //           ...row,
-          //           ScrapMasterDetailsAttachmentView:
-          //           mapSerialNumFilesAttachments(getFileList)
-          //         }
-          //       : row
-          //   )
-          // );
-
-          // setSerialNumFileList(
-          //   mapSerialNumFilesAttachments(returnValue.ScrapMasterAttachmentView)
-          // );
           void displayjsx.showSuccess(
             `${uploadFileItem.name} saved successfully.`
           );
@@ -472,9 +444,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       }
     } else {
       if (intialFolderName == "") {
-        // setIntialFolderName(
-        //   `${user?.employeeId}_${Date.now().toString().slice(-6)}`
-        // );
       } else {
       }
 
@@ -526,7 +495,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
             "ScrapMasterDetailsAttachmentView",
             record.ScrapDetailsId
           );
-
         } catch (error) {
           setLoading(false);
           void displayjsx.showErrorMsg(
@@ -573,7 +541,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
 
   const handleReUseScrapDelete = (id: string): void => {
     setLoading(true);
-    useDeleteReUseScrapDetailsMutation.mutateAsync(id)
+    useDeleteReUseScrapDetailsMutation
+      .mutateAsync(id)
       .then((res) => {
         setLoading(false);
         let rData = res.Data;
@@ -638,66 +607,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
 
   //#endregion
 
-  //#region SerialNumbers CMT block
-
-  // const handleModalOpen = (scrapDetailId: number) => {
-  //   setCurrentScrapDetailId(scrapDetailId);
-  //   const scrapDetail = scrapDetails.find(
-  //     (row: any) => row.Id === scrapDetailId
-  //   );
-  //   if (scrapDetail) {
-  //     const serials = scrapDetail.SerialNumbers.map((sn: any) => sn.Name);
-  //     //setSerialNumbers(scrapDetail.SerialNumbers.map((sn: any) => sn.Name));
-  //     setSerialNumbers([...serials, ...Array(5 - serials.length).fill("")]);
-  //   }
-  //   setIsModalVisible(true);
-  // };
-
-  // const handleModalClose = () => {
-  //   setIsModalVisible(false);
-  // };
-
-  // const handleSaveSerialNumbers = () => {
-  //   console.log(scrapDetails);
-  //   if (currentScrapDetailId !== null) {
-  //     const updatedScrapDetails = scrapDetails.map((row: any) => {
-  //       if (row.Id === currentScrapDetailId) {
-  //         const updatedSerialNumbers = serialNumbers.map((name, index) => ({
-  //           Id: row.SerialNumbers[index]?.Id || uuidv4(),
-  //           ScrapDetailsId: currentScrapDetailId,
-  //           Name: name,
-  //         }));
-  //         return { ...row, SerialNumbers: updatedSerialNumbers };
-  //       }
-  //       return row;
-  //     });
-  //     setScrapDetails(updatedScrapDetails);
-  //     console.log(scrapDetails);
-  //     setIsModalVisible(false);
-  //   }
-  // };
-
-  // const handleSerialNumberChange = (index: number, value: string) => {
-  //   const updatedSerialNumbers = [...serialNumbers];
-  //   updatedSerialNumbers[index] = value;
-  //   setSerialNumbers(updatedSerialNumbers);
-  // };
-
-  // const handleSubmit = (values: any) => {
-  //   form.validateFields().then((values: any) => {
-  //     const newRecords = scrapDetails.filter((row: any) => row.isNew);
-  //     const existingRecords = scrapDetails.filter((row: any) => !row.isNew);
-
-  //     console.log("Form Submitted with Values:", {
-  //       ...values,
-  //       newRecords,
-  //       existingRecords,
-  //     });
-  //   });
-  // };
-
-  //#endregion
-
   //#region SerailNum Handlers
 
   interface ScrapDetailsCurrentSelectionModel {
@@ -708,15 +617,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
   const [isSerialModalVisible, setIsSerialModalVisible] = useState(false);
   const [scrapDetailsCurrentSelection, setScrapDetailsCurrentSelection] =
     useState<ScrapDetailsCurrentSelectionModel | null>(null);
-
-  // const handleAddSerialNum = () => {
-  //   const newSerialNum: SerialNumMasterModel = {
-  //     SerialNumId: `SN-${Date.now()}`, // Unique ID
-  //     ScrapDetailsId: null,
-  //     SerialNumText: null,
-  //   };
-  //   setSerialNumList((prevList: any) => [...prevList, newSerialNum]);
-  // };
 
   const handleSerialModelOpen = (record: any) => {
     setScrapDetailsCurrentSelection({
@@ -908,7 +808,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
         </Select>
       ),
     },
-
 
     {
       title: "GL Code",
@@ -1560,14 +1459,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           open={isSerialModalVisible}
           onOk={handleSave}
           onCancel={() => setIsSerialModalVisible(false)}
-          // footer={[
-          //   <Button key="cancel" onClick={() => setIsSerialModalVisible(false)}>
-          //     Cancel
-          //   </Button>,
-          //   <Button key="save" type="primary" onClick={handleSave}>
-          //     Save
-          //   </Button>,
-          // ]}
         >
           <Form layout="vertical">
             {serialNumList

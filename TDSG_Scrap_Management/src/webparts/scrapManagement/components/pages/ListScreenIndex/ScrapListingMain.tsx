@@ -62,19 +62,6 @@ const ScrapListingMain: React.FC = () => {
 
   const operations = (
     <span>
-      {/* <Button
-        type="primary"
-        className="btn btn-primary mb-8"
-        onClick={() => navigate("/form/create")}
-        icon={
-          <span style={{ marginRight: "5px" }}>
-            <FontAwesomeIcon className="me-1 mt-50" icon={faHeadset} />
-          </span>
-        }
-        style={{ marginRight: "10px" }} // Add margin here
-      >
-        Substitute
-      </Button> */}
       {currentTabState === TAB_NAME.MY_REQUESTS_TAB && (
         <span>
           <Button
@@ -84,13 +71,6 @@ const ScrapListingMain: React.FC = () => {
               navigate("/form/create", {
                 state: {
                   isFromMyRequest: true,
-                  //   currentTabState == TAB_NAME.MY_REQUESTS_TAB ? true : false,
-                  // isApproverRequest:
-                  //   currentTabState == TAB_NAME.APPROVED_REQUESTS_TAB
-                  //     ? true
-                  //     : false,
-                  // isFromAllRequest:
-                  //   currentTabState == TAB_NAME.ALL_REQUESTS_TAB ? true : false,
                 },
               })
             }

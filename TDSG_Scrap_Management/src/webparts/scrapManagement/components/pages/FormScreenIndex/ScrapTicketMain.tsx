@@ -26,17 +26,6 @@ import { useDeleteScrapMasterAttchment } from "../../../api/command/deleteScrapM
 import HistoryTab from "./HistoryTab";
 import Workflow from "./WorkflowTab";
 
-// const TAB_KEYS = {
-//   FORM: "1",
-//   HISTORY: "2",
-//   WORKFLOW: "3",
-// };
-
-// const TAB_NAME = {
-//   FORM: "formTab",
-//   HISTORY: "historyTab",
-//   WORKFLOW: "workflowTab",
-// };
 
 interface ScrapTicketMainProps {
   isViewMode: boolean;
@@ -143,28 +132,16 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   //#region Form States
   const [isSaveClick, setIsSaveClick] = React.useState(false);
   const [fileList, setFileList] = React.useState<AppUploadFileModel[]>([]);
-  // const [serialNumFileList, setSerialNumFileList] = React.useState<any>([]);
   const [intialFolderName, setIntialFolderName] = React.useState<string>(
     `${user?.employeeId}_${Date.now().toString().slice(-6)}`
   );
   const [categoryEvent, setCategortyEvent] = React.useState(null);
 
   const initialScrapDetails: ScrapMasterDetailsModel[] = [
-    // {
-    //   Id: 1,
-    //   Description: "test",
-    //   Category: [{ Id: 1, title: "First" }],
-    //   SerialNumbers: Array(4).fill({ Name: "12" }), // Ensure 5 blank fields
-    // },
   ];
 
   const initialReUseScrapDetails: ReUseScrapMasterDetailsModel[] = [
-    // {
-    //   Id: 1,
-    //   Description: "test",
-    //   Category: [{ Id: 1, title: "First" }],
-    //   SerialNumbers: Array(4).fill({ Name: "12" }), // Ensure 5 blank fields
-    // },
+
   ];
 
   const [scrapDetails, setScrapDetails] =
@@ -251,38 +228,6 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       .catch((err) => {
         return false;
       });
-
-    // setIsSaveClick(true);
-    // form.submit();
-
-    // const newRecords = scrapDetails.filter((row: ScrapMasterDetailsModel) => row.IsNew).map((row: ScrapMasterDetailsModel) => ({
-    //   ScrapDetailsId: 0,
-    //   ScrapId: 0,
-    //   Description: row.Description,
-    //   MaterialCode: row.MaterialCode,
-    //   Quantity: row.Quantity,
-    //   UOMId: row.UOMId,
-    //   SAPAreaId: row.SAPAreaId,
-    //   GlCode: row.GlCode,
-    //   Memo: row.Memo
-    // }));
-
-    // const existingRecords = scrapDetails.filter((row: ScrapMasterDetailsModel) => !row.IsNew).map((row: ScrapMasterDetailsModel) => ({
-    //   ScrapDetailsId: row.ScrapDetailsId,
-    //   ScrapId: row.ScrapId,
-    //   Description: row.Description,
-    //   MaterialCode: row.MaterialCode,
-    //   Quantity: row.Quantity,
-    //   UOMId: row.UOMId,
-    //   SAPAreaId: row.SAPAreaId,
-    //   GlCode: row.GlCode,
-    //   Memo: row.Memo
-    // }));
-
-    // console.log("Form Submitted with Values:", {
-    //   newRecords,
-    //   existingRecords,
-    // });
   };
 
   const onSubmitButton = () => {
@@ -312,15 +257,6 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       .catch((err) => {
         return false;
       });
-
-    // setIsSaveClick(false);
-    // form.submit();
-    // const newRecords = scrapDetails.filter((row: any) => row.IsNew);
-    // const existingRecords = scrapDetails.filter((row: any) => !row.IsNew);
-    // console.log("Form Submitted with Values:", {
-    //   newRecords,
-    //   existingRecords,
-    // });
   };
 
   const useScrapMasterAddOrUpdateMutation = useScrapMasterAddOrUpdate();

@@ -12,7 +12,6 @@ export const UnAuthorized: React.FC<UnAuthorizedProps> = () => {
           height={84}
           width={84}
         />
-        {/* <i className="fa-solid fa-ban" /> */}
         <p className="mb-0 fw-semibold font-20 text-black">
           You do not have access to the application!
         </p>

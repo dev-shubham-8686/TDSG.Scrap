@@ -1,11 +1,8 @@
 import React, { useState, useImperativeHandle, forwardRef } from "react";
 import { Modal, DatePicker, Form, Row, Col, Spin } from "antd";
 import dayjs from "dayjs";
-//import { technicalExcelListing } from "../../api/technicalInstructionApi";
 import { UserContext } from "../../context/userContext";
-//import { downloadExcelFileListing } from "../../api/utility/utility";
 import isSameOrAfter from "dayjs/plugin/isSameOrAfter";
-//import displayjsx from "../../utils/displayjsx";
 
 interface ExportToExcelProps {
   type: string;
@@ -15,7 +12,6 @@ dayjs.extend(isSameOrAfter);
 
 const ExportToExcel = forwardRef(({ type }: ExportToExcelProps, ref) => {
   const [isModalVisible, setIsModalVisible] = useState(false);
-  //const [loading, setLoading] = useState(false);
   const [excelLoading, setExcelLoading] = useState(false);
   const [form] = Form.useForm();
   const user = React.useContext(UserContext);
@@ -31,32 +27,8 @@ const ExportToExcel = forwardRef(({ type }: ExportToExcelProps, ref) => {
 
   const handleCancel = () => {
     setIsModalVisible(false);
-    form.resetFields(); // Reset form on cancel
+    form.resetFields();
   };
-
-  //   const exportDataToExcel = async (fromDate: string, toDate: string) => {
-  //     try {
-  //       // Replace this URL with your actual API endpoint
-  //       const apiUrl = `/api/export-to-excel?fromDate=${fromDate}&toDate=${toDate}`;
-
-  //       // Make an API call using axios
-  //       const response = await axios.get(apiUrl, {
-  //         responseType: "blob", // Set the response type for downloading files
-  //       });
-
-  //       // Trigger file download from the response
-  //       const blob = new Blob([response.data], { type: "application/vnd.ms-excel" });
-  //       const downloadUrl = URL.createObjectURL(blob);
-  //       const a = document.createElement("a");
-  //       a.href = downloadUrl;
-  //       a.download = `export_${fromDate}_to_${toDate}.xlsx`;
-  //       document.body.appendChild(a);
-  //       a.click();
-  //       a.remove();
-  //     } catch (error) {
-  //       console.error("Error exporting data to Excel:", error);
-  //     }
-  //   };
 
   const handleOk = async () => {
     try {
@@ -68,30 +40,9 @@ const ExportToExcel = forwardRef(({ type }: ExportToExcelProps, ref) => {
       const toDate = values.toDate
         ? dayjs(values.toDate).format("YYYY-MM-DD")
         : "";
-      console.log(fromDate);
-      console.log(toDate);
-      console.log(user);
-      // technicalExcelListing(
-      //   fromDate,
-      //   toDate,
-      //   user?.employeeId.toString() ?? "",
-      //   type
-      // )
-      //   .then((data) => {
-      //     setExcelLoading(false);
-      //     // Trigger file download from the response
-      //     downloadExcelFileListing(data.ReturnValue);
-      //     void displayjsx.showSuccess("File downloaded successfully.");
-      //   })
-      //   .catch((err) => {
-      //     setExcelLoading(false);
-      //     console.log(err);
-      //   });
-      // Call the API to export data with the selected dates
-      //await exportDataToExcel(fromDate, toDate);
-
+      console.log(fromDate, toDate, user);
       setIsModalVisible(false);
-      form.resetFields(); // Reset form after submission
+      form.resetFields();
     } catch (error) {
       console.error("Form validation failed:", error);
     } finally {
