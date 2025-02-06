@@ -338,21 +338,13 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       .split(".")
       .pop()}`;
 
-    debugger;
     const serialFileList = record.ScrapMasterDetailsAttachmentView || [];
 
     const MAX_FILES = 1;
     const MAX_FILE_SIZE_MB = 10;
     const ALLOWED_FILE_TYPES = [
-      //"application/msword",
-      //"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
       "application/vnd.ms-excel",
       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      //"application/pdf",
-      //"application/vnd.ms-powerpoint",
-      //"application/vnd.openxmlformats-officedocument.presentationml.presentation",
-      //"image/jpeg", // Added for JPG and JPEG
-      //"image/png", // Added for PNG
     ];
 
     // Check if the file with the same name already exists in the fileList
@@ -427,24 +419,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
             //uploadFileItem.name,
             DOCUMENT_LIBRARIES.Scrap_Details_SerialNumAttachment
           );
-
-          // Add a record in the technical attachments
-          // await addScrapSerialAttchment(user?.employeeId.toString() ?? "", {
-          //   ScrapDetailsId: record.ScrapDetailsId,
-          //   DocumentName: uniqueFileName,
-          //   FileBaseString: await getBase64(file),
-          //   //CreatedBy: user?.employeeId,
-          // });
-
-          // Refresh the technical instruction to get the updated file list
-          // const data = await getScrapMasterById(id!);
-          // const returnValue = data.Data.ScrapMasterDetailsView;
-          // debugger;
-          // const getScrapDetails = returnValue.find(
-          //   (x: any) => x.ScrapDetailsId == record.ScrapDetailsId
-          // );
-          // const getFileList = getScrapDetails.ScrapMasterDetailsAttachmentView;
-          // debugger;
 
           let uploadNewFile = {
             ScrapDetailsAttachmentId: file.uid,
@@ -553,20 +527,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
             record.ScrapDetailsId
           );
 
-          // setScrapDetails(
-          //   scrapDetails.map((row: any) =>
-          //     row.ScrapDetailsId === record.ScrapDetailsId
-          //       ? {
-          //           ...row,
-          //           ScrapMasterDetailsAttachmentView: [
-          //             ...(row.ScrapMasterDetailsAttachmentView || []), // Preserve existing files
-          //             ...file, // Add new files
-          //           ],
-
-          //         }
-          //       : row
-          //   )
-          // );
         } catch (error) {
           setLoading(false);
           void displayjsx.showErrorMsg(

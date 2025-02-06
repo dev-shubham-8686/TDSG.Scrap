@@ -4,8 +4,6 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faCircleExclamation,
-  faPaperPlane,
-  faSave,
 } from "@fortawesome/free-solid-svg-icons";
 import PageLayout from "../../pageLayout/PageLayout";
 import { LeftCircleFilled } from "@ant-design/icons";
@@ -724,9 +722,8 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           await useAddScrapMasterAttachmentMutation.mutateAsync({
             UserId: user?.employeeId.toString() ?? "",
             data: {
-              ScrapId: id,
+              ScrapId: id?.toString() ?? "",
               DocumentName: uploadFileItem.name,
-              //CreatedBy: user?.employeeId,
             },
           });
 
@@ -934,11 +931,6 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
             type="primary"
             className="btn btn-primary mb-8"
             onClick={() => onSaveButton()}
-            icon={
-              <span style={{ marginRight: "5px" }}>
-                <FontAwesomeIcon className="me-1 mt-50" icon={faSave} />
-              </span>
-            }
             style={{ marginRight: "10px" }} // Add margin here
             disabled={isViewMode}
           >
@@ -948,11 +940,6 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
             type="primary"
             className="btn btn-primary mb-8"
             onClick={() => onSubmitButton()}
-            icon={
-              <span style={{ marginRight: "5px" }}>
-                <FontAwesomeIcon className="me-1 mt-50" icon={faPaperPlane} />
-              </span>
-            }
             disabled={isViewMode}
           >
             Submit

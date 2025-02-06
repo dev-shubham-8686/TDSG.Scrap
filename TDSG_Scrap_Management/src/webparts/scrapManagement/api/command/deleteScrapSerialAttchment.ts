@@ -2,9 +2,14 @@ import { useMutation } from "@tanstack/react-query";
 import http from "../http";
 import { API_URL } from "../URLS";
 
+export interface IResDeleteScrapSerialAttchment{
+  Data: boolean
+}
+
+
 export const deleteScrapSerialAttchment = (
   ScrapDetailsAttachmentId: string
-): Promise<any> => {
+) => {
   return http
     .delete(`${API_URL.DeleteScrapSerialAttchment}`, {
       params: { ScrapDetailsAttachmentId },
@@ -18,7 +23,7 @@ export const deleteScrapSerialAttchment = (
 };
 
 export const useDeleteScrapSerialAttchment = () => {
-  return useMutation({
+  return useMutation<IResDeleteScrapSerialAttchment, null, string>({
     mutationFn: deleteScrapSerialAttchment,
   });
 };

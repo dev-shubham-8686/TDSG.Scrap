@@ -74,10 +74,7 @@ export interface SerialNumMasterAdd {
   SerialNumText: string | null;
 }
 
-// Function to create or update technical instruction
-export const scrapMasterAddOrUpdate = (
-  data: ScrapMasterAddOrUpdateDto
-): Promise<any> => {
+export const scrapMasterAddOrUpdate = (data: ScrapMasterAddOrUpdateDto) => {
   return http
     .post(`${API_URL.ScrapMasterAddOrUpdate}`, data, {
       headers: {
@@ -85,10 +82,9 @@ export const scrapMasterAddOrUpdate = (
       },
     })
     .then((response) => {
-      return response.data; // Return the data from the response
+      return response.data;
     })
     .catch((error) => {
-      // Something happened in setting up the request that triggered an Error
       throw new Error("Error occurred while saving data");
     });
 };

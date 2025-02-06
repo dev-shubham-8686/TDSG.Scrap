@@ -2,7 +2,11 @@ import React, { useEffect, useState } from "react";
 import { Table } from "antd";
 import { TablePaginationConfig } from "antd/es/table";
 
-const HistoryTab: React.FC<{ ScrapId: string }> = ({ ScrapId }) => {
+interface IHistoryTab{
+  ScrapId: string
+}
+
+const HistoryTab: React.FC<IHistoryTab> = ({ ScrapId }) => {
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [pagination, setPagination] = useState<TablePaginationConfig>({

@@ -49,7 +49,7 @@ namespace TDSGScrapManagement.BusinessLogic.Service
             return await _scrapMasterRepository.GetScrapMasterSelection();
         }
 
-        public async Task<List<ScrapMasterAttachmentView>> AddScrapMasterAttchment(ScrapMasterAttachmentAdd scrapMasterAttachmentAdd, int UserId)
+        public async Task<bool> AddScrapMasterAttchment(ScrapMasterAttachmentAdd scrapMasterAttachmentAdd, int UserId)
         {
             return await _scrapMasterRepository.AddScrapMasterAttchment(scrapMasterAttachmentAdd, UserId);
         }

@@ -22,7 +22,7 @@ namespace TDSGScrapManagement.BusinessLogic.IService
 
         Task<GetScrapMasterSelectionViewModel> GetScrapMasterSelection();
 
-        Task<List<ScrapMasterAttachmentView>> AddScrapMasterAttchment(ScrapMasterAttachmentAdd scrapMasterAttachmentAdd, int UserId);
+        Task<bool> AddScrapMasterAttchment(ScrapMasterAttachmentAdd scrapMasterAttachmentAdd, int UserId);
 
         Task<bool> DeleteScrapMasterAttchment(int ScrapAttachmentId);
 

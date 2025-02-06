@@ -2,20 +2,28 @@ import { useMutation } from "@tanstack/react-query";
 import http from "../http";
 import { API_URL } from "../URLS";
 
-// Function to get technical instruction by ID
-export const getDivision = (): Promise<any> => {
+export interface IResGetDivision{
+  Data: IGetDivision[]
+}
+
+export interface IGetDivision {
+  DivisionID : string
+  Name?: string | null
+}
+
+export const getDivision = () => {
   return http
     .get(`${API_URL.GetDivision}`)
     .then((response) => {
-      return response.data; // Return the data from the response
+      return response.data;
     })
     .catch((error) => {
-      throw new Error("Error fetching data"); // Handle errors
+      throw new Error("Error fetching data");
     });
 };
 
 export const useGetDivision = () => {
-  return useMutation({
+  return useMutation<IResGetDivision>({
     mutationFn: getDivision,
   });
 };

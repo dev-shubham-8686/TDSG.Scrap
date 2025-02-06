@@ -1223,7 +1223,7 @@ namespace TDSGScrapManagement.Data.Repositories
             return serialNumList;
         }
 
-        public async Task<List<ScrapMasterAttachmentView>> AddScrapMasterAttchment(ScrapMasterAttachmentAdd scrapMasterAttachmentAdd, int UserId)
+        public async Task<bool> AddScrapMasterAttchment(ScrapMasterAttachmentAdd scrapMasterAttachmentAdd, int UserId)
         {
             var getScrapMaster = await _context.ScrapMaster.FindAsync(scrapMasterAttachmentAdd.ScrapId);
 
@@ -1243,16 +1243,16 @@ namespace TDSGScrapManagement.Data.Repositories
                 await _context.SaveChangesAsync();
             }
 
-            var getScrapMasterAttchments = await _context.ScrapMasterAttachments.Where(c => c.ScrapId == scrapMasterAttachmentAdd.ScrapId && c.IsDeleted == false)
-                   .Select(c => new ScrapMasterAttachmentView
-                   {
-                       ScrapAttachmentId = c.ScrapAttachmentId,
-                       ScrapId = c.ScrapId,
-                       DocumentName = c.DocumentName,
-                       DocumentFilePath = c.DocumentFilePath
-                   }).ToListAsync();
+            //var getScrapMasterAttchments = await _context.ScrapMasterAttachments.Where(c => c.ScrapId == scrapMasterAttachmentAdd.ScrapId && c.IsDeleted == false)
+            //       .Select(c => new ScrapMasterAttachmentView
+            //       {
+            //           ScrapAttachmentId = c.ScrapAttachmentId,
+            //           ScrapId = c.ScrapId,
+            //           DocumentName = c.DocumentName,
+            //           DocumentFilePath = c.DocumentFilePath
+            //       }).ToListAsync();
 
-            return getScrapMasterAttchments;
+            return true;
 
         }
 
