@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import http from "../http";
+import { API_URL } from "../URLS";
 //import { GET_MODELS } from "../../../URLs";
 
 export interface IGetScrapMasterSelectionViewModel {
@@ -64,7 +65,7 @@ export interface UOMMasterSelView {
 
 const getScrapMasterSelection = async () => {
   const response = await http.get<{ Data: IGetScrapMasterSelectionViewModel }>(
-    "/api/ScrapMaster/GetScrapMasterSelection"
+    `${API_URL.GetScrapMasterSelection}`
   );
   return response.data.Data;
 };

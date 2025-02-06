@@ -23,8 +23,8 @@ import {
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import displayjsx from "../../../utils/displayjsx";
-import { getAppMaster } from "../../../api/query/getAppMaster";
-import { addOrUpdateAppMaster } from "../../../api/command/addOrUpdateAppMaster";
+import { useGetAppMaster } from "../../../api/query/getAppMaster";
+import { useAddOrUpdateAppMaster } from "../../../api/command/addOrUpdateAppMaster";
 import PageLayout from "../../pageLayout/PageLayout";
 
 interface IMaster {
@@ -46,9 +46,14 @@ const MovementTypeMasterPage: React.FC = () => {
   const [form] = Form.useForm();
   const user = React.useContext(UserContext);
   const [isViewMode, setIsViewMode] = useState<boolean>(false);
+
+  const mutation = useAddOrUpdateAppMaster();
+  const mutationOfUseGetAppMaster = useGetAppMaster();
+
   const fetchData = () => {
     setLoading(true);
-    getAppMaster("MovementType")
+    mutationOfUseGetAppMaster
+      .mutateAsync("MovementType")
       .then((response) => {
         setLoading(false);
         setData(response.MovementTypeMasterView);
@@ -86,14 +91,18 @@ const MovementTypeMasterPage: React.FC = () => {
     if (editingItem) {
       // Update existing record
 
-      addOrUpdateAppMaster("MovementType", {
-        IsDeleted: values.IsDeleted,
-        UserId: user?.employeeId,
-        MovementTypeMasterAddDto: {
-          MovementTypeId: editingItem.MovementTypeId,
-            MovementTypeName: values.MovementTypeName,
-        },
-      })
+      mutation
+        .mutateAsync({
+          MasterName: "MovementType",
+          data: {
+            IsDeleted: values.IsDeleted,
+            UserId: user?.employeeId,
+            MovementTypeMasterAddDto: {
+              MovementTypeId: editingItem.MovementTypeId,
+              MovementTypeName: values.MovementTypeName,
+            },
+          },
+        })
         .then((response) => {
           let result = response.MovementTypeMasterAddDto;
 
@@ -111,14 +120,18 @@ const MovementTypeMasterPage: React.FC = () => {
         });
     } else {
       // Create new record
-      addOrUpdateAppMaster("MovementType", {
-        IsDeleted: values.IsDeleted,
-        UserId: user?.employeeId,
-        MovementTypeMasterAddDto: {
-          MovementTypeId: 0,
-            MovementTypeName: values.MovementTypeName,
-        },
-      })
+      mutation
+        .mutateAsync({
+          MasterName: "MovementType",
+          data: {
+            IsDeleted: values.IsDeleted,
+            UserId: user?.employeeId,
+            MovementTypeMasterAddDto: {
+              MovementTypeId: 0,
+              MovementTypeName: values.MovementTypeName,
+            },
+          },
+        })
         .then((response) => {
           let result = response.MovementTypeMasterAddDto;
 

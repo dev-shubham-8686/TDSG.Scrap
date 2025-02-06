@@ -360,18 +360,30 @@ namespace TDSGScrapManagement.Data.Repositories
 
                             if (!IsUploadFile)
                             {
-                                if (srpDetailDto.SerialNumMasterAdds != null && srpDetailDto.SerialNumMasterAdds.Count > 0)
+                                var chkScrapMasterdetails = await _context.ScrapMasterDetails.FindAsync(srpDetailDto.ScrapDetailsId);
+                                if(chkScrapMasterdetails != null)
                                 {
-                                    foreach (var manualSerial in srpDetailDto.SerialNumMasterAdds)
+                                    if(chkScrapMasterdetails.IsFileUpload == true)
                                     {
-                                        if (allSerialNumbers.Contains(manualSerial.SerialNumText))
-                                        {
-                                            return $"Duplicate serial number '{manualSerial.SerialNumText}' found in manually added serials for '{description}'.";
-                                        }
-                                        allSerialNumbers.Add(manualSerial.SerialNumText);
+
                                     }
-                                    totalSerialsCount += srpDetailDto.SerialNumMasterAdds.Count;
+                                    else
+                                    {
+                                        if (srpDetailDto.SerialNumMasterAdds != null && srpDetailDto.SerialNumMasterAdds.Count > 0)
+                                        {
+                                            foreach (var manualSerial in srpDetailDto.SerialNumMasterAdds)
+                                            {
+                                                if (allSerialNumbers.Contains(manualSerial.SerialNumText))
+                                                {
+                                                    return $"Duplicate serial number '{manualSerial.SerialNumText}' found in manually added serials for '{description}'.";
+                                                }
+                                                allSerialNumbers.Add(manualSerial.SerialNumText);
+                                            }
+                                            totalSerialsCount += srpDetailDto.SerialNumMasterAdds.Count;
+                                        }
+                                    }
                                 }
+                                
                             }
 
                             // Validate total serials count matches quantity

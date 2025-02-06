@@ -21,7 +21,20 @@ import MovementTypeMasterPage from "./pages/MasterIndex/MovementTypeMasterPage";
 import ProductLineMasterPage from "./pages/MasterIndex/ProductLineMasterPage";
 import SubCategoryMasterPage from "./pages/MasterIndex/SubCategoryMasterPage";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
+});
+
+const masterRoutes = [
+  { path: "/masterlist/category", element: <CategoryMasterPage /> },
+  { path: "/masterlist/subcategory", element: <SubCategoryMasterPage /> },
+  { path: "/masterlist/materialtype", element: <MaterialTypeMasterPage /> },
+  { path: "/masterlist/plantcode", element: <PlantcodeMasterPage /> },
+  { path: "/masterlist/sap", element: <SAPMasterPage /> },
+  { path: "/masterlist/uom", element: <UOMMasterPage /> },
+  { path: "/masterlist/movementtype", element: <MovementTypeMasterPage /> },
+  { path: "/masterlist/productline", element: <ProductLineMasterPage /> },
+];
 
 const ScrapManagement: React.FC<IScrapManagementProps> = ({
   description,
@@ -60,32 +73,9 @@ const ScrapManagement: React.FC<IScrapManagementProps> = ({
                   element={<ScrapTicketMain isViewMode={true} />}
                 />
                 <Route path="/masterlist" element={<MasterTab />} />
-                <Route
-                  path="/masterlist/category"
-                  element={<CategoryMasterPage />}
-                />
-                <Route
-                  path="/masterlist/subcategory"
-                  element={<SubCategoryMasterPage />}
-                />
-                <Route
-                  path="/masterlist/materialtype"
-                  element={<MaterialTypeMasterPage />}
-                />
-                <Route
-                  path="/masterlist/plantcode"
-                  element={<PlantcodeMasterPage />}
-                />
-                <Route path="/masterlist/sap" element={<SAPMasterPage />} />
-                <Route path="/masterlist/uom" element={<UOMMasterPage />} />
-                <Route
-                  path="/masterlist/movementtype"
-                  element={<MovementTypeMasterPage />}
-                />
-                <Route
-                  path="/masterlist/productline"
-                  element={<ProductLineMasterPage />}
-                />
+                {masterRoutes.map(({ path, element }) => (
+                  <Route key={path} path={path} element={element} />
+                ))}
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </HashRouter>

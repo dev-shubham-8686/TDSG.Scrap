@@ -23,8 +23,8 @@ import {
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import displayjsx from "../../../utils/displayjsx";
-import { getAppMaster } from "../../../api/query/getAppMaster";
-import { addOrUpdateAppMaster } from "../../../api/command/addOrUpdateAppMaster";
+import { useGetAppMaster } from "../../../api/query/getAppMaster";
+import { useAddOrUpdateAppMaster } from "../../../api/command/addOrUpdateAppMaster";
 import PageLayout from "../../pageLayout/PageLayout";
 
 interface IMaster {
@@ -46,9 +46,14 @@ const SAPMasterPage: React.FC = () => {
   const [form] = Form.useForm();
   const user = React.useContext(UserContext);
   const [isViewMode, setIsViewMode] = useState<boolean>(false);
+
+  const mutation = useAddOrUpdateAppMaster();
+  const mutationOfUseGetAppMaster = useGetAppMaster();
+
   const fetchData = () => {
     setLoading(true);
-    getAppMaster("SAPMaster")
+    mutationOfUseGetAppMaster
+      .mutateAsync("SAPMaster")
       .then((response) => {
         setLoading(false);
         setData(response.SAPMasterView);
@@ -86,14 +91,18 @@ const SAPMasterPage: React.FC = () => {
     if (editingItem) {
       // Update existing record
 
-      addOrUpdateAppMaster("SAPMaster", {
-        IsDeleted: values.IsDeleted,
-        UserId: user?.employeeId,
-        SAPMasterAddDto: {
-          SAPId: editingItem.SAPId,
-            SAPName: values.SAPName,
-        },
-      })
+      mutation
+        .mutateAsync({
+          MasterName: "SAPMaster",
+          data: {
+            IsDeleted: values.IsDeleted,
+            UserId: user?.employeeId,
+            SAPMasterAddDto: {
+              SAPId: editingItem.SAPId,
+              SAPName: values.SAPName,
+            },
+          },
+        })
         .then((response) => {
           let result = response.SAPMasterAddDto;
 
@@ -111,14 +120,18 @@ const SAPMasterPage: React.FC = () => {
         });
     } else {
       // Create new record
-      addOrUpdateAppMaster("SAPMaster", {
-        IsDeleted: values.IsDeleted,
-        UserId: user?.employeeId,
-        SAPMasterAddDto: {
-          SAPId: 0,
-          SAPName: values.SAPName,
-        },
-      })
+      mutation
+        .mutateAsync({
+          MasterName: "SAPMaster",
+          data: {
+            IsDeleted: values.IsDeleted,
+            UserId: user?.employeeId,
+            SAPMasterAddDto: {
+              SAPId: 0,
+              SAPName: values.SAPName,
+            },
+          },
+        })
         .then((response) => {
           let result = response.SAPMasterAddDto;
 
@@ -148,8 +161,7 @@ const SAPMasterPage: React.FC = () => {
       title: "SAP Name",
       dataIndex: "SAPName",
       key: "SAPName",
-      sorter: (a: any, b: any) =>
-        a.SAPName.localeCompare(b.SAPName),
+      sorter: (a: any, b: any) => a.SAPName.localeCompare(b.SAPName),
     },
     {
       title: "Is Deleted",
@@ -278,9 +290,7 @@ const SAPMasterPage: React.FC = () => {
               <Form.Item
                 name="SAPName"
                 label="SAP Name"
-                rules={[
-                  { required: true, message: "Please enter SAP Name" },
-                ]}
+                rules={[{ required: true, message: "Please enter SAP Name" }]}
               >
                 <Input type="text" disabled={isViewMode} />
               </Form.Item>

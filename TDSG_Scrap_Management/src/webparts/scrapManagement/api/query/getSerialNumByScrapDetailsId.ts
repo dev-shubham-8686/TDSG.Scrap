@@ -1,8 +1,10 @@
+import { useMutation } from "@tanstack/react-query";
 import http from "../http";
+import { API_URL } from "../URLS";
 
-// Function to get technical instruction by ID
-export const getSerialNumByScrapDetailsId = (ScrapDetailsId: string): Promise<any> => {
-    return http.get(`/api/ScrapMaster/GetSerialNumByScrapDetailsId`, {
+export const getSerialNumByScrapDetailsId = (ScrapDetailsId: string) => {
+  return http
+    .get(`${API_URL.GetSerialNumByScrapDetailsId}`, {
       params: { ScrapDetailsId },
     })
     .then((response) => {
@@ -11,4 +13,11 @@ export const getSerialNumByScrapDetailsId = (ScrapDetailsId: string): Promise<an
     .catch((error) => {
       throw new Error("Error fetching data"); // Handle errors
     });
-  };
+};
+
+export const useGetSerialNumByScrapDetailsId = () => {
+  return useMutation({
+    mutationFn: (ScrapDetailsId: string) =>
+      getSerialNumByScrapDetailsId(ScrapDetailsId),
+  });
+};

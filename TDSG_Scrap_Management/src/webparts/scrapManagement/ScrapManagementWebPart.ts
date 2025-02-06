@@ -32,8 +32,7 @@ export default class ScrapManagementWebPart extends BaseClientSideWebPart<IScrap
         environmentMessage: this._environmentMessage,
         hasTeamsContext: !!this.context.sdks.microsoftTeams,
         userDisplayName: this.context.pageContext.user.displayName,
-        //userEmail: "ShyamKanojia@synopsandbox.onmicrosoft.com",
-        userEmail: this.context.pageContext.user.email,
+        userEmail: this.context.pageContext.user.email || this.context.pageContext.user.loginName,
         context: this.context,
       });
 

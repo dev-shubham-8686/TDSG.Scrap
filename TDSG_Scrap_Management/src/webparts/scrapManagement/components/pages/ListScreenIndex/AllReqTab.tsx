@@ -16,10 +16,10 @@ import { useNavigate } from "react-router-dom";
 import { UserContext } from "../../../context/userContext";
 import { STATUS_COLOUR_CLASS } from "../../../GLOBAL_CONSTANT";
 import { displayRequestStatus } from "../../../utils/utility";
-import { scrapMasterDelete } from "../../../api/command/scrapMasterDelete";
+import { useScrapMasterDelete } from "../../../api/command/scrapMasterDelete";
 import { getDivision } from "../../../api/query/getDivision";
 import { getDepartment } from "../../../api/query/getDepartment";
-import { getScrapMasterList } from "../../../api/query/getScrapMasterList";
+import { useGetScrapMasterList } from "../../../api/query/getScrapMasterList";
 
 const AllReqTab: React.FC = () => {
   const navigate = useNavigate();
@@ -48,17 +48,20 @@ const AllReqTab: React.FC = () => {
   const [divisions, setDivisions] = React.useState([]);
   const [departments, setDepartments] = React.useState([]);
 
+  const mutationOfUseGetScrapMasterList = useGetScrapMasterList();
+
   const loadData = React.useCallback((params: any) => {
     setLoading(true);
-    getScrapMasterList({
-      pagination: params.pagination,
-      sorter: params.sorter,
-      searchColumn: params.searchColumn,
-      searchText: params.searchText,
-      createdBy: user?.employeeId, // Pass the createdBy from user context
-      DivisionID: params.divisionId,
-      DepartmentID: params.departmentId,
-    })
+    mutationOfUseGetScrapMasterList
+      .mutateAsync({
+        pagination: params.pagination,
+        sorter: params.sorter,
+        searchColumn: params.searchColumn,
+        searchText: params.searchText,
+        createdBy: user?.employeeId, // Pass the createdBy from user context
+        DivisionID: params.divisionId,
+        DepartmentID: params.departmentId,
+      })
       .then((resultData) => {
         setLoading(false);
         setData(resultData); // Set the returned data
@@ -272,8 +275,11 @@ const AllReqTab: React.FC = () => {
     },
   });
 
+  const useScrapMasterDeleteMutation = useScrapMasterDelete();
+
   const handleDelete = (id: string): void => {
-    scrapMasterDelete(id)
+    useScrapMasterDeleteMutation
+      .mutateAsync(id)
       .then(() => {
         loadData({ pagination, sorter });
         notification.success({

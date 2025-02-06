@@ -16,10 +16,10 @@ import { useNavigate } from "react-router-dom";
 import { UserContext } from "../../../context/userContext";
 import { STATUS_COLOUR_CLASS } from "../../../GLOBAL_CONSTANT";
 import { displayRequestStatus } from "../../../utils/utility";
-import { scrapMasterDelete } from "../../../api/command/scrapMasterDelete";
+import { useScrapMasterDelete } from "../../../api/command/scrapMasterDelete";
 import { getDivision } from "../../../api/query/getDivision";
 import { getDepartment } from "../../../api/query/getDepartment";
-import { getScrapMasterList } from "../../../api/query/getScrapMasterList";
+import { useGetScrapMasterList } from "../../../api/query/getScrapMasterList";
 
 const MyApproveTab: React.FC = () => {
   const navigate = useNavigate();
@@ -38,27 +38,30 @@ const MyApproveTab: React.FC = () => {
   const [sorter, setSorter] = React.useState({ order: "", orderBy: "" });
   const user = React.useContext(UserContext);
   console.log(user?.email);
-//   const [visible, setVisible] = React.useState(false);
-//   const [revisonLoading, setRevisonLoading] = React.useState(false);
-//   const [comment, setComment] = React.useState("");
-//   const [revTecId, setRevTecId] = React.useState("");
+  //   const [visible, setVisible] = React.useState(false);
+  //   const [revisonLoading, setRevisonLoading] = React.useState(false);
+  //   const [comment, setComment] = React.useState("");
+  //   const [revTecId, setRevTecId] = React.useState("");
   const [selectedRowKeys, setSelectedRowKeys] = React.useState([]);
   const [divisionId, setDivisionId] = React.useState(null);
   const [departmentId, setDepartmentId] = React.useState(null);
   const [divisions, setDivisions] = React.useState([]);
   const [departments, setDepartments] = React.useState([]);
 
+  const mutationOfUseGetScrapMasterList = useGetScrapMasterList();
+
   const loadData = React.useCallback((params: any) => {
     setLoading(true);
-    getScrapMasterList({
-      pagination: params.pagination,
-      sorter: params.sorter,
-      searchColumn: params.searchColumn,
-      searchText: params.searchText,
-      createdBy: user?.employeeId, // Pass the createdBy from user context
-      DivisionID: params.divisionId,
-      DepartmentID: params.departmentId
-    })
+    mutationOfUseGetScrapMasterList
+      .mutateAsync({
+        pagination: params.pagination,
+        sorter: params.sorter,
+        searchColumn: params.searchColumn,
+        searchText: params.searchText,
+        createdBy: user?.employeeId, // Pass the createdBy from user context
+        DivisionID: params.divisionId,
+        DepartmentID: params.departmentId,
+      })
       .then((resultData) => {
         setLoading(false);
         setData(resultData); // Set the returned data
@@ -77,7 +80,14 @@ const MyApproveTab: React.FC = () => {
   }, []);
 
   React.useEffect(() => {
-    loadData({ pagination, sorter, searchText, searchColumn, divisionId, departmentId });
+    loadData({
+      pagination,
+      sorter,
+      searchText,
+      searchColumn,
+      divisionId,
+      departmentId,
+    });
   }, [
     pagination.current,
     pagination.pageSize,
@@ -86,7 +96,7 @@ const MyApproveTab: React.FC = () => {
     searchText,
     searchColumn,
     divisionId,
-    departmentId
+    departmentId,
   ]);
 
   const fetchDivisions = async () => {
@@ -108,8 +118,8 @@ const MyApproveTab: React.FC = () => {
   };
 
   React.useEffect(() => {
-   void fetchDivisions();
-   void fetchDepartments();
+    void fetchDivisions();
+    void fetchDepartments();
   }, []);
 
   const clearFilters = () => {
@@ -164,52 +174,52 @@ const MyApproveTab: React.FC = () => {
 
   const handleView = (id: string): void => {
     navigate(`/form/view/${id}`, {
-      state : {
-        isApproverRequest: true
-      }
+      state: {
+        isApproverRequest: true,
+      },
     });
   };
 
   const handleEdit = (id: string): void => {
     navigate(`/form/edit/${id}`, {
-      state : {
-        isApproverRequest: true
-      }
+      state: {
+        isApproverRequest: true,
+      },
     });
   };
 
-//   const handleFinalSubmit = async () => {
-//     if (comment.length > 1000) {
-//       void displayjsx.showErrorMsg(
-//         "Comment length cannot exceed 1000 characters."
-//       );
-//       return; // Stop further execution if validation fails
-//     }
-//     setRevisonLoading(true);
-//     try {
-//       // await technicalReopen(
-//       //   revTecId,
-//       //   user?.employeeId.toString() ?? "",
-//       //   comment
-//       // );
-//       // console.log(revTecId);
-//       void displayjsx.showSuccess("Revision added successfully.");
-//       window.location.reload(); // Reload the page after success
-//     } catch (error) {
-//       setRevisonLoading(false);
-//     } finally {
-//       setRevisonLoading(false);
-//     }
-//   };
+  //   const handleFinalSubmit = async () => {
+  //     if (comment.length > 1000) {
+  //       void displayjsx.showErrorMsg(
+  //         "Comment length cannot exceed 1000 characters."
+  //       );
+  //       return; // Stop further execution if validation fails
+  //     }
+  //     setRevisonLoading(true);
+  //     try {
+  //       // await technicalReopen(
+  //       //   revTecId,
+  //       //   user?.employeeId.toString() ?? "",
+  //       //   comment
+  //       // );
+  //       // console.log(revTecId);
+  //       void displayjsx.showSuccess("Revision added successfully.");
+  //       window.location.reload(); // Reload the page after success
+  //     } catch (error) {
+  //       setRevisonLoading(false);
+  //     } finally {
+  //       setRevisonLoading(false);
+  //     }
+  //   };
 
-//   const showModal = () => setVisible(true);
+  //   const showModal = () => setVisible(true);
 
-//   const handleAddRevision = (id: string): void => {
-//     setComment("");
-//     setRevTecId("");
-//     setRevTecId(id);
-//     showModal();
-//   };
+  //   const handleAddRevision = (id: string): void => {
+  //     setComment("");
+  //     setRevTecId("");
+  //     setRevTecId(id);
+  //     showModal();
+  //   };
 
   // Column-specific search filter
   const getColumnSearchProps = (
@@ -265,8 +275,11 @@ const MyApproveTab: React.FC = () => {
     },
   });
 
+  const useScrapMasterDeleteMutation = useScrapMasterDelete();
+
   const handleDelete = (id: string): void => {
-    scrapMasterDelete(id)
+    useScrapMasterDeleteMutation
+      .mutateAsync(id)
       .then(() => {
         loadData({ pagination, sorter });
         notification.success({
@@ -483,7 +496,7 @@ const MyApproveTab: React.FC = () => {
             Search
           </Button>
 
-          <Button onClick={clearFilters}  type="primary">
+          <Button onClick={clearFilters} type="primary">
             Clear
           </Button>
         </div>

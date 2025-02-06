@@ -1,7 +1,12 @@
+import { useMutation } from "@tanstack/react-query";
 import http from "../http";
+import { API_URL } from "../URLS";
 
-export const deleteReUseScrapDetails = (ReUseScrapDetailsId: string): Promise<any> => {
-    return http.delete(`/api/ScrapMaster/DeleteReUseScrapDetails`, {
+export const deleteReUseScrapDetails = (
+  ReUseScrapDetailsId: string
+): Promise<any> => {
+  return http
+    .delete(`${API_URL.DeleteReUseScrapDetails}`, {
       params: { ReUseScrapDetailsId },
     })
     .then((response) => {
@@ -10,4 +15,10 @@ export const deleteReUseScrapDetails = (ReUseScrapDetailsId: string): Promise<an
     .catch((error) => {
       throw new Error("Error deleting data"); // Handle errors
     });
-  };
+};
+
+export const useDeleteReUseScrapDetails = () => {
+  return useMutation({
+    mutationFn: deleteReUseScrapDetails,
+  });
+};

@@ -23,13 +23,13 @@ import {
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import displayjsx from "../../../utils/displayjsx";
-import { getAppMaster } from "../../../api/query/getAppMaster";
-import { addOrUpdateAppMaster } from "../../../api/command/addOrUpdateAppMaster";
+import { useGetAppMaster } from "../../../api/query/getAppMaster";
+import { useAddOrUpdateAppMaster } from "../../../api/command/addOrUpdateAppMaster";
 import PageLayout from "../../pageLayout/PageLayout";
 
 interface IMaster {
-    MaterialTypeId: number;
-    MaterialTypeName?: string | null;
+  MaterialTypeId: number;
+  MaterialTypeName?: string | null;
   CreatedAt?: string | null;
   CreatedBy?: number | null;
   UpdatedBy?: number | null;
@@ -46,9 +46,14 @@ const MaterialTypeMasterPage: React.FC = () => {
   const [form] = Form.useForm();
   const user = React.useContext(UserContext);
   const [isViewMode, setIsViewMode] = useState<boolean>(false);
+
+  const mutation = useAddOrUpdateAppMaster();
+  const mutationOfUseGetAppMaster = useGetAppMaster();
+
   const fetchData = () => {
     setLoading(true);
-    getAppMaster("MaterialTypeMaster")
+    mutationOfUseGetAppMaster
+      .mutateAsync("MaterialTypeMaster")
       .then((response) => {
         setLoading(false);
         setData(response.MaterialTypeMasterView);
@@ -86,14 +91,18 @@ const MaterialTypeMasterPage: React.FC = () => {
     if (editingItem) {
       // Update existing record
 
-      addOrUpdateAppMaster("MaterialTypeMaster", {
-        IsDeleted: values.IsDeleted,
-        UserId: user?.employeeId,
-        MaterialTypeMasterAddDto: {
-            MaterialTypeId: editingItem.MaterialTypeId,
-            MaterialTypeName: values.MaterialTypeName,
-        },
-      })
+      mutation
+        .mutateAsync({
+          MasterName: "MaterialTypeMaster",
+          data: {
+            IsDeleted: values.IsDeleted,
+            UserId: user?.employeeId,
+            MaterialTypeMasterAddDto: {
+              MaterialTypeId: editingItem.MaterialTypeId,
+              MaterialTypeName: values.MaterialTypeName,
+            },
+          },
+        })
         .then((response) => {
           let result = response.MaterialTypeMasterAddDto;
 
@@ -111,14 +120,18 @@ const MaterialTypeMasterPage: React.FC = () => {
         });
     } else {
       // Create new record
-      addOrUpdateAppMaster("MaterialTypeMaster", {
-        IsDeleted: values.IsDeleted,
-        UserId: user?.employeeId,
-        MaterialTypeMasterAddDto: {
-            MaterialTypeId: 0,
-            MaterialTypeName: values.MaterialTypeName,
-        },
-      })
+      mutation
+        .mutateAsync({
+          MasterName: "MaterialTypeMaster",
+          data: {
+            IsDeleted: values.IsDeleted,
+            UserId: user?.employeeId,
+            MaterialTypeMasterAddDto: {
+              MaterialTypeId: 0,
+              MaterialTypeName: values.MaterialTypeName,
+            },
+          },
+        })
         .then((response) => {
           let result = response.MaterialTypeMasterAddDto;
 

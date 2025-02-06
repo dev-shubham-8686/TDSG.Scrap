@@ -23,8 +23,8 @@ import {
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import displayjsx from "../../../utils/displayjsx";
-import { getAppMaster } from "../../../api/query/getAppMaster";
-import { addOrUpdateAppMaster } from "../../../api/command/addOrUpdateAppMaster";
+import { useGetAppMaster } from "../../../api/query/getAppMaster";
+import { useAddOrUpdateAppMaster } from "../../../api/command/addOrUpdateAppMaster";
 import PageLayout from "../../pageLayout/PageLayout";
 
 interface IMaster {
@@ -47,9 +47,14 @@ const SubCategoryMasterPage: React.FC = () => {
   const [form] = Form.useForm();
   const user = React.useContext(UserContext);
   const [isViewMode, setIsViewMode] = useState<boolean>(false);
+
+  const mutation = useAddOrUpdateAppMaster();
+  const mutationOfUseGetAppMaster = useGetAppMaster();
+
   const fetchData = () => {
     setLoading(true);
-    getAppMaster("SubCategoryMaster")
+    mutationOfUseGetAppMaster
+      .mutateAsync("SubCategoryMaster")
       .then((response) => {
         setLoading(false);
         setData(response.SubCategoryMasterView);
@@ -87,15 +92,19 @@ const SubCategoryMasterPage: React.FC = () => {
     if (editingItem) {
       // Update existing record
 
-      addOrUpdateAppMaster("SubCategoryMaster", {
-        IsDeleted: values.IsDeleted,
-        UserId: user?.employeeId,
-        SubCategoryMasterAddDto: {
-          SubCategoryId: editingItem.SubCategoryId,
-          CategoryId: values.CategoryId,
-          SubCategoryName: values.SubCategoryName,
-        },
-      })
+      mutation
+        .mutateAsync({
+          MasterName: "SubCategoryMaster",
+          data: {
+            IsDeleted: values.IsDeleted,
+            UserId: user?.employeeId,
+            SubCategoryMasterAddDto: {
+              SubCategoryId: editingItem.SubCategoryId,
+              CategoryId: values.CategoryId,
+              SubCategoryName: values.SubCategoryName,
+            },
+          },
+        })
         .then((response) => {
           let result = response.SubCategoryMasterAddDto;
 
@@ -113,15 +122,19 @@ const SubCategoryMasterPage: React.FC = () => {
         });
     } else {
       // Create new record
-      addOrUpdateAppMaster("SubCategoryMaster", {
-        IsDeleted: values.IsDeleted,
-        UserId: user?.employeeId,
-        SubCategoryMasterAddDto: {
-          SubCategoryId: 0,
-          CategoryId: values.CategoryId,
-          SubCategoryName: values.SubCategoryName,
-        },
-      })
+      mutation
+        .mutateAsync({
+          MasterName: "SubCategoryMaster",
+          data: {
+            IsDeleted: values.IsDeleted,
+            UserId: user?.employeeId,
+            SubCategoryMasterAddDto: {
+              SubCategoryId: 0,
+              CategoryId: values.CategoryId,
+              SubCategoryName: values.SubCategoryName,
+            },
+          },
+        })
         .then((response) => {
           let result = response.SubCategoryMasterAddDto;
 
@@ -300,7 +313,9 @@ const SubCategoryMasterPage: React.FC = () => {
               <Form.Item
                 name="CategoryName"
                 label="Category Name"
-                rules={[{ required: true, message: "Please enter CategoryName" }]}
+                rules={[
+                  { required: true, message: "Please enter CategoryName" },
+                ]}
               >
                 <Input type="text" disabled={isViewMode} />
               </Form.Item>

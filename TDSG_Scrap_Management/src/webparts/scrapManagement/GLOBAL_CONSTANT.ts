@@ -15,11 +15,8 @@ export const StatusColors = {
   na: "Gray",
 };
 
-// // TODO: change URLs
-export const WEB_URL =
-  // //"https://synopsandbox.sharepoint.com/sites/Training2024"
-  "https://synopsandbox.sharepoint.com/sites/e-app-stage";
-// //"https://tdsgj.sharepoint.com/sites/e-app-stage"
+// TODO: change URLs
+export const WEB_URL = "https://synopsandbox.sharepoint.com/sites/e-app-stage";
 
 export const DOCUMENT_LIBRARIES = {
   Scrap_Doc_Dir: "ScrapDocs",

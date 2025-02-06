@@ -60,7 +60,7 @@ const MasterTab: React.FC = () => {
       moduleName: "Scrap",
       name: "ProductLine Master",
       url: "/masterlist/productline",
-    }
+    },
   ];
 
   // Columns for the table

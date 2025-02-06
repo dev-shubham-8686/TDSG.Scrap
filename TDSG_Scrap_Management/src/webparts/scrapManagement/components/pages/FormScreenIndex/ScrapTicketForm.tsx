@@ -32,9 +32,9 @@ import {
   uploadFile,
 } from "../../../api/fileUploadApi";
 import { DOCUMENT_LIBRARIES } from "../../../GLOBAL_CONSTANT";
-import { deleteScrapDetails } from "../../../api/command/deleteScrapDetails";
+import { useDeleteScrapDetails } from "../../../api/command/deleteScrapDetails";
 import displayjsx from "../../../utils/displayjsx";
-import { deleteReUseScrapDetails } from "../../../api/command/deleteReUseScrapDetails";
+import { useDeleteReUseScrapDetails } from "../../../api/command/deleteReUseScrapDetails";
 //import { deleteScrapSerialAttchment } from "../../../api/command/deleteScrapSerialAttchment";
 import DeleteFileModal from "../../common/deleteFileModal";
 import { WebPartContext } from "../../../context/webpartContext";
@@ -46,7 +46,7 @@ import {
   SerialNumMasterModel,
 } from "./ScrapTicketMain";
 import { getBase64 } from "../../../api/utility/utility";
-import { getSerialNumByScrapDetailsId } from "../../../api/query/getSerialNumByScrapDetailsId";
+import { useGetSerialNumByScrapDetailsId } from "../../../api/query/getSerialNumByScrapDetailsId";
 
 interface IScrapTicketFormProps {
   form: any;
@@ -99,6 +99,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
 }) => {
   const { data: masters, isLoading: mastersIsLoading } =
     useScrapMasterSelection();
+
   const user = React.useContext(UserContext);
   const [loading, setLoading] = React.useState(false);
   const webPartContext = React.useContext(WebPartContext);
@@ -132,10 +133,15 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     setSelectedRecord(null);
   };
 
+  const mutationOfuseGetSerialNumByScrapDetailsId =
+    useGetSerialNumByScrapDetailsId();
+
   const handleView = async (record: any) => {
     try {
       setLoading(true);
-      const data = await getSerialNumByScrapDetailsId(record.ScrapDetailsId);
+      const data = await mutationOfuseGetSerialNumByScrapDetailsId.mutateAsync(
+        record.ScrapDetailsId
+      );
       setSerialApiNumData(data.Data); // Set fetched data
       setIsModalVisible(true); // Show the modal
     } catch (error) {
@@ -278,9 +284,11 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     console.log(scrapDetails);
   };
 
+  const useDeleteScrapDetailsMutation = useDeleteScrapDetails()
+
   const handleDelete = (id: string): void => {
     setLoading(true);
-    deleteScrapDetails(id)
+    useDeleteScrapDetailsMutation.mutateAsync(id)
       .then((res) => {
         setLoading(false);
         let rData = res.Data;
@@ -652,9 +660,11 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     console.log(reUseScrapDetail);
   };
 
+  const useDeleteReUseScrapDetailsMutation = useDeleteReUseScrapDetails();
+
   const handleReUseScrapDelete = (id: string): void => {
     setLoading(true);
-    deleteReUseScrapDetails(id)
+    useDeleteReUseScrapDetailsMutation.mutateAsync(id)
       .then((res) => {
         setLoading(false);
         let rData = res.Data;
@@ -1748,12 +1758,21 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                     DOCUMENT_LIBRARIES.Scrap_Details_SerialNumAttachment
                   );
                 } else if (intialFolderName != "") {
-                  previewFile(
-                    file,
-                    DOCUMENT_LIBRARIES.Scrap_Doc_Dir,
-                    `${intialFolderName}`,
-                    DOCUMENT_LIBRARIES.Scrap_Details_SerialNumAttachment
-                  );
+                  if (isEditMode == true) {
+                    previewFile(
+                      file,
+                      DOCUMENT_LIBRARIES.Scrap_Doc_Dir,
+                      `${DOCUMENT_LIBRARIES.Scrap_Doc_Dir_PreFix + id}`,
+                      DOCUMENT_LIBRARIES.Scrap_Details_SerialNumAttachment
+                    );
+                  } else {
+                    previewFile(
+                      file,
+                      DOCUMENT_LIBRARIES.Scrap_Doc_Dir,
+                      `${intialFolderName}`,
+                      DOCUMENT_LIBRARIES.Scrap_Details_SerialNumAttachment
+                    );
+                  }
                 }
               }}
             >

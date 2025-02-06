@@ -338,5 +338,10 @@ namespace TDSGScrapManagementServices.Controllers
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
         }
+
+        private int GetUserId()
+        {
+            return int.Parse(User.Identity.Name);
+        }
     }
 }

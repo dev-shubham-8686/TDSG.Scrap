@@ -23,8 +23,8 @@ import {
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import displayjsx from "../../../utils/displayjsx";
-import { getAppMaster } from "../../../api/query/getAppMaster";
-import { addOrUpdateAppMaster } from "../../../api/command/addOrUpdateAppMaster";
+import { useGetAppMaster } from "../../../api/query/getAppMaster";
+import { useAddOrUpdateAppMaster } from "../../../api/command/addOrUpdateAppMaster";
 import PageLayout from "../../pageLayout/PageLayout";
 
 interface IMaster {
@@ -46,9 +46,14 @@ const CategoryMasterPage: React.FC = () => {
   const [form] = Form.useForm();
   const user = React.useContext(UserContext);
   const [isViewMode, setIsViewMode] = useState<boolean>(false);
+
+  const mutation = useAddOrUpdateAppMaster();
+  const mutationOfUseGetAppMaster = useGetAppMaster();
+
   const fetchData = () => {
     setLoading(true);
-    getAppMaster("CategoryMaster")
+    mutationOfUseGetAppMaster
+      .mutateAsync("CategoryMaster")
       .then((response) => {
         setLoading(false);
         setData(response.CategoryMasterView);
@@ -86,14 +91,18 @@ const CategoryMasterPage: React.FC = () => {
     if (editingItem) {
       // Update existing record
 
-      addOrUpdateAppMaster("CategoryMaster", {
-        IsDeleted: values.IsDeleted,
-        UserId: user?.employeeId,
-        CategoryMasterAddDto: {
-          CategoryId: editingItem.CategoryId,
-          CategoryName: values.CategoryName,
-        },
-      })
+      mutation
+        .mutateAsync({
+          MasterName: "CategoryMaster",
+          data: {
+            IsDeleted: values.IsDeleted,
+            UserId: user?.employeeId,
+            CategoryMasterAddDto: {
+              CategoryId: editingItem.CategoryId,
+              CategoryName: values.CategoryName,
+            },
+          },
+        })
         .then((response) => {
           let result = response.CategoryMasterAddDto;
 
@@ -111,14 +120,18 @@ const CategoryMasterPage: React.FC = () => {
         });
     } else {
       // Create new record
-      addOrUpdateAppMaster("CategoryMaster", {
-        IsDeleted: values.IsDeleted,
-        UserId: user?.employeeId,
-        CategoryMasterAddDto: {
-          CategoryId: 0,
-          CategoryName: values.CategoryName,
-        },
-      })
+      mutation
+        .mutateAsync({
+          MasterName: "CategoryMaster",
+          data: {
+            IsDeleted: values.IsDeleted,
+            UserId: user?.employeeId,
+            CategoryMasterAddDto: {
+              CategoryId: 0,
+              CategoryName: values.CategoryName,
+            },
+          },
+        })
         .then((response) => {
           let result = response.CategoryMasterAddDto;
 

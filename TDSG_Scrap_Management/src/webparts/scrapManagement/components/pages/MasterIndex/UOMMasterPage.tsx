@@ -23,8 +23,8 @@ import {
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import displayjsx from "../../../utils/displayjsx";
-import { getAppMaster } from "../../../api/query/getAppMaster";
-import { addOrUpdateAppMaster } from "../../../api/command/addOrUpdateAppMaster";
+import { useGetAppMaster } from "../../../api/query/getAppMaster";
+import { useAddOrUpdateAppMaster } from "../../../api/command/addOrUpdateAppMaster";
 import PageLayout from "../../pageLayout/PageLayout";
 
 interface IMaster {
@@ -46,9 +46,14 @@ const UOMMasterPage: React.FC = () => {
   const [form] = Form.useForm();
   const user = React.useContext(UserContext);
   const [isViewMode, setIsViewMode] = useState<boolean>(false);
+
+  const mutation = useAddOrUpdateAppMaster();
+  const mutationOfUseGetAppMaster = useGetAppMaster();
+
   const fetchData = () => {
     setLoading(true);
-    getAppMaster("UOMMaster")
+    mutationOfUseGetAppMaster
+      .mutateAsync("UOMMaster")
       .then((response) => {
         setLoading(false);
         setData(response.UOMMasterView);
@@ -86,14 +91,18 @@ const UOMMasterPage: React.FC = () => {
     if (editingItem) {
       // Update existing record
 
-      addOrUpdateAppMaster("UOMMaster", {
-        IsDeleted: values.IsDeleted,
-        UserId: user?.employeeId,
-        UOMMasterAddDto: {
-          UOMId: editingItem.UOMId,
-            UOMName: values.UOMName,
-        },
-      })
+      mutation
+        .mutateAsync({
+          MasterName: "UOMMaster",
+          data: {
+            IsDeleted: values.IsDeleted,
+            UserId: user?.employeeId,
+            UOMMasterAddDto: {
+              UOMId: editingItem.UOMId,
+              UOMName: values.UOMName,
+            },
+          },
+        })
         .then((response) => {
           let result = response.UOMMasterAddDto;
 
@@ -111,14 +120,18 @@ const UOMMasterPage: React.FC = () => {
         });
     } else {
       // Create new record
-      addOrUpdateAppMaster("UOMMaster", {
-        IsDeleted: values.IsDeleted,
-        UserId: user?.employeeId,
-        MaterialTypeMasterAddDto: {
-          UOMId: 0,
-            UOMName: values.UOMName,
-        },
-      })
+      mutation
+        .mutateAsync({
+          MasterName: "UOMMaster",
+          data: {
+            IsDeleted: values.IsDeleted,
+            UserId: user?.employeeId,
+            MaterialTypeMasterAddDto: {
+              UOMId: 0,
+              UOMName: values.UOMName,
+            },
+          },
+        })
         .then((response) => {
           let result = response.UOMMasterAddDto;
 
@@ -148,8 +161,7 @@ const UOMMasterPage: React.FC = () => {
       title: "UOM Name",
       dataIndex: "UOMName",
       key: "UOMName",
-      sorter: (a: any, b: any) =>
-        a.UOMName.localeCompare(b.UOMName),
+      sorter: (a: any, b: any) => a.UOMName.localeCompare(b.UOMName),
     },
     {
       title: "Is Deleted",
@@ -278,9 +290,7 @@ const UOMMasterPage: React.FC = () => {
               <Form.Item
                 name="UOMName"
                 label="UOM Name"
-                rules={[
-                  { required: true, message: "Please enter UOM Name" },
-                ]}
+                rules={[{ required: true, message: "Please enter UOM Name" }]}
               >
                 <Input type="text" disabled={isViewMode} />
               </Form.Item>

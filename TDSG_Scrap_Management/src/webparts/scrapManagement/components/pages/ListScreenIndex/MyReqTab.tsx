@@ -15,12 +15,12 @@ import ExportToExcel from "../../common/ExportToExcel";
 import { useNavigate } from "react-router-dom";
 import displayjsx from "../../../utils/displayjsx";
 import { UserContext } from "../../../context/userContext";
-import { getScrapMasterListByUser } from "../../../api/query/getScrapMasterListByUser";
+import { useGetScrapMasterListByUser } from "../../../api/query/getScrapMasterListByUser";
 import { STATUS_COLOUR_CLASS } from "../../../GLOBAL_CONSTANT";
 import { displayRequestStatus } from "../../../utils/utility";
-import { scrapMasterDelete } from "../../../api/command/scrapMasterDelete";
-import { getDivision } from "../../../api/query/getDivision";
-import { getDepartment } from "../../../api/query/getDepartment";
+import { useScrapMasterDelete } from "../../../api/command/scrapMasterDelete";
+import { useGetDivision } from "../../../api/query/getDivision";
+import { useGetDepartment } from "../../../api/query/getDepartment";
 
 const MyReqTab: React.FC = () => {
   const navigate = useNavigate();
@@ -49,17 +49,20 @@ const MyReqTab: React.FC = () => {
   const [divisions, setDivisions] = React.useState([]);
   const [departments, setDepartments] = React.useState([]);
 
+  const mutationOfUseGetScrapMasterListByUser = useGetScrapMasterListByUser();
+
   const loadData = React.useCallback((params: any) => {
     setLoading(true);
-    getScrapMasterListByUser({
-      pagination: params.pagination,
-      sorter: params.sorter,
-      searchColumn: params.searchColumn,
-      searchText: params.searchText,
-      createdBy: user?.employeeId, // Pass the createdBy from user context
-      DivisionID: params.divisionId,
-      DepartmentID: params.departmentId
-    })
+    mutationOfUseGetScrapMasterListByUser
+      .mutateAsync({
+        pagination: params.pagination,
+        sorter: params.sorter,
+        searchColumn: params.searchColumn,
+        searchText: params.searchText,
+        createdBy: user?.employeeId, // Pass the createdBy from user context
+        DivisionID: params.divisionId,
+        DepartmentID: params.departmentId,
+      })
       .then((resultData) => {
         setLoading(false);
         setData(resultData); // Set the returned data
@@ -78,7 +81,14 @@ const MyReqTab: React.FC = () => {
   }, []);
 
   React.useEffect(() => {
-    loadData({ pagination, sorter, searchText, searchColumn, divisionId, departmentId });
+    loadData({
+      pagination,
+      sorter,
+      searchText,
+      searchColumn,
+      divisionId,
+      departmentId,
+    });
   }, [
     pagination.current,
     pagination.pageSize,
@@ -87,21 +97,25 @@ const MyReqTab: React.FC = () => {
     searchText,
     searchColumn,
     divisionId,
-    departmentId
+    departmentId,
   ]);
+
+  const mutationOfUseGetDivision = useGetDivision();
 
   const fetchDivisions = async () => {
     try {
-      const response = await getDivision();
+      const response = await mutationOfUseGetDivision.mutateAsync();
       setDivisions(response.Data);
     } catch (error) {
       console.error("Error fetching divisions", error);
     }
   };
 
+  const mutationOfUseGetDepartment = useGetDepartment();
+
   const fetchDepartments = async () => {
     try {
-      const response = await getDepartment();
+      const response = await mutationOfUseGetDepartment.mutateAsync();
       setDepartments(response.Data);
     } catch (error) {
       console.error("Error fetching departments", error);
@@ -109,8 +123,8 @@ const MyReqTab: React.FC = () => {
   };
 
   React.useEffect(() => {
-   void fetchDivisions();
-   void fetchDepartments();
+    void fetchDivisions();
+    void fetchDepartments();
   }, []);
 
   const clearFilters = () => {
@@ -164,15 +178,19 @@ const MyReqTab: React.FC = () => {
   };
 
   const handleView = (id: string): void => {
-    navigate(`/form/view/${id}`, {state: {
-      isFromMyRequest: true
-    }});
+    navigate(`/form/view/${id}`, {
+      state: {
+        isFromMyRequest: true,
+      },
+    });
   };
 
   const handleEdit = (id: string): void => {
-    navigate(`/form/edit/${id}`, {state: {
-      isFromMyRequest: true
-    }});
+    navigate(`/form/edit/${id}`, {
+      state: {
+        isFromMyRequest: true,
+      },
+    });
   };
 
   const handleFinalSubmit = async () => {
@@ -262,8 +280,11 @@ const MyReqTab: React.FC = () => {
     },
   });
 
+  const useScrapMasterDeleteMutation = useScrapMasterDelete();
+
   const handleDelete = (id: string): void => {
-    scrapMasterDelete(id)
+    useScrapMasterDeleteMutation
+      .mutateAsync(id)
       .then(() => {
         loadData({ pagination, sorter });
         notification.success({
@@ -480,7 +501,7 @@ const MyReqTab: React.FC = () => {
             Search
           </Button>
 
-          <Button onClick={clearFilters}  type="primary">
+          <Button onClick={clearFilters} type="primary">
             Clear
           </Button>
         </div>

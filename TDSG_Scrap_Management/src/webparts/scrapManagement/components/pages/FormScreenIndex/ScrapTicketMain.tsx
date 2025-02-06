@@ -11,17 +11,20 @@ import PageLayout from "../../pageLayout/PageLayout";
 import { LeftCircleFilled } from "@ant-design/icons";
 import ScrapTicketForm from "./ScrapTicketForm";
 import { UserContext } from "../../../context/userContext";
-import { scrapMasterAddOrUpdate } from "../../../api/command/scrapMasterAddOrUpdate";
+import { useScrapMasterAddOrUpdate } from "../../../api/command/scrapMasterAddOrUpdate";
 import displayjsx from "../../../utils/displayjsx";
-import { getScrapMasterById } from "../../../api/query/getScrapMasterById";
+import {
+  getScrapMasterById,
+  useGetScrapMasterById,
+} from "../../../api/query/getScrapMasterById";
 import { WebPartContext } from "../../../context/webpartContext";
 import { renameFolder } from "../../../api/utility/utility";
 import { DOCUMENT_LIBRARIES, WEB_URL } from "../../../GLOBAL_CONSTANT";
 import { SPHttpClient } from "@microsoft/sp-http";
 import { checkAndCreateFolder, uploadFile } from "../../../api/fileUploadApi";
-import { addScrapMasterAttchment } from "../../../api/command/addScrapMasterAttchment";
+import { useAddScrapMasterAttachment } from "../../../api/command/addScrapMasterAttchment";
 import DeleteFileModal from "../../common/deleteFileModal";
-import { deleteScrapMasterAttchment } from "../../../api/command/deleteScrapMasterAttchment";
+import { useDeleteScrapMasterAttchment } from "../../../api/command/deleteScrapMasterAttchment";
 import HistoryTab from "./HistoryTab";
 import Workflow from "./WorkflowTab";
 
@@ -225,24 +228,31 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   //#region Form Submit
 
   const onSaveButton = () => {
-    Modal.confirm({
-      title: "Are you sure you want to save the form?",
-      icon: (
-        <FontAwesomeIcon
-          icon={faCircleExclamation}
-          style={{ marginRight: "10px", marginTop: "5px" }}
-        />
-      ),
-      okText: "Yes",
-      cancelText: "No",
-      okType: "primary",
-      okButtonProps: { className: "btn btn-primary save-btn" },
-      cancelButtonProps: { className: "btn-outline-primary no-btn" },
-      onOk: () => {
-        setIsSaveClick(true);
-        form.submit(); // Trigger form submit programmatically if "Yes" is clicked
-      },
-    });
+    form
+      .validateFields()
+      .then(() => {
+        Modal.confirm({
+          title: "Are you sure you want to save the form?",
+          icon: (
+            <FontAwesomeIcon
+              icon={faCircleExclamation}
+              style={{ marginRight: "10px", marginTop: "5px" }}
+            />
+          ),
+          okText: "Yes",
+          cancelText: "No",
+          okType: "primary",
+          okButtonProps: { className: "btn btn-primary save-btn" },
+          cancelButtonProps: { className: "btn-outline-primary no-btn" },
+          onOk: () => {
+            setIsSaveClick(true);
+            form.submit(); // Trigger form submit programmatically if "Yes" is clicked
+          },
+        });
+      })
+      .catch((err) => {
+        return false;
+      });
 
     // setIsSaveClick(true);
     // form.submit();
@@ -278,25 +288,32 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   };
 
   const onSubmitButton = () => {
-    Modal.confirm({
-      title: "Are you sure you want to submit the form?",
-      icon: (
-        <FontAwesomeIcon
-          icon={faCircleExclamation}
-          style={{ marginRight: "10px", marginTop: "5px" }}
-        />
-      ),
-      //content: "Please confirm if you want to proceed.",
-      okText: "Yes",
-      cancelText: "No",
-      okType: "primary",
-      okButtonProps: { className: "btn btn-primary save-btn" },
-      cancelButtonProps: { className: "btn-outline-primary no-btn" },
-      onOk: () => {
-        setIsSaveClick(false);
-        form.submit();
-      },
-    });
+    form
+      .validateFields()
+      .then(() => {
+        Modal.confirm({
+          title: "Are you sure you want to submit the form?",
+          icon: (
+            <FontAwesomeIcon
+              icon={faCircleExclamation}
+              style={{ marginRight: "10px", marginTop: "5px" }}
+            />
+          ),
+          //content: "Please confirm if you want to proceed.",
+          okText: "Yes",
+          cancelText: "No",
+          okType: "primary",
+          okButtonProps: { className: "btn btn-primary save-btn" },
+          cancelButtonProps: { className: "btn-outline-primary no-btn" },
+          onOk: () => {
+            setIsSaveClick(false);
+            form.submit();
+          },
+        });
+      })
+      .catch((err) => {
+        return false;
+      });
 
     // setIsSaveClick(false);
     // form.submit();
@@ -307,6 +324,8 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
     //   existingRecords,
     // });
   };
+
+  const useScrapMasterAddOrUpdateMutation = useScrapMasterAddOrUpdate();
 
   const onFinish = async (values: any) => {
     setLoading(true);
@@ -527,7 +546,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
         };
         debugger;
         setLoading(true);
-        scrapMasterAddOrUpdate(data)
+        useScrapMasterAddOrUpdateMutation.mutateAsync(data)
           .then(async (response) => {
             setLoading(false);
 
@@ -612,6 +631,8 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       } as AppUploadFileModel;
     });
   };
+
+  const useAddScrapMasterAttachmentMutation = useAddScrapMasterAttachment();
 
   // Handle file upload
   const handleUpload = async (file: any) => {
@@ -699,11 +720,11 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           );
 
           // Add a record in the technical attachments
-          await addScrapMasterAttchment(user?.employeeId.toString() ?? "", {
+          await useAddScrapMasterAttachmentMutation.mutateAsync({ UserId : user?.employeeId.toString() ?? "", data: {
             ScrapId: id,
             DocumentName: uploadFileItem.name,
             //CreatedBy: user?.employeeId,
-          });
+          }});
 
           // Refresh the technical instruction to get the updated file list
           const data = await getScrapMasterById(id!);
@@ -773,13 +794,15 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
     return false;
   };
 
+  const useDeleteScrapMasterAttchmentMutation = useDeleteScrapMasterAttchment();
+
   // Handle file removal
   const handleRemove = async (file: any) => {
     const confirm = await DeleteFileModal(file.name);
     if (confirm) {
       if (isEditMode && file.status == "done") {
         setLoading(true);
-        deleteScrapMasterAttchment(file.uid)
+        useDeleteScrapMasterAttchmentMutation.mutateAsync(file.uid)
           .then(() => {
             setLoading(false);
             const newFileList = fileList.filter((f: any) => f.uid !== file.uid);
@@ -1022,10 +1045,14 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   //#endregion
 
   //#region  Load Data In Edit
+
+  const mutationOfUseGetScrapMasterById = useGetScrapMasterById();
+
   const loadData = (): void => {
     if (isEditMode || isViewMode) {
       setLoading(true);
-      getScrapMasterById(id!)
+      mutationOfUseGetScrapMasterById
+        .mutateAsync(id!)
         .then((data) => {
           setLoading(false);
           const returnValue = data.Data;
@@ -1118,7 +1145,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   //       return TAB_KEYS.FORM;
   //   }
   // };
-  const [activeKey, setActiveKey] = useState("1")
+  const [activeKey, setActiveKey] = useState("1");
 
   const handleTabChange = (key: string) => {
     setActiveKey(key);
@@ -1126,33 +1153,37 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
 
   const operations = (
     <span>
-      <Button
-        type="primary"
-        className="btn btn-primary mb-8"
-        onClick={() => onSaveButton()}
-        icon={
-          <span style={{ marginRight: "5px" }}>
-            <FontAwesomeIcon className="me-1 mt-50" icon={faSave} />
-          </span>
-        }
-        style={{ marginRight: "10px" }} // Add margin here
-        disabled={isViewMode}
-      >
-        Save
-      </Button>
-      <Button
-        type="primary"
-        className="btn btn-primary mb-8"
-        onClick={() => onSubmitButton()}
-        icon={
-          <span style={{ marginRight: "5px" }}>
-            <FontAwesomeIcon className="me-1 mt-50" icon={faPaperPlane} />
-          </span>
-        }
-        disabled={isViewMode}
-      >
-        Submit
-      </Button>
+      {!isViewMode && (
+        <span>
+          <Button
+            type="primary"
+            className="btn btn-primary mb-8"
+            onClick={() => onSaveButton()}
+            icon={
+              <span style={{ marginRight: "5px" }}>
+                <FontAwesomeIcon className="me-1 mt-50" icon={faSave} />
+              </span>
+            }
+            style={{ marginRight: "10px" }} // Add margin here
+            disabled={isViewMode}
+          >
+            Save
+          </Button>
+          <Button
+            type="primary"
+            className="btn btn-primary mb-8"
+            onClick={() => onSubmitButton()}
+            icon={
+              <span style={{ marginRight: "5px" }}>
+                <FontAwesomeIcon className="me-1 mt-50" icon={faPaperPlane} />
+              </span>
+            }
+            disabled={isViewMode}
+          >
+            Submit
+          </Button>
+        </span>
+      )}
     </span>
   );
 

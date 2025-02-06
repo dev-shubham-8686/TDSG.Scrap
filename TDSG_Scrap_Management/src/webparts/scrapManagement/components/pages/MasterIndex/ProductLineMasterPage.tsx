@@ -23,8 +23,8 @@ import {
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import displayjsx from "../../../utils/displayjsx";
-import { getAppMaster } from "../../../api/query/getAppMaster";
-import { addOrUpdateAppMaster } from "../../../api/command/addOrUpdateAppMaster";
+import { useGetAppMaster } from "../../../api/query/getAppMaster";
+import { useAddOrUpdateAppMaster } from "../../../api/command/addOrUpdateAppMaster";
 import PageLayout from "../../pageLayout/PageLayout";
 
 interface IMaster {
@@ -47,9 +47,14 @@ const ProductLineMasterPage: React.FC = () => {
   const [form] = Form.useForm();
   const user = React.useContext(UserContext);
   const [isViewMode, setIsViewMode] = useState<boolean>(false);
+
+  const mutation = useAddOrUpdateAppMaster();
+  const mutationOfUseGetAppMaster = useGetAppMaster();
+
   const fetchData = () => {
     setLoading(true);
-    getAppMaster("ProductLineMaster")
+    mutationOfUseGetAppMaster
+      .mutateAsync("ProductLineMaster")
       .then((response) => {
         setLoading(false);
         setData(response.ProductLineMasteView);
@@ -87,15 +92,19 @@ const ProductLineMasterPage: React.FC = () => {
     if (editingItem) {
       // Update existing record
 
-      addOrUpdateAppMaster("ProductLineMaster", {
-        IsDeleted: values.IsDeleted,
-        UserId: user?.employeeId,
-        ProductLineMasterAddDto: {
-          ProductLineId: editingItem.ProductLineId,
-          ProductLineName: values.ProductLineName,
-          ProductLineCode: values.ProductLineCode,
-        },
-      })
+      mutation
+        .mutateAsync({
+          MasterName: "ProductLineMaster",
+          data: {
+            IsDeleted: values.IsDeleted,
+            UserId: user?.employeeId,
+            ProductLineMasterAddDto: {
+              ProductLineId: editingItem.ProductLineId,
+              ProductLineName: values.ProductLineName,
+              ProductLineCode: values.ProductLineCode,
+            },
+          },
+        })
         .then((response) => {
           let result = response.ProductLineMasterAddDto;
 
@@ -113,15 +122,19 @@ const ProductLineMasterPage: React.FC = () => {
         });
     } else {
       // Create new record
-      addOrUpdateAppMaster("ProductLineMaster", {
-        IsDeleted: values.IsDeleted,
-        UserId: user?.employeeId,
-        ProductLineMasterAddDto: {
-          ProductLineId: 0,
-          ProductLineName: values.ProductLineName,
-          ProductLineCode: values.ProductLineCode,
-        },
-      })
+      mutation
+        .mutateAsync({
+          MasterName: "ProductLineMaster",
+          data: {
+            IsDeleted: values.IsDeleted,
+            UserId: user?.employeeId,
+            ProductLineMasterAddDto: {
+              ProductLineId: 0,
+              ProductLineName: values.ProductLineName,
+              ProductLineCode: values.ProductLineCode,
+            },
+          },
+        })
         .then((response) => {
           let result = response.ProductLineMasterAddDto;
 

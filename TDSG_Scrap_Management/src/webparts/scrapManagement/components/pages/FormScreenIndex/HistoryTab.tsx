@@ -49,9 +49,8 @@ const HistoryTab: React.FC<{ ScrapId: string }> = ({ ScrapId }) => {
       dataIndex: "actionType",
       key: "actionType",
       width: "15%",
-      render: (text:any) => (
-         text ? (text === "UnderAmendment"? "Ask to Amend" : text) : text
-      )
+      render: (text: any) =>
+        text ? (text === "UnderAmendment" ? "Ask to Amend" : text) : text,
     },
     {
       title: "Comment",
