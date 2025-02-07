@@ -6,7 +6,7 @@ using TDSGScrapManagement.Model.Create;
 
 namespace TDSGWarrantyClaimServices.Controllers
 {
-    //[Authorize]
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class AppMasterController: ControllerBase

@@ -27,6 +27,5 @@ public partial class TDSGMasterDbContext : DbContext
 
     public virtual DbSet<DivisionMaster> DivisionMasters { get; set; }
 
-    //public virtual DbSet<AuthSession> AuthSessions { get; set; }
 }
 
