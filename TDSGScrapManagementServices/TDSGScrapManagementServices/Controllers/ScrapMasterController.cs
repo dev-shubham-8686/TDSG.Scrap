@@ -21,7 +21,7 @@ namespace TDSGScrapManagementServices.Controllers
 
         [HttpGet("GetScrapMasterListByUser")]
         public async Task<IActionResult> GetScrapMasterListByUser(int createdBy, int skip, int take, string order = "", string orderBy = "", 
-            string searchColumn = "", string searchValue = "", string DivisionID = "", string DepartmentID = "")
+            string searchColumn = "", string searchValue = "", string divisionID = "", string departmentID = "")
         {
             try
             {
@@ -29,9 +29,11 @@ namespace TDSGScrapManagementServices.Controllers
 
                 var response = new ResponseModel();
 
-                var data = await _scrapMasterService.GetScrapMasterListByUser(getUserId, skip, take, order, orderBy, searchColumn, searchValue, DivisionID, DepartmentID);
+                var data = await _scrapMasterService.GetScrapMasterListByUser(getUserId, skip, take, order, orderBy, searchColumn, searchValue, divisionID, departmentID);
 
                 response.Data = data;
+
+                response.Message = ApiMessages.FetchSuccess;
 
                 return Ok(data);
             }
@@ -45,7 +47,7 @@ namespace TDSGScrapManagementServices.Controllers
 
         [HttpGet("GetScrapMasterList")]
         public async Task<IActionResult> GetScrapMasterList(int createdBy, int skip, int take, string order = "", string orderBy = "",
-            string searchColumn = "", string searchValue = "", string DivisionID = "", string DepartmentID = "")
+            string searchColumn = "", string searchValue = "", string divisionID = "", string departmentID = "")
         {
             try
             {
@@ -53,9 +55,11 @@ namespace TDSGScrapManagementServices.Controllers
 
                 var response = new ResponseModel();
 
-                var data = await _scrapMasterService.GetScrapMasterList(getUserId, skip, take, order, orderBy, searchColumn, searchValue, DivisionID, DepartmentID);
+                var data = await _scrapMasterService.GetScrapMasterList(getUserId, skip, take, order, orderBy, searchColumn, searchValue, divisionID, departmentID);
 
                 response.Data = data;
+
+                response.Message = ApiMessages.FetchSuccess;
 
                 return Ok(data);
             }
@@ -79,6 +83,8 @@ namespace TDSGScrapManagementServices.Controllers
                 var getScrapMaster = await _scrapMasterService.GetScrapMasterById(ScrapId);
 
                 response.Data = getScrapMaster;
+
+                response.Message = ApiMessages.FetchSuccess;
 
                 return Ok(response);
             }
@@ -105,6 +111,15 @@ namespace TDSGScrapManagementServices.Controllers
 
                 response.Data = getScrapMaster;
 
+                if(scrapMasterAddOrUpdateDto.ScrapId == 0)
+                {
+                    response.Message = ApiMessages.CreateSuccess;
+                }
+                else if(scrapMasterAddOrUpdateDto.ScrapId > 0)
+                {
+                    response.Message = ApiMessages.UpdateSuccess;
+                }
+
                 return Ok(response);
             }
             catch (Exception ex)
@@ -125,6 +140,8 @@ namespace TDSGScrapManagementServices.Controllers
                 var scrapMasterDelete = await _scrapMasterService.ScrapMasterDelete(ScrapId);
 
                 response.Data = scrapMasterDelete;
+
+                response.Message = ApiMessages.DeleteSuccess;
 
                 return Ok(response);
             }
@@ -148,6 +165,8 @@ namespace TDSGScrapManagementServices.Controllers
 
                 response.Data = getScrapMasterSel;
 
+                response.Message = ApiMessages.FetchSuccess;
+
                 return Ok(response);
             }
             catch (Exception ex)
@@ -168,6 +187,8 @@ namespace TDSGScrapManagementServices.Controllers
                 var deleteScrapMasterAttchment = await _scrapMasterService.DeleteScrapMasterAttchment(ScrapAttachmentId);
 
                 response.Data = deleteScrapMasterAttchment;
+
+                response.Message = ApiMessages.DeleteSuccess;
 
                 return Ok(response);
             }
@@ -192,6 +213,8 @@ namespace TDSGScrapManagementServices.Controllers
 
                 response.Data = deleteScrapDetails;
 
+                response.Message = ApiMessages.DeleteSuccess;
+
                 return Ok(response);
             }
 
@@ -214,6 +237,8 @@ namespace TDSGScrapManagementServices.Controllers
                 var deleteReUseScrapDetails = await _scrapMasterService.DeleteReUseScrapDetails(ReUseScrapDetailsId);
 
                 response.Data = deleteReUseScrapDetails;
+
+                response.Message = ApiMessages.DeleteSuccess;
 
                 return Ok(response);
             }
@@ -239,6 +264,8 @@ namespace TDSGScrapManagementServices.Controllers
 
                 response.Data = addScrapMasterAttchment;
 
+                response.Message = ApiMessages.CreateSuccess;
+
                 return Ok(response);
             }
             catch (Exception ex)
@@ -261,6 +288,8 @@ namespace TDSGScrapManagementServices.Controllers
 
                 response.Data = addScrapMasterAttchment;
 
+                response.Message = ApiMessages.CreateSuccess;
+
                 return Ok(response);
             }
             catch (Exception ex)
@@ -280,6 +309,8 @@ namespace TDSGScrapManagementServices.Controllers
                 var deleteScrapMasterAttchment = await _scrapMasterService.DeleteScrapSerialAttchment(ScrapDetailsAttachmentId);
 
                 response.Data = deleteScrapMasterAttchment;
+
+                response.Message = ApiMessages.DeleteSuccess;
 
                 return Ok(response);
             }
@@ -303,6 +334,8 @@ namespace TDSGScrapManagementServices.Controllers
 
                 response.Data = getSerialNumList;
 
+                response.Message = ApiMessages.FetchSuccess;
+
                 return Ok(response);
             }
             catch (Exception ex)
@@ -323,6 +356,8 @@ namespace TDSGScrapManagementServices.Controllers
 
                 response.Data = getDivisionList;
 
+                response.Message = ApiMessages.FetchSuccess;
+
                 return Ok(response);
             }
             catch(Exception ex)
@@ -341,6 +376,8 @@ namespace TDSGScrapManagementServices.Controllers
                 var getDepartmentList = await _scrapMasterService.GetDepartment();
 
                 response.Data = getDepartmentList;
+
+                response.Message = ApiMessages.FetchSuccess;
 
                 return Ok(response);
 

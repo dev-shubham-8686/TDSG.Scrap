@@ -22,30 +22,20 @@ namespace TDSGWarrantyClaimServices.Controllers
         }
         #endregion
 
-        //[HttpGet("CategoryService")]
-        //public async Task<IActionResult> GeAllAsync()
-        //{
-        //    try
-        //    {
-        //        var result = await _categoryMasterService.GetAllAsync();
-        //        return Ok(result);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return BadRequest(ResponseModel.ErrorResponse(ex.Message));
-        //    }
-        //}
-
         [HttpGet("Get")]
         public async Task<IActionResult> GetList(string MasterName)
         {
-            return Ok(await _appMasterService.GetList(MasterName));
+            var getMasterList = await _appMasterService.GetList(MasterName);
+
+            return Ok(getMasterList);
         }
 
         [HttpPost("AddOrUpdate")]
         public async Task<IActionResult> AddOrUpdate(string MasterName, MasterAddOrUpdateDto MasterDto)
         {
-            return Ok(await _appMasterService.AddOrUpdate(MasterName, MasterDto));
+            var addMasterData = await _appMasterService.AddOrUpdate(MasterName, MasterDto);
+
+            return Ok(addMasterData);
         }
     }
 }

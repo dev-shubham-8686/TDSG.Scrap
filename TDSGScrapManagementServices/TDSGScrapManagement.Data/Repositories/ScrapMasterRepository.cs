@@ -232,8 +232,6 @@ namespace TDSGScrapManagement.Data.Repositories
                                 IsUploadFile = true;
 
                                 // Import serials from all uploaded Excel files
-                                //foreach (var serialFile in srpDetailDto.ScrapMasterDetailsAttachmentAdds)
-                                //{
                                 var serialFile = srpDetailDto.ScrapMasterDetailsAttachmentAdds.FirstOrDefault();
 
                                 var importExcel = await ImportExcel(serialFile.FileBaseString);
@@ -250,7 +248,7 @@ namespace TDSGScrapManagement.Data.Repositories
                                         allSerialNumbers.Add(serial);
                                     }
                                 }
-                                //}
+                               
                                 totalSerialsCount += serialsFromFiles.Count;
                             }
 
@@ -301,9 +299,7 @@ namespace TDSGScrapManagement.Data.Repositories
 
                                 if (serialNewFile != null)
                                 {
-                                    // Import serials from all uploaded Excel files
-                                    //foreach (var serialFile in serialNewFile)
-                                    //{
+                                   
                                     var serialFile = serialNewFile;
 
                                     if (!string.IsNullOrEmpty(serialFile.FileBaseString))
@@ -324,7 +320,7 @@ namespace TDSGScrapManagement.Data.Repositories
                                         }
                                     }
 
-                                    //}
+                                    
                                     totalSerialsCount += serialsFromFiles.Count;
                                 }
                                 else
@@ -478,116 +474,12 @@ namespace TDSGScrapManagement.Data.Repositories
                     }).ToList();
 
                     _context.ScrapMasterAttachments.AddRange(objs);
-                    //await _context.SaveChangesAsync();
                 }
-
-                #region Comment-1-21-2025
-
-                //if (scrapMasterAddOrUpdateDto.ScrapMasterDetailsAdds != null && scrapMasterAddOrUpdateDto.ScrapMasterDetailsAdds.Count > 0)
-                //{
-                //    // Temporary mapping to link input DTOs with created ScrapMasterDetails
-                //    var scrapDetailsMapping = new Dictionary<ScrapMasterDetailsAdd, ScrapMasterDetails>();
-
-                //    // Prepare ScrapMasterDetails list
-                //    var scrapMasterDetailsList = scrapMasterAddOrUpdateDto.ScrapMasterDetailsAdds.Select(srpDetailDto =>
-                //    {
-                //        var newScrapMasterDetails = new ScrapMasterDetails
-                //        {
-                //            Description = srpDetailDto.Description,
-                //            MaterialCode = srpDetailDto.MaterialCode,
-                //            Quantity = srpDetailDto.Quantity,
-                //            UOMId = srpDetailDto.UOMId,
-                //            SAPAreaId = srpDetailDto.SAPAreaId,
-                //            GlCode = srpDetailDto.GlCode,
-                //            Memo = srpDetailDto.Memo,
-                //            ScrapId = ScrapId,
-                //            IsDeleted = false,
-                //            CreatedAt = DateTime.Now,
-                //            CreatedBy = scrapMasterAddOrUpdateDto.UserId
-                //        };
-
-                //        scrapDetailsMapping[srpDetailDto] = newScrapMasterDetails;
-                //        return newScrapMasterDetails;
-                //    }).ToList();
-
-                //    await _context.ScrapMasterDetails.AddRangeAsync(scrapMasterDetailsList);
-
-                //    // Prepare ScrapMasterDetailsAttachments list
-                //    var scrapMasterDetailsAttachments = new List<ScrapMasterDetailsAttachment>();
-                //    foreach (var srpDetailDto in scrapMasterAddOrUpdateDto.ScrapMasterDetailsAdds)
-                //    {
-                //        if (srpDetailDto.ScrapMasterDetailsAttachmentAdds != null && srpDetailDto.ScrapMasterDetailsAttachmentAdds.Count > 0)
-                //        {
-                //            // Use the mapping to get the correct ScrapMasterDetails object
-                //            var associatedScrapDetail = scrapDetailsMapping[srpDetailDto];
-
-                //            scrapMasterDetailsAttachments.AddRange(
-                //                srpDetailDto.ScrapMasterDetailsAttachmentAdds.Select(attachment => new ScrapMasterDetailsAttachment
-                //                {
-                //                    DocumentName = attachment.DocumentName,
-                //                    DocumentFilePath = $"/ScrapDocs/scrap_dir_{ScrapId}/SerialNumAttachments/{attachment.DocumentName}",
-                //                    ScrapDetailsId = associatedScrapDetail.ScrapDetailsId, // Correctly linked ScrapDetailsId
-                //                    IsDeleted = false,
-                //                    CreatedAt = DateTime.Now,
-                //                    CreatedBy = scrapMasterAddOrUpdateDto.UserId
-                //                })
-                //            );
-                //        }
-                //    }
-
-                //    if (scrapMasterDetailsAttachments.Any())
-                //    {
-                //        await _context.ScrapMasterDetailsAttachments.AddRangeAsync(scrapMasterDetailsAttachments);
-                //    }
-                //}
-
-                //if (scrapMasterAddOrUpdateDto.ReUseScrapMasterDetailsAdds != null && scrapMasterAddOrUpdateDto.ReUseScrapMasterDetailsAdds.Count > 0)
-                //{
-                //    // Prepare ReUseScrapMasterDetails list
-                //    var reuseScrapMasterDetailsList = scrapMasterAddOrUpdateDto.ReUseScrapMasterDetailsAdds.Select(c => new ReUseScrapMasterDetails
-                //    {
-                //        Description = c.Description,
-                //        MaterialCode = c.MaterialCode,
-                //        Quantity = c.Quantity,
-                //        UOMId = c.UOMId,
-                //        SAPAreaId = c.SAPAreaId,
-                //        GlCode = c.GlCode,
-                //        Memo = c.Memo,
-                //        ScrapId = ScrapId,
-                //        IsDeleted = false,
-                //        CreatedAt = DateTime.Now,
-                //        CreatedBy = scrapMasterAddOrUpdateDto.UserId
-                //    }).ToList();
-
-                //    await _context.ReUseScrapMasterDetails.AddRangeAsync(reuseScrapMasterDetailsList);
-                //}
-
-                //// Save all changes in a single transaction
-                //await _context.SaveChangesAsync();
-
-                #endregion
 
                 #region Create Record
 
                 if (scrapMasterAddOrUpdateDto.ScrapMasterDetailsAdds != null && scrapMasterAddOrUpdateDto.ScrapMasterDetailsAdds.Count > 0)
                 {
-                    //var objs = scrapMasterAddOrUpdateDto.ScrapMasterDetailsAdds.Select(c => new ScrapMasterDetails
-                    //{
-                    //    Description = c.Description,
-                    //    MaterialCode = c.MaterialCode,
-                    //    Quantity = c.Quantity,
-                    //    UOMId = c.UOMId,
-                    //    SAPAreaId = c.SAPAreaId,
-                    //    GlCode = c.GlCode,
-                    //    Memo = c.Memo,
-                    //    ScrapId = ScrapId,
-                    //    IsDeleted = false,
-                    //    CreatedAt = DateTime.Now,
-                    //    CreatedBy = scrapMasterAddOrUpdateDto.UserId
-                    //}).ToList();
-
-                    //_context.ScrapMasterDetails.AddRange(objs);
-                    //await _context.SaveChangesAsync();
 
                     foreach (var srpDetailDto in scrapMasterAddOrUpdateDto.ScrapMasterDetailsAdds)
                     {
@@ -702,7 +594,7 @@ namespace TDSGScrapManagement.Data.Repositories
                     }).ToList();
 
                     _context.ReUseScrapMasterDetails.AddRange(objs);
-                    //await _context.SaveChangesAsync();
+                    
                 }
 
                 await _context.SaveChangesAsync();
@@ -866,64 +758,6 @@ namespace TDSGScrapManagement.Data.Repositories
 
                     #endregion
 
-                    #region Comment-1-21-2025
-
-                    // Temporary mapping to link input DTOs with created ScrapMasterDetails
-                    //var scrapDetailsMapping = new Dictionary<ScrapMasterDetailsAdd, ScrapMasterDetails>();
-
-                    //// Prepare ScrapMasterDetails list
-                    //var scrapMasterDetailsList = scrapMasterAddOrUpdateDto.ScrapMasterDetailsAdds.Where(c => c.ScrapDetailsId == 0).Select(srpDetailDto =>
-                    //{
-                    //    var newScrapMasterDetails = new ScrapMasterDetails
-                    //    {
-                    //        Description = srpDetailDto.Description,
-                    //        MaterialCode = srpDetailDto.MaterialCode,
-                    //        Quantity = srpDetailDto.Quantity,
-                    //        UOMId = srpDetailDto.UOMId,
-                    //        SAPAreaId = srpDetailDto.SAPAreaId,
-                    //        GlCode = srpDetailDto.GlCode,
-                    //        Memo = srpDetailDto.Memo,
-                    //        ScrapId = ScrapId,
-                    //        IsDeleted = false,
-                    //        CreatedAt = DateTime.Now,
-                    //        CreatedBy = scrapMasterAddOrUpdateDto.UserId
-                    //    };
-
-                    //    scrapDetailsMapping[srpDetailDto] = newScrapMasterDetails;
-                    //    return newScrapMasterDetails;
-                    //}).ToList();
-
-                    //await _context.ScrapMasterDetails.AddRangeAsync(scrapMasterDetailsList);
-
-                    //// Prepare ScrapMasterDetailsAttachments list
-                    //var scrapMasterDetailsAttachments = new List<ScrapMasterDetailsAttachment>();
-                    //foreach (var srpDetailDto in scrapMasterAddOrUpdateDto.ScrapMasterDetailsAdds)
-                    //{
-                    //    if (srpDetailDto.ScrapMasterDetailsAttachmentAdds != null && srpDetailDto.ScrapMasterDetailsAttachmentAdds.Count > 0)
-                    //    {
-                    //        // Use the mapping to get the correct ScrapMasterDetails object
-                    //        var associatedScrapDetail = scrapDetailsMapping[srpDetailDto];
-
-                    //        scrapMasterDetailsAttachments.AddRange(
-                    //            srpDetailDto.ScrapMasterDetailsAttachmentAdds.Select(attachment => new ScrapMasterDetailsAttachment
-                    //            {
-                    //                DocumentName = attachment.DocumentName,
-                    //                DocumentFilePath = $"/ScrapDocs/scrap_dir_{ScrapId}/SerialNumAttachments/{attachment.DocumentName}",
-                    //                ScrapDetailsId = associatedScrapDetail.ScrapDetailsId, // Correctly linked ScrapDetailsId
-                    //                IsDeleted = false,
-                    //                CreatedAt = DateTime.Now,
-                    //                CreatedBy = scrapMasterAddOrUpdateDto.UserId
-                    //            })
-                    //        );
-                    //    }
-                    //}
-
-                    //if (scrapMasterDetailsAttachments.Any())
-                    //{
-                    //    await _context.ScrapMasterDetailsAttachments.AddRangeAsync(scrapMasterDetailsAttachments);
-                    //}
-                    #endregion
-
                     #region Update Records
 
                     // Update existing records
@@ -1029,7 +863,6 @@ namespace TDSGScrapManagement.Data.Repositories
                                 }
 
                                 await _context.SerialNumMasters.AddRangeAsync(createObjs);
-                                //await _context.SaveChangesAsync();
 
                             }
                         }
@@ -1242,15 +1075,6 @@ namespace TDSGScrapManagement.Data.Repositories
                 await _context.AddAsync(newScrapMasterAttchment);
                 await _context.SaveChangesAsync();
             }
-
-            //var getScrapMasterAttchments = await _context.ScrapMasterAttachments.Where(c => c.ScrapId == scrapMasterAttachmentAdd.ScrapId && c.IsDeleted == false)
-            //       .Select(c => new ScrapMasterAttachmentView
-            //       {
-            //           ScrapAttachmentId = c.ScrapAttachmentId,
-            //           ScrapId = c.ScrapId,
-            //           DocumentName = c.DocumentName,
-            //           DocumentFilePath = c.DocumentFilePath
-            //       }).ToListAsync();
 
             return true;
 
