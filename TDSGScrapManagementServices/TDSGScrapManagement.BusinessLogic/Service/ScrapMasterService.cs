@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using TDSGScrapManagement.BusinessLogic.IService;
 using TDSGScrapManagement.Data.IRepositories;
 using TDSGScrapManagement.Model;
+using TDSGScrapManagement.Model.Common;
 using TDSGScrapManagement.Model.Create;
 using TDSGScrapManagement.Model.View;
 
@@ -92,6 +93,41 @@ namespace TDSGScrapManagement.BusinessLogic.Service
         public async Task<List<DepartmentViewDto>> GetDepartment()
         {
             return await _scrapMasterRepository.GetDepartment();
+        }
+
+        public async Task<bool> UpdateApproveAskToAmend(int workflowId, int userId, ApprovalStatus type, string comment, int scrapId)
+        {
+            return await _scrapMasterRepository.UpdateApproveAskToAmend(workflowId, userId, type, comment, scrapId);
+        }
+
+        public async Task<bool> PullBackRequest(int scrapId, int userId, string comments)
+        {
+            return await _scrapMasterRepository.PullBackRequest(scrapId, userId, comments);
+        }
+
+        public async Task<List<ScrapWorkFlowDetailsViewModel>> GetScrapWorkFlowData(int scrapId)
+        {
+            return await _scrapMasterRepository.GetScrapWorkFlowData(scrapId);
+        }
+
+        public async Task<ScrapCurrentApproverViewModel> GetCurrentApproverTask(int scrapId, int userId)
+        {
+            return await _scrapMasterRepository.GetCurrentApproverTask(scrapId, userId);    
+        }
+
+        public List<ScrapHistroyDataViewModel> GetScrapHistroyData(int scrapId)
+        {
+            return _scrapMasterRepository.GetScrapHistroyData(scrapId);
+        }
+
+        public List<WorkflowPlQcNaSelViewModel> WorkflowPlQcNaSelection()
+        {
+            return _scrapMasterRepository.WorkflowPlQcNaSelection();
+        }
+
+        public IQueryable<EmployeeMasterView> GetAllEmployee()
+        {
+            return _scrapMasterRepository.GetAllEmployee();
         }
     }
 }

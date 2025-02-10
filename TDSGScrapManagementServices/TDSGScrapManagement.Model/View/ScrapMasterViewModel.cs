@@ -60,6 +60,10 @@ namespace TDSGScrapManagement.Model.View
         public string? DepartmentName { get; set; }
 
         public string? UserName { get; set; }
+
+        public int? SeqNumber {  get; set; }
+
+        public int? ActiveUserId { get; set; }
     }
 
     public class ScrapMasterAttachmentView

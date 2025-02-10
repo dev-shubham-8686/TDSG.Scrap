@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using TDSGScrapManagement.Model.Common;
 using TDSGScrapManagement.Model.Create;
 using TDSGScrapManagement.Model.View;
 
@@ -39,6 +40,20 @@ namespace TDSGScrapManagement.Data.IRepositories
        Task<List<DivisionViewDto>> GetDivision();
 
        Task<List<DepartmentViewDto>> GetDepartment();
+
+       Task<bool> UpdateApproveAskToAmend(int workflowId, int userId, ApprovalStatus type, string comment, int scrapId);
+       
+       Task<bool> PullBackRequest(int scrapId, int userId, string comments);
+
+       Task<List<ScrapWorkFlowDetailsViewModel>> GetScrapWorkFlowData(int scrapId);
+
+       Task<ScrapCurrentApproverViewModel> GetCurrentApproverTask(int scrapId, int userId);
+
+       List<ScrapHistroyDataViewModel> GetScrapHistroyData(int scrapId);
+
+       List<WorkflowPlQcNaSelViewModel> WorkflowPlQcNaSelection();
+
+       IQueryable<EmployeeMasterView> GetAllEmployee();
 
     }
 }

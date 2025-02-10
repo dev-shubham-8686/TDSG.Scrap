@@ -16,9 +16,9 @@ export interface IRequestDetails extends IRequestStatus {
   createdBy: number;
 }
 export interface IWorkflowDetail {
-  ApproverTaskId: number;
-  FormType: string;
-  TroubleReportId: number; // Changed from vehicleRequestId to troubleReportId
+  WorkflowId: number;
+  FormName: string;
+  FormId: number; // Changed from vehicleRequestId to troubleReportId
   AssignedToUserId: number;
   DelegateUserId: number;
   DelegateBy: number;
@@ -26,10 +26,10 @@ export interface IWorkflowDetail {
   Role: string;
   DisplayName: string;
   SequenceNo: number;
-  ActionTakenDate: string;
+  ActionTakenOn: string;
   Comments: string;
   CreatedBy: number;
-  CreatedDate: string; // Date format
+  CreatedAt: string; // Date format
   processName: string;
   IsActive: boolean;
   employeeName: string;
@@ -87,8 +87,8 @@ const Workflow: React.FC<IProps> = ({ approverTasks }) => {
       head: "Date",
       cellValues:
         approverTasks?.map((item) =>
-          item.ActionTakenDate
-            ? format(item.ActionTakenDate, MY_DATE_TIME_FORMAT)
+          item.ActionTakenOn
+            ? format(item.ActionTakenOn, MY_DATE_TIME_FORMAT)
             : // ?item.ActionTakenDate
               ""
         ) ?? [],

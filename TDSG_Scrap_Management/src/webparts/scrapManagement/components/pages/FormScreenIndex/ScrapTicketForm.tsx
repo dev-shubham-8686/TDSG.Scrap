@@ -37,9 +37,12 @@ import displayjsx from "../../../utils/displayjsx";
 import { useDeleteReUseScrapDetails } from "../../../api/command/deleteReUseScrapDetails";
 import DeleteFileModal from "../../common/deleteFileModal";
 import { WebPartContext } from "../../../context/webpartContext";
-import { DeleteSerialFileModel, SerialNumMasterModel } from "./ScrapTicketMain";
 import { getBase64 } from "../../../api/utility/utility";
 import { useGetSerialNumByScrapDetailsId } from "../../../api/query/getSerialNumByScrapDetailsId";
+import {
+  DeleteSerialFileModel,
+  SerialNumMasterModel,
+} from "./ScrapMasterInterface";
 
 interface IScrapTicketFormProps {
   form: any;
@@ -1065,7 +1068,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
   ];
   //#endregion
 
-  console.log(selectedRecord);
   return (
     <>
       <Form

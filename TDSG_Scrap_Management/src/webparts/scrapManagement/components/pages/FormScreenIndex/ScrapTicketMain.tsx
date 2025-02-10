@@ -2,9 +2,7 @@ import React, { useState } from "react";
 import { Button, Form, Modal, Spin, Tabs, TabsProps } from "antd";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faCircleExclamation,
-} from "@fortawesome/free-solid-svg-icons";
+import { faCircleExclamation } from "@fortawesome/free-solid-svg-icons";
 import PageLayout from "../../pageLayout/PageLayout";
 import { LeftCircleFilled } from "@ant-design/icons";
 import ScrapTicketForm from "./ScrapTicketForm";
@@ -17,7 +15,11 @@ import {
 } from "../../../api/query/getScrapMasterById";
 import { WebPartContext } from "../../../context/webpartContext";
 import { renameFolder } from "../../../api/utility/utility";
-import { DOCUMENT_LIBRARIES, WEB_URL } from "../../../GLOBAL_CONSTANT";
+import {
+  DOCUMENT_LIBRARIES,
+  REQUEST_STATUS,
+  WEB_URL,
+} from "../../../GLOBAL_CONSTANT";
 import { SPHttpClient } from "@microsoft/sp-http";
 import { checkAndCreateFolder, uploadFile } from "../../../api/fileUploadApi";
 import { useAddScrapMasterAttachment } from "../../../api/command/addScrapMasterAttchment";
@@ -25,72 +27,23 @@ import DeleteFileModal from "../../common/deleteFileModal";
 import { useDeleteScrapMasterAttchment } from "../../../api/command/deleteScrapMasterAttchment";
 import HistoryTab from "./HistoryTab";
 import Workflow from "./WorkflowTab";
-
+import { useGetScrapWorkFlow } from "../../../api/query/getScrapWorkFlow";
+import WorkFlowButtons from "../../common/workFlowButtons";
+import { useGetCurrentApproverTask } from "../../../api/query/getCurrentApproverTask";
+import { usePullBack } from "../../../api/command/actionPullBackRequest";
+import { useUpdateApproveAskToAmend } from "../../../api/command/updateApproveAskToAmend";
+import {
+  AppUploadFileModel,
+  DeleteSerialFileModel,
+  ReUseScrapMasterDetailsModel,
+  ScrapMasterAttachmentModel,
+  ScrapMasterDetailsAttachmentModel,
+  ScrapMasterDetailsModel,
+  SerialNumMasterModel,
+} from "./ScrapMasterInterface";
 
 interface ScrapTicketMainProps {
   isViewMode: boolean;
-}
-
-export interface ScrapMasterDetailsModel {
-  ScrapDetailsId: number;
-  ScrapId?: number | null;
-  Description?: string | null;
-  MaterialCode?: string | null;
-  Quantity?: string | null;
-  UOMId?: number | null;
-  SAPAreaId?: number | null;
-  GlCode?: string | null;
-  Memo?: string | null;
-  IsNew?: boolean | null;
-  ScrapMasterDetailsAttachmentView: AppUploadFileModel[];
-  SerialNumMasterView: SerialNumMasterModel[];
-}
-
-export interface ScrapMasterDetailsAttachmentModel {
-  ScrapDetailsAttachmentId: number;
-  ScrapDetailsId?: number | null;
-  DocumentName?: string | null;
-  DocumentFilePath?: string | null;
-  FileBaseString?: string | null;
-}
-
-export interface ScrapMasterAttachmentModel {
-  ScrapAttachmentId: number;
-  ScrapId?: number | null;
-  DocumentName?: string | null;
-  DocumentFilePath?: string | null;
-}
-
-export interface ReUseScrapMasterDetailsModel {
-  ReUseScrapDetailsId: number;
-  ScrapId?: number | null;
-  Description?: string | null;
-  MaterialCode?: string | null;
-  Quantity?: string | null;
-  UOMId?: number | null;
-  SAPAreaId?: number | null;
-  GlCode?: string | null;
-  Memo?: string | null;
-  IsNew?: boolean | null;
-}
-
-export interface AppUploadFileModel {
-  uid: string;
-  name?: string | null;
-  status?: string | null;
-  url?: string | null;
-  fileBaseString?: string | null;
-}
-
-export interface SerialNumMasterModel {
-  SerialNumId: string;
-  ScrapDetailsId?: number | null;
-  SerialNumText?: string | null;
-  IsNew?: boolean | null;
-}
-
-export interface DeleteSerialFileModel {
-  ScrapDetailsAttachmentId?: string;
 }
 
 const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
@@ -108,12 +61,32 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
     isFromAllRequest
   );
 
-  //const currentTabState = "1";
   const { id } = useParams<{ id: string }>(); // For update/view mode
   const isEditMode = Boolean(id); // Check if we're in edit mode
 
   const [form] = Form.useForm();
   const [loading, setLoading] = React.useState(false);
+
+  const [approveerFlowData, setapproveerFlowData] = React.useState<any>([]);
+  const [existingScrapMaster, setExistingScrapMaster] =
+    React.useState<any>(null);
+  const [currentApproverTask, setcurrentApproverTask] =
+    React.useState<any>(null);
+  const [submitted, setsubmitted] = React.useState(false);
+  const [underAmmendment, setunderAmmendment] = React.useState(false);
+  const [submitFormState, setSubmitFormState] = React.useState<any>({
+    IsSubmit: false,
+    IsAmendReSubmitTask: false,
+    SeqNumber: 0,
+    SelectedUserId: null,
+    IsNa: null,
+  });
+  const useGetScrapWorkFlowMutation = useGetScrapWorkFlow();
+  const useGetCurrentApproverTaskMutation = useGetCurrentApproverTask();
+  const usePullBackMutation = usePullBack();
+  const useUpdateApproveAskToAmendMutation = useUpdateApproveAskToAmend();
+  const useScrapMasterAddOrUpdateMutation = useScrapMasterAddOrUpdate();
+  const mutationOfUseGetScrapMasterById = useGetScrapMasterById();
 
   //#region SerailNumState
   const [serialNumList, setSerialNumList] = React.useState<
@@ -137,12 +110,9 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   );
   const [categoryEvent, setCategortyEvent] = React.useState(null);
 
-  const initialScrapDetails: ScrapMasterDetailsModel[] = [
-  ];
+  const initialScrapDetails: ScrapMasterDetailsModel[] = [];
 
-  const initialReUseScrapDetails: ReUseScrapMasterDetailsModel[] = [
-
-  ];
+  const initialReUseScrapDetails: ReUseScrapMasterDetailsModel[] = [];
 
   const [scrapDetails, setScrapDetails] =
     useState<ScrapMasterDetailsModel[]>(initialScrapDetails);
@@ -221,6 +191,11 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           cancelButtonProps: { className: "btn-outline-primary no-btn" },
           onOk: () => {
             setIsSaveClick(true);
+            setSubmitFormState({
+              ...submitFormState,
+              IsSubmit: false,
+              IsAmendReSubmitTask: false,
+            });
             form.submit(); // Trigger form submit programmatically if "Yes" is clicked
           },
         });
@@ -250,6 +225,12 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           cancelButtonProps: { className: "btn-outline-primary no-btn" },
           onOk: () => {
             setIsSaveClick(false);
+            setSubmitFormState({
+              ...submitFormState,
+              IsSubmit: true,
+              IsAmendReSubmitTask: false,
+              IsNa: true,
+            });
             form.submit();
           },
         });
@@ -259,7 +240,40 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       });
   };
 
-  const useScrapMasterAddOrUpdateMutation = useScrapMasterAddOrUpdate();
+  const onReSubmitButton = () => {
+    form
+      .validateFields()
+      .then(() => {
+        Modal.confirm({
+          title: "Are you sure you want to resubmit the form?",
+          icon: (
+            <FontAwesomeIcon
+              icon={faCircleExclamation}
+              style={{ marginRight: "10px", marginTop: "5px" }}
+            />
+          ),
+          //content: "Please confirm if you want to proceed.",
+          okText: "Yes",
+          cancelText: "No",
+          okType: "primary",
+          okButtonProps: { className: "btn btn-primary save-btn" },
+          cancelButtonProps: { className: "btn-outline-primary no-btn" },
+          onOk: () => {
+            setIsSaveClick(false);
+            setSubmitFormState({
+              ...submitFormState,
+              IsSubmit: true,
+              IsAmendReSubmitTask: true,
+              IsNa: true,
+            });
+            form.submit();
+          },
+        });
+      })
+      .catch((err) => {
+        return false;
+      });
+  };
 
   const onFinish = async (values: any) => {
     setLoading(true);
@@ -469,7 +483,6 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           Comments: values.Comments,
           IsReUseMaterial: values.IsReUseMaterial,
           IsReadAttachedDoc: values.IsReadAttachedDoc,
-          IsSubmit: isSaveClick,
           UserId: user?.employeeId,
           ScrapMasterAttachmentAdds: fileList ? mapFiles(fileList) : [],
           ScrapMasterDetailsAdds: allScrapDetailsRecords ?? [],
@@ -477,6 +490,11 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           SerialNumMasterDeletes:
             deletedSerialNumList.filter((x) => !x.IsNew) ?? [],
           DeletedScrapDetailsAttachmentIds: deletedSerialFileList ?? [],
+          IsSubmit: submitFormState.IsSubmit,
+          IsAmendReSubmitTask: submitFormState.IsAmendReSubmitTask,
+          SeqNumber: submitFormState.SeqNumber,
+          SelectedUserId: submitFormState.SelectedUserId,
+          IsNa: submitFormState.IsNa,
         };
         debugger;
         setLoading(true);
@@ -484,7 +502,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           .mutateAsync(data)
           .then(async (response) => {
             setLoading(false);
-
+            
             const getResObj = response.Data;
 
             if (getResObj.ValidationMsg != null) {
@@ -494,7 +512,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
 
             const ScrapId = getResObj.ScrapId;
             //console.log(getResObj);
-
+            setLoading(true);
             if (isEditMode != true) {
               if (fileList && Array.isArray(fileList)) {
                 const spHttpClient =
@@ -766,8 +784,6 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
 
   //#region  Load Data In Edit
 
-  const mutationOfUseGetScrapMasterById = useGetScrapMasterById();
-
   const loadData = (): void => {
     if (isEditMode || isViewMode) {
       setLoading(true);
@@ -776,7 +792,10 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
         .then((data) => {
           setLoading(false);
           const returnValue = data.Data;
-
+          setExistingScrapMaster(returnValue);
+          if (returnValue.IsSubmit) {
+            setsubmitted(true);
+          }
           form.setFieldsValue({
             RequestBy: returnValue.RequestBy,
             DivisionId: returnValue.DivisionId,
@@ -840,6 +859,25 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           ) {
             setReUseScrapDetail(bindReUseScrapMasterDetailsView);
           }
+
+          if (
+            returnValue?.Status == REQUEST_STATUS.UnderAmendment &&
+            returnValue.UserId == user?.employeeId
+          ) {
+            setunderAmmendment(true);
+          }
+        })
+        .catch((error) => {
+          setLoading(false);
+        });
+
+      setLoading(true);
+      useGetCurrentApproverTaskMutation
+        .mutateAsync(id!)
+        .then((data) => {
+          setLoading(false);
+          const returnValue = data.Data;
+          setcurrentApproverTask(returnValue);
         })
         .catch((error) => {
           setLoading(false);
@@ -851,6 +889,171 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
     loadData();
   }, [isEditMode, isViewMode]);
 
+  React.useEffect(() => {
+    debugger;
+    useGetScrapWorkFlowMutation
+      .mutateAsync(id ?? "0")
+      .then((data) => {
+        setapproveerFlowData(data.Data);
+      })
+      .catch((err) => {
+        setapproveerFlowData([]);
+      });
+  }, []);
+
+  //#endregion
+
+  //#region WorkFlow Buttons
+  const handleApprove = async (comment: string): Promise<void> => {
+    const data = {
+      workflowId: currentApproverTask.workflowId,
+      type: "1", //Approved
+      comment: comment,
+      scrapId: existingScrapMaster.ScrapId,
+    };
+    setLoading(true);
+    useUpdateApproveAskToAmendMutation
+      .mutateAsync(data)
+      .then((c) => {
+        setLoading(false);
+
+        void displayjsx.showSuccess("Scrap Ticket has been approved.");
+        if (isFromAllRequest) {
+          navigate("/", {
+            state: {
+              currentTabState: "isFromAllRequest",
+            },
+          });
+        } else if (isApproverRequest) {
+          navigate("/", {
+            state: {
+              currentTabState: "isApproverRequest",
+            },
+          });
+        } else {
+          navigate("/");
+        }
+      })
+      .catch((c) => {
+        setLoading(false);
+      });
+
+    // Simulate API call
+    //await new Promise((resolve) => setTimeout(resolve, 1000));
+  };
+
+  const handleAskToAmend = async (comment: string): Promise<void> => {
+    const data = {
+      workflowId: currentApproverTask.workflowId,
+      type: "3", //AskToAmend
+      comment: comment,
+      scrapId: existingScrapMaster.ScrapId,
+    };
+    setLoading(true);
+    useUpdateApproveAskToAmendMutation
+      .mutateAsync(data)
+      .then((c) => {
+        setLoading(false);
+        //navigate("/");
+        void displayjsx.showSuccess(
+          "Scrap Ticket has been requested to amend."
+        );
+        if (isFromAllRequest) {
+          navigate("/", {
+            state: {
+              currentTabState: "isFromAllRequest",
+            },
+          });
+        } else if (isApproverRequest) {
+          navigate("/", {
+            state: {
+              currentTabState: "isApproverRequest",
+            },
+          });
+        } else {
+          navigate("/");
+        }
+      })
+      .catch((c) => {
+        setLoading(false);
+      });
+
+    // Simulate API call
+    //await new Promise((resolve) => setTimeout(resolve, 1000));
+  };
+
+  const handlePullBack = async (comment: string): Promise<void> => {
+    const data = {
+      scrapId: existingScrapMaster.ScrapId,
+      comments: comment,
+    };
+    setLoading(true);
+    usePullBackMutation
+      .mutateAsync(data)
+      .then((c) => {
+        setLoading(false);
+        void displayjsx.showSuccess("Scrap Ticket has been pulled back.");
+        if (isFromAllRequest) {
+          navigate("/", {
+            state: {
+              currentTabState: "isFromAllRequest",
+            },
+          });
+        } else if (isApproverRequest) {
+          navigate("/", {
+            state: {
+              currentTabState: "isApproverRequest",
+            },
+          });
+        } else {
+          navigate("/");
+        }
+      })
+      .catch((c) => {
+        setLoading(false);
+      });
+
+    // Simulate API call
+    //await new Promise((resolve) => setTimeout(resolve, 1000));
+  };
+
+  const handleDelegate = async (
+    userId: string,
+    comment: string
+  ): Promise<void> => {
+    // const data = {
+    //   FormId: existingScrapMaster.ScrapId,
+    //   activeUserId: existingScrapMaster?.ActiveUserId,
+    //   DelegateUserId: userId,
+    //   Comments: comment,
+    // };
+    setLoading(true);
+    // insertDelegate(data)
+    //   .then((c) => {
+    //     setLoading(false);
+    //     void displayjsx.showSuccess(
+    //       "Technical Instruction form has been delegate."
+    //     );
+    //     if (isFromAllRequest) {
+    //       navigate("/", {
+    //         state: {
+    //           currentTabState: "allrequest-tab",
+    //         },
+    //       });
+    //     } else if (isApproverRequest) {
+    //       navigate("/", {
+    //         state: {
+    //           currentTabState: "myapproval-tab",
+    //         },
+    //       });
+    //     } else {
+    //       navigate("/");
+    //     }
+    //   })
+    //   .catch((c) => {
+    //     setLoading(false);
+    //   });
+  };
   //#endregion
 
   const [activeKey, setActiveKey] = useState("1");
@@ -863,24 +1066,53 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
     <span>
       {!isViewMode && (
         <span>
-          <Button
-            type="primary"
-            className="btn btn-primary mb-8"
-            onClick={() => onSaveButton()}
-            style={{ marginRight: "10px" }} // Add margin here
-            disabled={isViewMode}
-          >
-            Save
-          </Button>
-          <Button
-            type="primary"
-            className="btn btn-primary mb-8"
-            onClick={() => onSubmitButton()}
-            disabled={isViewMode}
-          >
-            Submit
-          </Button>
+          {!submitted && activeKey === "1" && (
+            <Button
+              type="primary"
+              className="btn btn-primary mb-8"
+              onClick={() => onSaveButton()}
+              style={{ marginRight: "10px" }} // Add margin here
+              disabled={isViewMode}
+            >
+              Save
+            </Button>
+          )}
+
+          {!submitted && activeKey === "1" && (
+            <Button
+              type="primary"
+              className="btn btn-primary mb-8"
+              onClick={() => onSubmitButton()}
+              disabled={isViewMode}
+            >
+              Submit
+            </Button>
+          )}
+
+          {activeKey === "1" && underAmmendment && (
+            <Button
+              type="primary"
+              className="btn btn-primary mb-8"
+              onClick={() => onReSubmitButton()}
+              disabled={isViewMode}
+            >
+              Resubmit
+            </Button>
+          )}
         </span>
+      )}
+
+      {true && (
+        <WorkFlowButtons
+          onApprove={handleApprove}
+          onAskToAmend={handleAskToAmend}
+          onPullBack={handlePullBack}
+          onDelegate={handleDelegate}
+          currentApproverTask={currentApproverTask}
+          existingScrapMaster={existingScrapMaster}
+          isFormModified={isEditMode ? true : false}
+          isFromAllRequest={isFromAllRequest}
+        />
       )}
     </span>
   );
@@ -922,14 +1154,13 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
     {
       key: "3",
       label: "Workflow",
-      children: <Workflow approverTasks={[]} />,
+      children: <Workflow approverTasks={approveerFlowData ?? []} />,
     },
   ];
 
   //#endregion
 
   //#region Renders
-
   return (
     <PageLayout title={"Scrap Ticket"}>
       <div>
@@ -979,6 +1210,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           />
         </div>
       </div>
+
       <Spin spinning={loading} fullscreen />
     </PageLayout>
   );

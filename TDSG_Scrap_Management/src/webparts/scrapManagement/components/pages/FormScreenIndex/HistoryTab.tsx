@@ -1,13 +1,17 @@
 import React, { useEffect, useState } from "react";
 import { Table } from "antd";
 import { TablePaginationConfig } from "antd/es/table";
+import {
+  GetScrapHistroyData,
+  useGetScrapHistroyData,
+} from "../../../api/query/getScrapHistroyData";
 
-interface IHistoryTab{
-  ScrapId: string
+interface IHistoryTab {
+  ScrapId: string;
 }
 
 const HistoryTab: React.FC<IHistoryTab> = ({ ScrapId }) => {
-  const [data, setData] = useState<any[]>([]);
+  const [data, setData] = useState<GetScrapHistroyData[]>([]);
   const [loading, setLoading] = useState(false);
   const [pagination, setPagination] = useState<TablePaginationConfig>({
     current: 1,
@@ -15,9 +19,23 @@ const HistoryTab: React.FC<IHistoryTab> = ({ ScrapId }) => {
     total: 0,
   });
 
+  const useGetScrapHistroyDataMutation = useGetScrapHistroyData();
+
   const loadHistoryData = () => {
     setLoading(true);
-    setData([]); //~
+    useGetScrapHistroyDataMutation
+      .mutateAsync(ScrapId)
+      .then((responseData) => {
+        setData(responseData.Data);
+        setPagination((prev) => ({
+          ...prev,
+          total: responseData.Data.length,
+        }));
+        setLoading(false);
+      })
+      .catch((error) => {
+        setLoading(false);
+      });
   };
 
   useEffect(() => {

@@ -10,6 +10,9 @@ export const API_URL = {
   DeleteScrapSerialAttchment: "/api/ScrapMaster/DeleteScrapSerialAttchment",
   ScrapMasterAddOrUpdate: "/api/ScrapMaster/ScrapMasterAddOrUpdate",
   ScrapMasterDelete: "/api/ScrapMaster/ScrapMasterDelete",
+  UpdateApproveAskToAmend: "/api/ScrapMaster/UpdateApproveAskToAmend",
+  PullBackRequest: "/api/ScrapMaster/PullBackRequest",
+
 
   AppMaster_Get: "/api/AppMaster/Get",
   GetDepartment: "/api/ScrapMaster/GetDepartment",
@@ -19,4 +22,9 @@ export const API_URL = {
   GetScrapMasterListByUser: "/api/ScrapMaster/GetScrapMasterListByUser",
   GetSerialNumByScrapDetailsId: "/api/ScrapMaster/GetSerialNumByScrapDetailsId",
   GetScrapMasterSelection: "/api/ScrapMaster/GetScrapMasterSelection",
+  GetScrapWorkFlow: "/api/ScrapMaster/GetScrapWorkFlow",
+  GetCurrentApproverTask: "/api/ScrapMaster/GetCurrentApproverTask",
+  GetScrapHistroyData: "/api/ScrapMaster/GetScrapHistroyData",
+  WorkflowPlQcNaSelection: "/api/ScrapMaster/WorkflowPlQcNaSelection",
+  GetAllEmployee: "api/ScrapMaster/GetAllEmployee"
 };

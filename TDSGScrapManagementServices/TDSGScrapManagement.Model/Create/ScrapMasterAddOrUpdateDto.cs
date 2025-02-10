@@ -59,6 +59,16 @@ namespace TDSGScrapManagement.Model.Create
         public List<int> DeletedScrapDetailsAttachmentIds { get; set; } = new();
 
         public string? ValidationMsg { get; set; }
+
+        public int? SeqNumber { get; set; }
+
+        public bool? IsAmendReSubmitTask { get; set; }
+
+        public int? SelectedUserId { get; set; }
+
+        public bool? IsNa {  get; set; }    
+
+        public string? WorkflowComments { get; set; }
     }
 
 

@@ -1,8 +1,10 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using Azure;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TDSGScrapManagement.BusinessLogic.IService;
 using TDSGScrapManagement.Model.Common;
 using TDSGScrapManagement.Model.Create;
+using TDSGScrapManagement.Model.View;
 
 namespace TDSGScrapManagementServices.Controllers
 {
@@ -383,6 +385,164 @@ namespace TDSGScrapManagementServices.Controllers
 
             }
             catch(Exception ex)
+            {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+        }
+
+        [HttpPost("UpdateApproveAskToAmend")]
+        public async Task<IActionResult> UpdateApproveAskToAmend(int workflowId, ApprovalStatus type, string comment, int scrapId)
+        {
+            try
+            {
+                var userId = GetUserId();
+
+                var response = new ResponseModel();
+
+                var workflowAction = await _scrapMasterService.UpdateApproveAskToAmend(workflowId, userId, type, comment, scrapId);
+
+                response.Data = workflowAction;
+
+                response.Message = ApiMessages.UpdateSuccess;
+
+                return Ok(response);
+            }
+            catch (Exception ex) {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+        }
+
+        [HttpPost("PullBackRequest")]
+        public async Task<IActionResult> PullBackRequest(int scrapId, string comments)
+        {
+
+            try
+            {
+                var userId = GetUserId();
+
+                var response = new ResponseModel();
+
+                var workflowAction = await _scrapMasterService.PullBackRequest(scrapId, userId, comments);
+
+                response.Data = workflowAction;
+
+                response.Message = ApiMessages.UpdateSuccess;
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+        }
+
+        [HttpGet("GetScrapWorkFlow")]
+        public async Task<IActionResult> GetScrapWorkFlow(int scrapId)
+        {
+            
+
+            try
+            {
+                var response = new ResponseModel();
+
+                var workflowActionData = await _scrapMasterService.GetScrapWorkFlowData(scrapId);
+
+                response.Data = workflowActionData;
+
+                response.Message = ApiMessages.FetchSuccess;
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+        }
+
+        [HttpGet("GetCurrentApproverTask")]
+        public async Task<IActionResult> GetCurrentApproverTask(int scrapId)
+        {
+            try
+            {
+                var userId = GetUserId();
+
+                var response = new ResponseModel();
+
+                var workflowActionData = await _scrapMasterService.GetCurrentApproverTask(scrapId, userId);
+
+                response.Data = workflowActionData;
+
+                response.Message = ApiMessages.FetchSuccess;
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+        }
+
+        [HttpGet("GetScrapHistroyData")]
+        public IActionResult GetScrapHistroyData(int scrapId)
+        {
+           
+
+            try
+            {
+                var response = new ResponseModel();
+
+                var workflowActionData = _scrapMasterService.GetScrapHistroyData(scrapId);
+
+                response.Data = workflowActionData;
+
+                response.Message = ApiMessages.FetchSuccess;
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+        }
+
+        [HttpGet("WorkflowPlQcNaSelection")]
+        public IActionResult WorkflowPlQcNaSelection()
+        {
+
+            try
+            {
+                var response = new ResponseModel();
+
+                var workflowActionData = _scrapMasterService.WorkflowPlQcNaSelection();
+
+                response.Data = workflowActionData;
+
+                response.Message = ApiMessages.FetchSuccess;
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+        }
+
+        [HttpGet("GetAllEmployee")]
+        public IActionResult GetAllEmployee()
+        {
+            try
+            {
+                var response = new ResponseModel();
+
+                var empList = _scrapMasterService.GetAllEmployee().ToList();
+
+                response.Data = empList;
+
+                response.Message = ApiMessages.FetchSuccess;
+
+                return Ok(response);
+            }
+            catch (Exception ex)
             {
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }

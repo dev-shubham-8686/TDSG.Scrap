@@ -1,5 +1,7 @@
 ﻿using ClosedXML.Excel;
 using DocumentFormat.OpenXml.Bibliography;
+using DocumentFormat.OpenXml.Office2010.Excel;
+using DocumentFormat.OpenXml.Office2010.ExcelAc;
 using DocumentFormat.OpenXml.Spreadsheet;
 using DocumentFormat.OpenXml.Vml.Spreadsheet;
 using Microsoft.EntityFrameworkCore;
@@ -11,6 +13,7 @@ using System.Data.SqlClient;
 using System.Drawing;
 using System.Linq;
 using System.Reflection.Emit;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using TDSGScrapManagement.Data.IRepositories;
@@ -132,6 +135,26 @@ namespace TDSGScrapManagement.Data.Repositories
                 vWScrapmaster.DepartmentId = findEmp?.DepartmentID;
                 vWScrapmaster.DivisionName = findDevision?.Name;
                 vWScrapmaster.DivisionId = findDept?.DivisionID;
+
+                int? seqNum = await _context.WorkflowMasters.Where(x => x.FormId == ScrapId && x.IsActive == true && x.Status == ApprovalTaskStatus.Approved.ToString())
+                                            .OrderByDescending(x => x.CreatedAt).Select(x => x.SequenceNo).FirstOrDefaultAsync();
+
+                vWScrapmaster.SeqNumber = seqNum;
+
+                var scrapApprovers = await _context.WorkflowMasters.FirstOrDefaultAsync(x => x.FormId == ScrapId && x.Status == ApprovalTaskStatus.InReview.ToString() && x.IsActive == true);
+
+                if (scrapApprovers != null)
+                {
+                    if (scrapApprovers.DelegateUserId > 0)
+                    {
+                        vWScrapmaster.ActiveUserId = scrapApprovers.DelegateUserId;
+                    }
+                    else
+                    {
+                        vWScrapmaster.ActiveUserId = scrapApprovers.AssignedToUserId;
+                    }
+
+                }
 
                 var getScrapMasterAttchments = await _context.ScrapMasterAttachments.Where(c => c.ScrapId == ScrapId && c.IsDeleted == false)
                     .Select(c => new ScrapMasterAttachmentView
@@ -435,7 +458,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 newScrapMaster.RequestBy = scrapMasterAddOrUpdateDto.RequestBy;
                 newScrapMaster.IsSubmit = scrapMasterAddOrUpdateDto.IsSubmit ?? false;
                 newScrapMaster.IsDeleted = false;
-                newScrapMaster.Status = "Draft";
+                newScrapMaster.Status = ApprovalTaskStatus.Draft.ToString();
 
                 await _context.AddAsync(newScrapMaster);
 
@@ -601,12 +624,25 @@ namespace TDSGScrapManagement.Data.Repositories
 
                 #endregion
 
+                if (scrapMasterAddOrUpdateDto.IsSubmit == true && scrapMasterAddOrUpdateDto.IsAmendReSubmitTask == false)
+                {
+                    var data = await SubmitRequest(ScrapId, scrapMasterAddOrUpdateDto.UserId ?? 0, scrapMasterAddOrUpdateDto.SelectedUserId, scrapMasterAddOrUpdateDto.IsNa);
+
+                }
+                else if (scrapMasterAddOrUpdateDto.IsSubmit == true && scrapMasterAddOrUpdateDto.IsAmendReSubmitTask == true)
+                {
+                    await ReSubmitRequest(ScrapId, scrapMasterAddOrUpdateDto.UserId ?? 0, scrapMasterAddOrUpdateDto.WorkflowComments ?? "ReSubmit Request", scrapMasterAddOrUpdateDto.SelectedUserId, scrapMasterAddOrUpdateDto.IsNa);
+                }
+                else
+                {
+                    await InsertHistoryData(ScrapId, FormType.ScrapMenagement.ToString(), "Requestor", "Update Status as Draft", "Draft", scrapMasterAddOrUpdateDto.UserId ?? 0, HistoryAction.Save.ToString(), 0);
+                }
+
                 return scrapMasterAddOrUpdateDto;
 
             }
             else if (chkScrapMaster != null)
             {
-
                 var validate = await ScrapSerailValidation(false, true, scrapMasterAddOrUpdateDto);
 
                 if (validate != null)
@@ -959,6 +995,24 @@ namespace TDSGScrapManagement.Data.Repositories
                     // Save changes to the database
                     await _context.SaveChangesAsync();
                 }
+
+                if(scrapMasterAddOrUpdateDto.SeqNumber == 0)
+                {
+                    if (scrapMasterAddOrUpdateDto.IsSubmit == true && scrapMasterAddOrUpdateDto.IsAmendReSubmitTask == false)
+                    {
+                        var data = await SubmitRequest(ScrapId, scrapMasterAddOrUpdateDto.UserId ?? 0, scrapMasterAddOrUpdateDto.SelectedUserId, scrapMasterAddOrUpdateDto.IsNa);
+
+                    }
+                    else if (scrapMasterAddOrUpdateDto.IsSubmit == true && scrapMasterAddOrUpdateDto.IsAmendReSubmitTask == true)
+                    {
+                        await ReSubmitRequest(ScrapId, scrapMasterAddOrUpdateDto.UserId ?? 0, scrapMasterAddOrUpdateDto.WorkflowComments ?? "ReSubmit Request", scrapMasterAddOrUpdateDto.SelectedUserId, scrapMasterAddOrUpdateDto.IsNa);
+                    }
+                    else
+                    {
+                        await InsertHistoryData(ScrapId, FormType.ScrapMenagement.ToString(), "Requestor", "Update Status as Draft", "Draft", scrapMasterAddOrUpdateDto.UserId ?? 0, HistoryAction.Save.ToString(), 0);
+                    }
+                }
+
             }
 
             return scrapMasterAddOrUpdateDto;
@@ -1343,5 +1397,411 @@ namespace TDSGScrapManagement.Data.Repositories
 
         #endregion
 
+        #region WorkFlow Request
+        public async Task InsertHistoryData(int formId, string formtype, string role, string comment, string status, int actionByUserID, string actionType, int delegateUserId)
+        {
+            var workFlowHistroy= new WorkflowHistroyMaster()
+            {
+                FormId = formId,
+                FormName = formtype,
+                CreatedAt = DateTime.Now,
+                CreatedBy = actionByUserID,
+                Role = role,
+                Status = status,
+                Comments = comment,
+                ActionType = actionType,
+                DelegateUserId = delegateUserId,
+            };
+            await _context.WorkflowHistroyMasters.AddAsync(workFlowHistroy);
+            await _context.SaveChangesAsync();
+        }
+        
+        public async Task<bool> SubmitRequest(int formId, int userId, int? selectedUserId, bool? IsNa)
+        {
+            try
+            {
+                var getScrapMaster = await _context.ScrapMaster.SingleOrDefaultAsync(c => c.ScrapId == formId && c.IsDeleted == false);
+
+                if (getScrapMaster != null) {
+                    getScrapMaster.IsSubmit = true;
+                    getScrapMaster.Status = ApprovalTaskStatus.InReview.ToString();
+                    await _context.SaveChangesAsync();
+
+                    await InsertHistoryData(formId, FormType.ScrapMenagement.ToString(), "Requestor", "Submit the Form", ApprovalTaskStatus.InReview.ToString(), userId, HistoryAction.Submit.ToString(), 0);
+
+                    //-> call approveMatrix
+                    await ScrapApproverMatrix(userId, formId, selectedUserId, IsNa);
+
+                    //-> send notification
+
+                    return true;
+                }
+            }
+            catch (Exception ex) { 
+              
+            }
+
+            return false;
+        }
+
+        public async Task<bool> ReSubmitRequest(int formId, int userId, string comments, int? selectedUserId, bool? IsNa)
+        {
+
+            try
+            {
+                var getScrapMaster = await _context.ScrapMaster.SingleOrDefaultAsync(c => c.ScrapId == formId && c.IsDeleted == false);
+
+                if (getScrapMaster != null) {
+                    getScrapMaster.Status = ApprovalTaskStatus.InReview.ToString();
+                    await _context.SaveChangesAsync();
+
+                    var approverTaskDetails = await _context.WorkflowMasters.Where(c => c.FormId == formId).ToListAsync();
+
+                    approverTaskDetails.ForEach(a =>
+                    {
+                        a.IsActive = false;
+                        a.UpdatedBy = userId;
+                        a.UpdatedAt = DateTime.Now;
+                    });
+
+                    await _context.SaveChangesAsync();
+
+                    //-> call approveMatrix
+                    await ScrapApproverMatrix(userId, userId, selectedUserId, IsNa);
+
+                    await InsertHistoryData(formId, FormType.ScrapMenagement.ToString(), "Requestor", "ReSubmit the Form", ApprovalTaskStatus.InReview.ToString(), userId, HistoryAction.ReSubmitted.ToString(), 0);
+                    
+                    //-> send notification
+                }
+            }
+            catch (Exception ex) { 
+            
+            }
+
+            return false;
+        }
+
+        public async Task<bool> UpdateApproveAskToAmend(int workflowId, int userId, ApprovalStatus type, string comment, int scrapId)
+        {
+            try
+            {
+                var requestTaskData = await _context.WorkflowMasters.Where(x => x.WorkflowId == workflowId && x.IsActive == true
+                                     && x.FormId == scrapId
+                                     && x.Status == ApprovalTaskStatus.InReview.ToString()).FirstOrDefaultAsync();
+
+                if(requestTaskData == null)
+                {
+                    return false;
+                }
+
+                if (type == ApprovalStatus.Approved)
+                {
+                    requestTaskData.ActionTakenBy = userId;
+                    requestTaskData.ActionTakenOn = DateTime.Now;
+                    requestTaskData.Status = ApprovalTaskStatus.Approved.ToString();
+                    requestTaskData.UpdatedBy = userId;
+                    requestTaskData.UpdatedAt = DateTime.Now;
+                    requestTaskData.Comments = comment;
+
+                    if(requestTaskData.SequenceNo == 2 || requestTaskData.SequenceNo == 5)
+                    {
+                        requestTaskData.AssignedToUserId = userId;
+                    }
+
+                    await _context.SaveChangesAsync();
+
+                    await InsertHistoryData(scrapId, FormType.ScrapMenagement.ToString(), requestTaskData.Role, requestTaskData.Comments, requestTaskData.Status, requestTaskData.UpdatedBy ?? 0, ApprovalTaskStatus.Approved.ToString(), 0);
+
+                    //-> send Notification
+
+                    var currentApproverTask = await _context.WorkflowMasters.Where(x => x.FormId == scrapId
+                    && x.IsActive == true && x.WorkflowId == requestTaskData.WorkflowId && x.Status == ApprovalTaskStatus.Approved.ToString()).FirstOrDefaultAsync();
+
+
+                    if (currentApproverTask != null)
+                    {
+                        var nextApproveTask = await _context.WorkflowMasters.Where(x => x.FormId == scrapId && x.IsActive == true
+                             && x.Status == ApprovalTaskStatus.Pending.ToString() && x.SequenceNo == (currentApproverTask.SequenceNo) + 1).ToListAsync();
+
+                        if (nextApproveTask.Any())
+                        {
+                            foreach (var nextTask in nextApproveTask)
+                            {
+                                nextTask.Status = ApprovalTaskStatus.InReview.ToString();
+                                nextTask.UpdatedAt = DateTime.Now;
+                                await _context.SaveChangesAsync();
+                                //-> send Notification
+
+                                return true;
+
+                            }
+                        }
+                        else
+                        {
+                            var getScrapMaster = await _context.ScrapMaster.Where(c => c.ScrapId == scrapId && c.IsDeleted == false).SingleOrDefaultAsync();
+
+                            if(getScrapMaster != null)
+                            {
+                                getScrapMaster.Status = ApprovalTaskStatus.Completed.ToString();
+                                await _context.SaveChangesAsync();
+                                //-> send Notification
+
+                                return true;
+                            }
+                        }
+
+                    }
+                    else
+                    {
+
+                    }
+                }
+                if(type == ApprovalStatus.AskToAmend)
+                {
+                    requestTaskData.Status = ApprovalTaskStatus.UnderAmendment.ToString();
+                    requestTaskData.UpdatedAt = DateTime.Now;
+                    requestTaskData.UpdatedBy = userId;
+                    requestTaskData.ActionTakenBy = userId;
+                    requestTaskData.ActionTakenOn = DateTime.Now;
+                    requestTaskData.Comments = comment;
+
+                    await _context.SaveChangesAsync();
+
+                    var getScrapMaster = await _context.ScrapMaster.Where(c => c.ScrapId == scrapId && c.IsDeleted == false).SingleOrDefaultAsync();
+
+                    if (getScrapMaster != null) {
+                        getScrapMaster.Status = ApprovalTaskStatus.UnderAmendment.ToString();
+                        await InsertHistoryData(scrapId, FormType.ScrapMenagement.ToString(), requestTaskData.Role, requestTaskData.Comments, requestTaskData.Status, userId, ApprovalTaskStatus.UnderAmendment.ToString(), 0);
+
+                        //-> send Notification
+
+                        return true;
+                    }
+                }
+
+            }catch(Exception ex)
+            {
+
+            }
+
+            return false;
+        }
+
+        public async Task<bool> PullBackRequest(int scrapId,int userId, string comments)
+        {
+            try
+            {
+
+                var getScrapMaster = await _context.ScrapMaster.Where(c => c.ScrapId == scrapId && c.IsDeleted == false).SingleOrDefaultAsync();
+
+                if (getScrapMaster != null) {
+
+                    getScrapMaster.IsSubmit = false;
+                    getScrapMaster.Status = ApprovalTaskStatus.Draft.ToString();
+                    getScrapMaster.UpdatedBy = userId;
+
+                    await _context.SaveChangesAsync();
+                    await InsertHistoryData(scrapId, FormType.ScrapMenagement.ToString(), "Requestor", comments, ApprovalTaskStatus.PullBack.ToString(), userId, ApprovalTaskStatus.PullBack.ToString(), 0);
+
+                    //-> send Notification
+
+                    var approverTaskDetails = await _context.WorkflowMasters.Where(x => x.FormId == scrapId).ToListAsync();
+                    foreach (var item in approverTaskDetails)
+                    {
+                        item.IsActive = false;
+                        item.UpdatedBy = userId;
+                        item.UpdatedAt = DateTime.Now;
+                    }
+
+                    await _context.SaveChangesAsync();
+
+                    return true;
+                }
+
+            }catch(Exception ex)
+            {
+
+            }
+
+            return false;
+        }
+        
+        public async Task ScrapApproverMatrix(int userId, int scrapId, int? selectedUserId, bool? IsNa)
+        {
+           
+            await _context.CallScrapApproverMatrix(userId, scrapId, selectedUserId, IsNa);
+
+            if (IsNa == true)
+                {
+                    var approverTaskDetails = await _context.WorkflowMasters.Where(c => c.FormId == scrapId && c.IsActive == true).ToListAsync();
+
+                    if (approverTaskDetails != null && approverTaskDetails.Count > 0)
+                    {
+                        var applyFirstApprove = approverTaskDetails.Where(c => c.SequenceNo == 1).FirstOrDefault();
+                        if (applyFirstApprove != null)
+                        {
+                            applyFirstApprove.DisplayName = "NA";
+                            applyFirstApprove.Role = "NA";
+                            applyFirstApprove.Status = ApprovalTaskStatus.Approved.ToString();
+                            applyFirstApprove.UpdatedAt = DateTime.Now;
+                            applyFirstApprove.UpdatedBy = userId;
+                            applyFirstApprove.ActionTakenBy = userId;
+                            applyFirstApprove.ActionTakenOn = DateTime.Now;
+                            applyFirstApprove.Comments = "NA";
+                            await _context.SaveChangesAsync();
+
+                            await InsertHistoryData(scrapId, FormType.ScrapMenagement.ToString(), applyFirstApprove.Role, applyFirstApprove.Comments, applyFirstApprove.Status, applyFirstApprove.UpdatedBy ?? 0, ApprovalTaskStatus.Approved.ToString(), 0);
+
+                            //-> send Notification
+
+                            var currentApproverTask = await _context.WorkflowMasters.Where(x => x.FormId == scrapId
+                            && x.IsActive == true && x.WorkflowId == applyFirstApprove.WorkflowId && x.Status == ApprovalTaskStatus.Approved.ToString()).FirstOrDefaultAsync();
+
+
+                            if (currentApproverTask != null)
+                            {
+                                var nextApproveTask = await _context.WorkflowMasters.Where(x => x.FormId == scrapId && x.IsActive == true
+                                     && x.Status == ApprovalTaskStatus.Pending.ToString() && x.SequenceNo == (currentApproverTask.SequenceNo) + 1).ToListAsync();
+
+                                if (nextApproveTask.Any())
+                                {
+                                    foreach (var nextTask in nextApproveTask)
+                                    {
+                                        nextTask.Status = ApprovalTaskStatus.InReview.ToString();
+                                        nextTask.UpdatedAt = DateTime.Now;
+                                        await _context.SaveChangesAsync();
+                                        //-> send Notification
+
+                                    }
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                }
+            
+        }
+
+        public async Task<List<ScrapWorkFlowDetailsViewModel>> GetScrapWorkFlowData(int scrapId)
+        {
+            var approverData = await _context.GetScrapWorkFlowData(scrapId);
+            var processedData = new List<ScrapWorkFlowDetailsViewModel>();
+            foreach (var entry in approverData)
+            {
+                processedData.Add(entry);
+            }
+            return processedData;
+        }
+
+        public async Task<ScrapCurrentApproverViewModel> GetCurrentApproverTask(int scrapId, int userId)
+        {
+            var scrapApprovers = await _context.WorkflowMasters.Where(x => x.FormId == scrapId && x.Status == ApprovalTaskStatus.InReview.ToString() && x.IsActive == true).ToListAsync();
+
+            var data = new ScrapCurrentApproverViewModel();
+
+            if (scrapApprovers != null && scrapApprovers.Count > 0)
+            {
+                var chkIsNa = scrapApprovers.FirstOrDefault(c => c.SequenceNo == 2 || c.SequenceNo == 5);
+
+                var chkUserInIgMember = await _context.IgMemberMasters.Where(c => c.UserId == userId).FirstOrDefaultAsync();
+
+                if(chkIsNa != null && chkUserInIgMember != null)
+                {
+                    data.workflowId = chkIsNa.WorkflowId;
+                    data.userId = userId;
+                    data.status = chkIsNa.Status;
+                    data.seqNumber = chkIsNa.SequenceNo;
+                    data.isSubstitute = chkIsNa.IsSubstitute;
+                    data.isNA = true;
+
+                    return data;
+                }
+            }
+
+            if(scrapApprovers != null && scrapApprovers.Count > 0)
+            {
+                var delegate_user = scrapApprovers.FirstOrDefault(c => c.DelegateUserId == userId);
+
+                var assign_user = scrapApprovers.FirstOrDefault(c => c.AssignedToUserId == userId);
+
+                if (delegate_user != null)
+                {
+                    if (scrapApprovers != null)
+                    {
+                        data.workflowId = delegate_user.WorkflowId;
+                        data.userId = delegate_user.DelegateUserId ?? 0;
+                        data.status = delegate_user.Status;
+                        data.seqNumber = delegate_user.SequenceNo;
+                        data.isSubstitute = delegate_user.IsSubstitute;
+                    }
+
+                    return data;
+                }
+                else if (assign_user != null)
+                {
+                    if (scrapApprovers != null)
+                    {
+                        data.workflowId = assign_user.WorkflowId;
+                        data.userId = assign_user.AssignedToUserId ?? 0;
+                        data.status = assign_user.Status;
+                        data.seqNumber = assign_user.SequenceNo;
+                        data.isSubstitute = assign_user.IsSubstitute;
+                    }
+
+                }
+            }
+
+            return data;
+        }
+
+        public List<ScrapHistroyDataViewModel> GetScrapHistroyData(int scrapId)
+        {
+            var getScrapHistroy = _context.WorkflowHistroyMasters.Where(c => c.FormId == scrapId).ToList();
+
+            return getScrapHistroy.Select(x => new ScrapHistroyDataViewModel
+            {
+                historyID = x.WorkflowHistoryId,
+                formID = x.FormId ?? 0,
+                status = x.Status,
+                actionTakenDateTime = x.CreatedAt?.ToString("dd-MM-yyyy HH:mm:ss"),
+                actionType = x.ActionType,
+                role = x.Role,
+                comment = x.Comments,
+                actionTakenBy = _masterContext.EmployeeMasters
+                                  .Where(emp => emp.EmployeeID == x.CreatedBy)
+                                  .Select(emp => emp.EmployeeName)
+                                  .FirstOrDefault() ?? "Unknown"
+
+            }).ToList();
+
+        }
+
+        public List<WorkflowPlQcNaSelViewModel> WorkflowPlQcNaSelection()
+        {
+            var selection = new List<WorkflowPlQcNaSelViewModel>();
+
+            selection.Add(new WorkflowPlQcNaSelViewModel { Id = 1, Type = "PL" });
+            selection.Add(new WorkflowPlQcNaSelViewModel { Id = 2, Type = "QC" });
+            selection.Add(new WorkflowPlQcNaSelViewModel { Id = 3, Type = "NA" });
+
+            return selection;
+        }
+
+        public IQueryable<EmployeeMasterView> GetAllEmployee()
+        {
+
+            IQueryable<EmployeeMasterView> res = _masterContext.EmployeeMasters.Where(x => x.IsActive == true)
+                                           .Select(x => new EmployeeMasterView
+                                           {
+                                               Email = x.Email,
+                                               EmployeeID = x.EmployeeID,
+                                               EmployeeName = x.EmployeeName
+                                           });
+            return res;
+        }
+        #endregion
     }
 }
