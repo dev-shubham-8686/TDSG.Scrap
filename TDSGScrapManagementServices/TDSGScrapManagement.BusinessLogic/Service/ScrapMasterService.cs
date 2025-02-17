@@ -1,4 +1,5 @@
-﻿using System;
+﻿using DocumentFormat.OpenXml.Bibliography;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,6 +9,7 @@ using TDSGScrapManagement.Data.IRepositories;
 using TDSGScrapManagement.Model;
 using TDSGScrapManagement.Model.Common;
 using TDSGScrapManagement.Model.Create;
+using TDSGScrapManagement.Model.Models;
 using TDSGScrapManagement.Model.View;
 
 namespace TDSGScrapManagement.BusinessLogic.Service
@@ -20,14 +22,19 @@ namespace TDSGScrapManagement.BusinessLogic.Service
             _scrapMasterRepository = scrapMasterRepository;
         }
 
-        public async Task<string> GetScrapMasterListByUser(int createdBy, int skip, int take, string order, string orderBy, string searchColumn, string searchValue, string DivisionID, string DepartmentID)
+        public async Task<string> GetScrapMasterListByUser(int createdBy, int skip, int take, string order, string orderBy, string searchColumn, string searchValue, string divisionID, string departmentID)
         {
-            return await _scrapMasterRepository.GetScrapMasterListByUser(createdBy, skip, take, order, orderBy, searchColumn, searchValue, DivisionID, DepartmentID);
+            return await _scrapMasterRepository.GetScrapMasterListByUser(createdBy, skip, take, order, orderBy, searchColumn, searchValue, divisionID, departmentID);
         }
 
-        public async Task<string> GetScrapMasterList(int createdBy, int skip, int take, string order, string orderBy, string searchColumn, string searchValue, string DivisionID, string DepartmentID)
+        public async Task<string> GetScrapMasterList(int createdBy, int skip, int take, string order, string orderBy, string searchColumn, string searchValue, string divisionID, string departmentID)
         {
-            return await _scrapMasterRepository.GetScrapMasterList(createdBy, skip, take, order, orderBy, searchColumn, searchValue, DivisionID, DepartmentID);
+            return await _scrapMasterRepository.GetScrapMasterList(createdBy, skip, take, order, orderBy, searchColumn, searchValue, divisionID, departmentID);
+        }
+
+        public async Task<string> GetScrapMasterApproverList(int employeeId, int skip, int take, string order, string orderBy, string searchColumn, string searchValue, string divisionID, string departmentID)
+        {
+            return await _scrapMasterRepository.GetScrapMasterApproverList(employeeId, skip, take, order, orderBy, searchColumn, searchValue, divisionID, departmentID);
         }
 
         public async Task<ScrapMasterViewModel> GetScrapMasterById(int ScrapId)
@@ -128,6 +135,21 @@ namespace TDSGScrapManagement.BusinessLogic.Service
         public IQueryable<EmployeeMasterView> GetAllEmployee()
         {
             return _scrapMasterRepository.GetAllEmployee();
+        }
+
+        public async Task<bool> IgSaveOrSubmitAction(IgActionDto IgAction)
+        {
+            return await _scrapMasterRepository.IgSaveOrSubmitAction(IgAction);
+        }
+
+        public async Task<bool> InsertDelegate(ScrapDelegateUser delegateUser)
+        {
+            return await _scrapMasterRepository.InsertDelegate(delegateUser);
+        }
+
+        public QcMemberMasterViewModel GetQcMembers()
+        {
+            return _scrapMasterRepository.GetQcMembers();
         }
     }
 }

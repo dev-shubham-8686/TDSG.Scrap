@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Button, Form, Modal, Spin, Tabs, TabsProps } from "antd";
+import { Button, Form, Modal, Select, Spin, Tabs, TabsProps } from "antd";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCircleExclamation } from "@fortawesome/free-solid-svg-icons";
@@ -29,18 +29,32 @@ import HistoryTab from "./HistoryTab";
 import Workflow from "./WorkflowTab";
 import { useGetScrapWorkFlow } from "../../../api/query/getScrapWorkFlow";
 import WorkFlowButtons from "../../common/workFlowButtons";
-import { useGetCurrentApproverTask } from "../../../api/query/getCurrentApproverTask";
+import {
+  IGetCurrentApproverTask,
+  useGetCurrentApproverTask,
+} from "../../../api/query/getCurrentApproverTask";
 import { usePullBack } from "../../../api/command/actionPullBackRequest";
 import { useUpdateApproveAskToAmend } from "../../../api/command/updateApproveAskToAmend";
 import {
   AppUploadFileModel,
   DeleteSerialFileModel,
+  IDocValues,
+  ISubmitFormState,
   ReUseScrapMasterDetailsModel,
   ScrapMasterAttachmentModel,
   ScrapMasterDetailsAttachmentModel,
   ScrapMasterDetailsModel,
   SerialNumMasterModel,
 } from "./ScrapMasterInterface";
+import { useActionIgSaveOrSubmit } from "../../../api/command/actionIgSaveOrSubmit";
+import {
+  IPlantSelection,
+  IQcMemberMasterView,
+  useGetQcMembers,
+} from "../../../api/query/getQcMembers";
+import { useActionInsertDelegate } from "../../../api/command/actionInsertDelegate";
+
+const { Option } = Select;
 
 interface ScrapTicketMainProps {
   isViewMode: boolean;
@@ -65,28 +79,44 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   const isEditMode = Boolean(id); // Check if we're in edit mode
 
   const [form] = Form.useForm();
-  const [loading, setLoading] = React.useState(false);
+  const [loading, setLoading] = React.useState<boolean>(false);
 
   const [approveerFlowData, setapproveerFlowData] = React.useState<any>([]);
   const [existingScrapMaster, setExistingScrapMaster] =
     React.useState<any>(null);
   const [currentApproverTask, setcurrentApproverTask] =
-    React.useState<any>(null);
-  const [submitted, setsubmitted] = React.useState(false);
+    React.useState<IGetCurrentApproverTask | null>(null);
+  const [submitted, setsubmitted] = React.useState<boolean | null>(false);
   const [underAmmendment, setunderAmmendment] = React.useState(false);
-  const [submitFormState, setSubmitFormState] = React.useState<any>({
-    IsSubmit: false,
-    IsAmendReSubmitTask: false,
-    SeqNumber: 0,
-    SelectedUserId: null,
-    IsNa: null,
+  const [submitFormState, setSubmitFormState] =
+    React.useState<ISubmitFormState>({
+      IsSubmit: false,
+      IsAmendReSubmitTask: false,
+      SeqNumber: 0,
+      SelectedUserId: null,
+      IsNa: null,
+    });
+
+  const [docValues, setDocValues] = React.useState<IDocValues>({
+    DocNumOne: null,
+    DocNumTwo: null,
   });
+
+  const [plantCodes, setPlantCodes] = useState<IPlantSelection[]>([]);
+  const [employees, setEmployees] = useState<IQcMemberMasterView[]>([]);
+  const [selectedPlant, setSelectedPlant] = useState<number | null>(null);
+  const [selectedEmployee, setSelectedEmployee] = useState<number | null>(null);
+  const [isModalVisible, setIsModalVisible] = useState(false);
+
   const useGetScrapWorkFlowMutation = useGetScrapWorkFlow();
   const useGetCurrentApproverTaskMutation = useGetCurrentApproverTask();
   const usePullBackMutation = usePullBack();
   const useUpdateApproveAskToAmendMutation = useUpdateApproveAskToAmend();
   const useScrapMasterAddOrUpdateMutation = useScrapMasterAddOrUpdate();
   const mutationOfUseGetScrapMasterById = useGetScrapMasterById();
+  const useActionIgSaveOrSubmitMutation = useActionIgSaveOrSubmit();
+  const useGetQcMembersMutation = useGetQcMembers();
+  const useActionInsertDelegateMutation = useActionInsertDelegate();
 
   //#region SerailNumState
   const [serialNumList, setSerialNumList] = React.useState<
@@ -103,12 +133,14 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   //#endregion
 
   //#region Form States
-  const [isSaveClick, setIsSaveClick] = React.useState(false);
+  const [isSaveClick, setIsSaveClick] = React.useState<boolean>(false);
   const [fileList, setFileList] = React.useState<AppUploadFileModel[]>([]);
   const [intialFolderName, setIntialFolderName] = React.useState<string>(
     `${user?.employeeId}_${Date.now().toString().slice(-6)}`
   );
-  const [categoryEvent, setCategortyEvent] = React.useState(null);
+  const [categoryEvent, setCategortyEvent] = React.useState<string | null>(
+    null
+  );
 
   const initialScrapDetails: ScrapMasterDetailsModel[] = [];
 
@@ -172,6 +204,27 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
 
   //#region Form Submit
 
+  // Open Modal
+  const handleOpenModal = async () => {
+    setSelectedEmployee(null);
+    setSelectedPlant(null);
+    setEmployees([]);
+    setPlantCodes([]);
+    setIsModalVisible(true);
+    try {
+      setLoading(true);
+      const res = await useGetQcMembersMutation.mutateAsync();
+      if (res.Data) {
+        setEmployees(res.Data.QcMemberMasterViews);
+        setPlantCodes(res.Data.PlantCodes);
+      }
+    } catch (err) {
+      console.log(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const onSaveButton = () => {
     form
       .validateFields()
@@ -223,15 +276,15 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           okType: "primary",
           okButtonProps: { className: "btn btn-primary save-btn" },
           cancelButtonProps: { className: "btn-outline-primary no-btn" },
-          onOk: () => {
+          onOk: async () => {
             setIsSaveClick(false);
             setSubmitFormState({
               ...submitFormState,
               IsSubmit: true,
               IsAmendReSubmitTask: false,
-              IsNa: true,
             });
-            form.submit();
+            await handleOpenModal();
+            //form.submit();
           },
         });
       })
@@ -258,15 +311,15 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           okType: "primary",
           okButtonProps: { className: "btn btn-primary save-btn" },
           cancelButtonProps: { className: "btn-outline-primary no-btn" },
-          onOk: () => {
+          onOk: async () => {
             setIsSaveClick(false);
             setSubmitFormState({
               ...submitFormState,
               IsSubmit: true,
               IsAmendReSubmitTask: true,
-              IsNa: true,
             });
-            form.submit();
+            await handleOpenModal();
+            //form.submit();
           },
         });
       })
@@ -502,7 +555,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           .mutateAsync(data)
           .then(async (response) => {
             setLoading(false);
-            
+
             const getResObj = response.Data;
 
             if (getResObj.ValidationMsg != null) {
@@ -822,6 +875,13 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
                   )
                 )
               : null,
+            DocNumOne: returnValue.DocNumOne,
+            DocNumTwo: returnValue.DocNumTwo,
+          });
+
+          setDocValues({
+            DocNumOne: returnValue.DocNumOne,
+            DocNumTwo: returnValue.DocNumTwo,
           });
 
           if (returnValue.CategoryId > 0) {
@@ -906,7 +966,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   //#region WorkFlow Buttons
   const handleApprove = async (comment: string): Promise<void> => {
     const data = {
-      workflowId: currentApproverTask.workflowId,
+      workflowId: currentApproverTask?.workflowId.toString() ?? "0",
       type: "1", //Approved
       comment: comment,
       scrapId: existingScrapMaster.ScrapId,
@@ -944,7 +1004,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
 
   const handleAskToAmend = async (comment: string): Promise<void> => {
     const data = {
-      workflowId: currentApproverTask.workflowId,
+      workflowId: currentApproverTask?.workflowId.toString() ?? "0",
       type: "3", //AskToAmend
       comment: comment,
       scrapId: existingScrapMaster.ScrapId,
@@ -977,9 +1037,6 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       .catch((c) => {
         setLoading(false);
       });
-
-    // Simulate API call
-    //await new Promise((resolve) => setTimeout(resolve, 1000));
   };
 
   const handlePullBack = async (comment: string): Promise<void> => {
@@ -1012,51 +1069,141 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       .catch((c) => {
         setLoading(false);
       });
-
-    // Simulate API call
-    //await new Promise((resolve) => setTimeout(resolve, 1000));
   };
 
   const handleDelegate = async (
     userId: string,
     comment: string
   ): Promise<void> => {
-    // const data = {
-    //   FormId: existingScrapMaster.ScrapId,
-    //   activeUserId: existingScrapMaster?.ActiveUserId,
-    //   DelegateUserId: userId,
-    //   Comments: comment,
-    // };
+    const data = {
+      FormId: existingScrapMaster.ScrapId,
+      ActiveUserId: existingScrapMaster?.ActiveUserId,
+      DelegateUserId: userId,
+      Comments: comment,
+    };
     setLoading(true);
-    // insertDelegate(data)
-    //   .then((c) => {
-    //     setLoading(false);
-    //     void displayjsx.showSuccess(
-    //       "Technical Instruction form has been delegate."
-    //     );
-    //     if (isFromAllRequest) {
-    //       navigate("/", {
-    //         state: {
-    //           currentTabState: "allrequest-tab",
-    //         },
-    //       });
-    //     } else if (isApproverRequest) {
-    //       navigate("/", {
-    //         state: {
-    //           currentTabState: "myapproval-tab",
-    //         },
-    //       });
-    //     } else {
-    //       navigate("/");
-    //     }
-    //   })
-    //   .catch((c) => {
-    //     setLoading(false);
-    //   });
+    useActionInsertDelegateMutation
+      .mutateAsync(data)
+      .then((c) => {
+        setLoading(false);
+        void displayjsx.showSuccess("Scrap Ticket has been delegate.");
+        if (isFromAllRequest) {
+          navigate("/", {
+            state: {
+              currentTabState: "isFromAllRequest",
+            },
+          });
+        } else if (isApproverRequest) {
+          navigate("/", {
+            state: {
+              currentTabState: "isApproverRequest",
+            },
+          });
+        } else {
+          navigate("/");
+        }
+      })
+      .catch((c) => {
+        setLoading(false);
+      });
+  };
+
+  const handleIGAction = async (action: string): Promise<void> => {
+    if (action === "save") {
+      try {
+        await form.validateFields(["DocNumOne"]); // Validate only DocNumOne field
+        await form.validateFields(["DocNumTwo"]);
+
+        const docNumOneValue = form.getFieldValue("DocNumOne") ?? null;
+        const docNumTwoValue = form.getFieldValue("DocNumTwo") ?? null;
+
+        const data = {
+          WorkflowId: currentApproverTask?.workflowId.toString() ?? "0",
+          ScrapId: existingScrapMaster.ScrapId,
+          DocNumOne: docNumOneValue,
+          DocNumTwo: docNumTwoValue,
+          Action: "save",
+        };
+        setLoading(true);
+        useActionIgSaveOrSubmitMutation
+          .mutateAsync(data)
+          .then((res) => {
+            setLoading(false);
+            void displayjsx.showSuccess(
+              "Scrap Ticket has been requested to save."
+            );
+
+            if (isFromAllRequest) {
+              navigate("/", {
+                state: {
+                  currentTabState: "isFromAllRequest",
+                },
+              });
+            } else if (isApproverRequest) {
+              navigate("/", {
+                state: {
+                  currentTabState: "isApproverRequest",
+                },
+              });
+            } else {
+              navigate("/");
+            }
+          })
+          .catch((err) => {
+            setLoading(false);
+          });
+      } catch (error) {}
+    } else if (action === "submit") {
+      try {
+        await form.validateFields(["DocNumOne"]); // Validate only DocNumOne field
+        await form.validateFields(["DocNumTwo"]);
+
+        const docNumOneValue = form.getFieldValue("DocNumOne") ?? null;
+        const docNumTwoValue = form.getFieldValue("DocNumTwo") ?? null;
+
+        const data = {
+          WorkflowId: currentApproverTask?.workflowId.toString() ?? "0",
+          ScrapId: existingScrapMaster.ScrapId,
+          DocNumOne: docNumOneValue,
+          DocNumTwo: docNumTwoValue,
+          Action: "submit",
+        };
+        setLoading(true);
+        useActionIgSaveOrSubmitMutation
+          .mutateAsync(data)
+          .then((res) => {
+            setLoading(false);
+            void displayjsx.showSuccess(
+              "Scrap Ticket has been requested to submit."
+            );
+
+            if (isFromAllRequest) {
+              navigate("/", {
+                state: {
+                  currentTabState: "isFromAllRequest",
+                },
+              });
+            } else if (isApproverRequest) {
+              navigate("/", {
+                state: {
+                  currentTabState: "isApproverRequest",
+                },
+              });
+            } else {
+              navigate("/");
+            }
+          })
+          .catch((err) => {
+            setLoading(false);
+          });
+      } catch (error) {
+        setLoading(false);
+      }
+    }
   };
   //#endregion
 
-  const [activeKey, setActiveKey] = useState("1");
+  const [activeKey, setActiveKey] = useState<string>("1");
 
   const handleTabChange = (key: string) => {
     setActiveKey(key);
@@ -1071,7 +1218,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
               type="primary"
               className="btn btn-primary mb-8"
               onClick={() => onSaveButton()}
-              style={{ marginRight: "10px" }} // Add margin here
+              style={{ marginRight: "10px" }}
               disabled={isViewMode}
             >
               Save
@@ -1108,6 +1255,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           onAskToAmend={handleAskToAmend}
           onPullBack={handlePullBack}
           onDelegate={handleDelegate}
+          onIGAction={handleIGAction}
           currentApproverTask={currentApproverTask}
           existingScrapMaster={existingScrapMaster}
           isFormModified={isEditMode ? true : false}
@@ -1143,13 +1291,17 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           setDeletedSerialNumList={setDeletedSerialNumList}
           deletedSerialFileList={deletedSerialFileList}
           setDeletedSerialFileList={setDeletedSerialFileList}
+          currentApproverTask={currentApproverTask}
+          existingScrapMaster={existingScrapMaster}
+          isApproverRequest={isApproverRequest}
+          docValues={docValues}
         />
       ),
     },
     {
       key: "2",
       label: "Histroy",
-      children: <HistoryTab ScrapId={id?.toString() ?? ""} />,
+      children: <HistoryTab ScrapId={id?.toString() ?? "0"} />,
     },
     {
       key: "3",
@@ -1158,7 +1310,33 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
     },
   ];
 
-  //#endregion
+  // Handle Plant Selection
+  const handlePlantSelect = (plantId: number) => {
+    setSelectedPlant(plantId);
+    setSelectedEmployee(null); // Reset Employee selection when Plant changes
+  };
+
+  // Handle Employee Selection
+  const handleEmployeeSelect = (empId: number) => {
+    setSelectedEmployee(empId);
+  };
+
+  // Confirm Modal Selection
+  const handleModalOk = () => {
+    if (selectedPlant !== -1 && !selectedEmployee) {
+      void displayjsx.showErrorMsg("Employee selection is required!");
+      return;
+    }
+
+    setSubmitFormState({
+      ...submitFormState,
+      SelectedUserId: selectedEmployee,
+      IsNa: selectedPlant === -1 ? true : false,
+    });
+    form.submit(); // Trigger form submit programmatically if "Yes" is clicked
+
+    setIsModalVisible(false);
+  };
 
   //#region Renders
   return (
@@ -1210,6 +1388,57 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           />
         </div>
       </div>
+
+      {/* Modal for Plant & Employee Selection */}
+      <Modal
+        title="Select Plant & Employee"
+        open={isModalVisible}
+        footer={[
+          <Button key="cancel" onClick={() => setIsModalVisible(false)}>
+            Cancel
+          </Button>,
+          <Button key="submit" type="primary" onClick={handleModalOk}>
+            Submit
+          </Button>,
+        ]}
+      >
+        {/* Plant Code Selection */}
+        <div>
+          <label>Plant Code</label>
+          <Select
+            style={{ width: "100%" }}
+            placeholder="Select a Plant Code"
+            value={selectedPlant}
+            onChange={handlePlantSelect}
+          >
+            {plantCodes.map((plant) => (
+              <Option key={plant.PlantCodeId} value={plant.PlantCodeId}>
+                {plant.PlantCode}
+              </Option>
+            ))}
+          </Select>
+        </div>
+
+        {/* Employee Selection - Disabled if "NA" is selected */}
+        <div style={{ marginTop: "15px" }}>
+          <label>Employee</label>
+          <Select
+            style={{ width: "100%" }}
+            placeholder="Select an Employee"
+            value={selectedEmployee}
+            onChange={handleEmployeeSelect}
+            disabled={selectedPlant === -1}
+          >
+            {employees
+              .filter((emp) => emp.PlantCodeId === selectedPlant)
+              .map((emp) => (
+                <Option key={emp.UserId} value={emp.UserId}>
+                  {emp.EmployeeName}
+                </Option>
+              ))}
+          </Select>
+        </div>
+      </Modal>
 
       <Spin spinning={loading} fullscreen />
     </PageLayout>

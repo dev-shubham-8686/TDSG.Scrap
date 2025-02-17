@@ -3,7 +3,13 @@ import { Button, Modal, Input, Form, Select } from "antd";
 import { useLocation, useNavigate } from "react-router-dom";
 import { UserContext } from "../../context/userContext";
 import displayjsx from "../../utils/displayjsx";
-import { useGetAllEmployee } from "../../api/query/getAllEmployee";
+import {
+  IGetAllEmployee,
+  useGetAllEmployee,
+} from "../../api/query/getAllEmployee";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faCircleExclamation } from "@fortawesome/free-solid-svg-icons";
+import { IGetCurrentApproverTask } from "../../api/query/getCurrentApproverTask";
 
 const { Option } = Select;
 
@@ -11,17 +17,19 @@ interface WorkFlowButtonsProps {
   onApprove: (comment: string) => Promise<void>;
   onAskToAmend: (comment: string) => Promise<void>;
   onPullBack: (comment: string) => Promise<void>;
-  currentApproverTask: any;
+  onIGAction: (action: string) => Promise<void>;
+  currentApproverTask?: IGetCurrentApproverTask | null;
   existingScrapMaster: any;
   isFormModified: boolean;
   onDelegate: (userId: string, comment: string) => Promise<void>;
-  isFromAllRequest: any;
+  isFromAllRequest?: boolean | null;
 }
 
 const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
   onApprove,
   onAskToAmend,
   onPullBack,
+  onIGAction,
   currentApproverTask,
   existingScrapMaster,
   isFormModified,
@@ -42,7 +50,7 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
   const user = React.useContext(UserContext);
 
   const [selectedOwner, setSelectedOwner] = React.useState<number | null>(null);
-  const [empData, setEmpData] = React.useState<any[]>([]);
+  const [empData, setEmpData] = React.useState<IGetAllEmployee[]>([]);
   const [empVisibale, setEmpVisibale] = useState(false);
 
   const useGetAllEmployeeMutation = useGetAllEmployee();
@@ -81,8 +89,7 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
 
   React.useEffect(() => {
     setShowWorkflowBtns(
-      currentApproverTask?.workflowId &&
-        currentApproverTask?.workflowId !== 0
+      !!currentApproverTask && currentApproverTask?.workflowId !== 0
     );
   }, [currentApproverTask]);
 
@@ -150,11 +157,50 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
     return "Submit"; // Fallback
   };
 
+  const onSaveButton = (action: string) => {
+    Modal.confirm({
+      title: "Are you sure you want to save the Document Number",
+      icon: (
+        <FontAwesomeIcon
+          icon={faCircleExclamation}
+          style={{ marginRight: "10px", marginTop: "5px" }}
+        />
+      ),
+      okText: "Yes",
+      cancelText: "No",
+      okType: "primary",
+      okButtonProps: { className: "btn btn-primary save-btn" },
+      cancelButtonProps: { className: "btn-outline-primary no-btn" },
+      onOk: async () => {
+        await onIGAction(action);
+      },
+    });
+  };
+
+  const onSubmitButton = (action: string) => {
+    Modal.confirm({
+      title: "Are you sure you want to submit the Document Number?",
+      icon: (
+        <FontAwesomeIcon
+          icon={faCircleExclamation}
+          style={{ marginRight: "10px", marginTop: "5px" }}
+        />
+      ),
+      okText: "Yes",
+      cancelText: "No",
+      okType: "primary",
+      okButtonProps: { className: "btn btn-primary save-btn" },
+      cancelButtonProps: { className: "btn-outline-primary no-btn" },
+      onOk: async () => {
+        await onIGAction(action);
+      },
+    });
+  };
+  console.log(currentApproverTask);
   return (
     <>
       {existingScrapMaster?.Status == "InReview" &&
-        //user?.isAdmin
-        false &&
+        user?.isAdmin &&
         isFromAllRequest && (
           <Button
             type="primary"
@@ -168,7 +214,10 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
           </Button>
         )}
       {/* Action Buttons */}
-      {showWorkflowBtns && approverRequest ? (
+      {showWorkflowBtns &&
+      approverRequest &&
+      currentApproverTask?.seqNumber != 2 &&
+      currentApproverTask?.seqNumber != 5 ? (
         <>
           <Button
             color="primary"
@@ -194,13 +243,42 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
         </>
       ) : null}
 
+      {showWorkflowBtns &&
+      approverRequest &&
+      (currentApproverTask?.seqNumber == 2 ||
+        currentApproverTask?.seqNumber == 5) ? (
+        <>
+          <Button
+            color="primary"
+            variant="solid"
+            onClick={() => {
+              isFormModified && onSaveButton("save");
+            }}
+            style={{ marginRight: "10px" }}
+          >
+            Save
+          </Button>
+          <Button
+            color="primary"
+            variant="solid"
+            onClick={() => {
+              isFormModified && onSubmitButton("submit");
+            }}
+            style={{ marginRight: "10px" }}
+          >
+            Submit
+          </Button>
+        </>
+      ) : null}
+
       {existingScrapMaster?.IsSubmit &&
       existingScrapMaster?.Status !== "UnderAmendment" &&
       existingScrapMaster?.Status !== "Closed" &&
       existingScrapMaster?.Status !== "Completed" &&
       existingScrapMaster?.Status !== "Approved" &&
       user?.employeeId === existingScrapMaster?.UserId &&
-      existingScrapMaster?.SeqNumber < 3 ? (
+      existingScrapMaster?.SeqNumber < 5 &&
+      !isApproverRequest ? (
         <Button
           color="primary"
           variant="solid"

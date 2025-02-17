@@ -2,14 +2,14 @@ import { useMutation } from "@tanstack/react-query";
 import http from "../http";
 import { API_URL } from "../URLS";
 
-export interface IResGetAllEmployee{
-  Data: IGetAllEmployee[]
+export interface IResGetAllEmployee {
+  Data: IGetAllEmployee[];
 }
 
 export interface IGetAllEmployee {
-  EmployeeID : number
-  EmployeeName?: string | null
-  Email?: string | null
+  EmployeeID: number;
+  EmployeeName?: string | null;
+  Email?: string | null;
 }
 
 export const getAllEmployee = () => {

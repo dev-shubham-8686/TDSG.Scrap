@@ -59,3 +59,16 @@ export interface SerialNumMasterModel {
 export interface DeleteSerialFileModel {
   ScrapDetailsAttachmentId?: string;
 }
+
+export interface ISubmitFormState {
+  IsSubmit?: boolean | null;
+  IsAmendReSubmitTask?: boolean | null;
+  SeqNumber?: number | null;
+  SelectedUserId?: number | null;
+  IsNa?: boolean | null;
+}
+
+export interface IDocValues {
+  DocNumOne?: string | null;
+  DocNumTwo?: string | null;
+}

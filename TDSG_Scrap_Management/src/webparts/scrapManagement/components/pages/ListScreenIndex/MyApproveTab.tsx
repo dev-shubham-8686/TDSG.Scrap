@@ -3,7 +3,7 @@ import Table from "../../table";
 import { API_URL } from "../../../api/URLS";
 import { Button } from "antd";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faEdit, faEye, faTrash } from "@fortawesome/free-solid-svg-icons";
+import { faEye } from "@fortawesome/free-solid-svg-icons";
 import { ColumnsType } from "antd/es/table";
 import { STATUS_COLOUR_CLASS } from "../../../GLOBAL_CONSTANT";
 import { displayRequestStatus } from "../../../utils/utility";
@@ -17,14 +17,6 @@ const MyApproveTab: React.FC = () => {
 
   const handleView = (id: string): void => {
     navigate(`/form/view/${id}`, {
-      state: {
-        isApproverRequest: true,
-      },
-    });
-  };
-
-  const handleEdit = (id: string): void => {
-    navigate(`/form/edit/${id}`, {
       state: {
         isApproverRequest: true,
       },
@@ -144,26 +136,13 @@ const MyApproveTab: React.FC = () => {
             icon={<FontAwesomeIcon title="View" icon={faEye} />}
             onClick={() => handleView(record.ScrapId)}
           />
-
-          <Button
-            title="Edit"
-            className="action-btn"
-            icon={<FontAwesomeIcon title="Edit" icon={faEdit} />}
-            onClick={() => handleEdit(record.ScrapId)}
-          />
-
-          <Button
-            title="Delete"
-            className="action-btn"
-            icon={<FontAwesomeIcon title="Delete" icon={faTrash} />}
-          />
         </span>
       ),
     },
   ];
   return (
     <div>
-      <Table url={API_URL.GetScrapMasterList} columns={columns} excelType="2"/>
+      <Table url={API_URL.GetScrapMasterApproverList} columns={columns} excelType="2" />
     </div>
   );
 };

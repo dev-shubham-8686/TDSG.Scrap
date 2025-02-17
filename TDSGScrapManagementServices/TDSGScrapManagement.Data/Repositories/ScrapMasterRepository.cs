@@ -1,11 +1,15 @@
-﻿using ClosedXML.Excel;
+﻿using Azure.Core;
+using ClosedXML.Excel;
 using DocumentFormat.OpenXml.Bibliography;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using DocumentFormat.OpenXml.Office2010.ExcelAc;
+using DocumentFormat.OpenXml.Office2016.Excel;
 using DocumentFormat.OpenXml.Spreadsheet;
 using DocumentFormat.OpenXml.Vml.Spreadsheet;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using OfficeOpenXml.Style;
+using OfficeOpenXml;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -44,7 +48,7 @@ namespace TDSGScrapManagement.Data.Repositories
 
         #region CRUD
 
-        public async Task<string> GetScrapMasterListByUser(int createdBy, int skip, int take, string order, string orderBy, string searchColumn, string searchValue, string DivisionID, string DepartmentID)
+        public async Task<string> GetScrapMasterListByUser(int createdBy, int skip, int take, string order, string orderBy, string searchColumn, string searchValue, string divisionID, string departmentID)
         {
             using (var connection = new SqlConnection(_connectionString))
             {
@@ -59,8 +63,8 @@ namespace TDSGScrapManagement.Data.Repositories
                 command.Parameters.AddWithValue("@orderBy", orderBy);
                 command.Parameters.AddWithValue("@searchColumn", searchColumn);
                 command.Parameters.AddWithValue("@searchValue", searchValue);
-                command.Parameters.AddWithValue("@DivisionID", DivisionID);
-                command.Parameters.AddWithValue("@DepartmentID", DepartmentID);
+                command.Parameters.AddWithValue("@DivisionID", divisionID);
+                command.Parameters.AddWithValue("@DepartmentID", departmentID);
 
                 await connection.OpenAsync();
                 var jsonResult = await command.ExecuteScalarAsync();
@@ -69,7 +73,7 @@ namespace TDSGScrapManagement.Data.Repositories
             }
         }
 
-        public async Task<string> GetScrapMasterList(int createdBy, int skip, int take, string order, string orderBy, string searchColumn, string searchValue, string DivisionID, string DepartmentID)
+        public async Task<string> GetScrapMasterList(int createdBy, int skip, int take, string order, string orderBy, string searchColumn, string searchValue, string divisionID, string departmentID)
         {
             using (var connection = new SqlConnection(_connectionString))
             {
@@ -84,8 +88,33 @@ namespace TDSGScrapManagement.Data.Repositories
                 command.Parameters.AddWithValue("@orderBy", orderBy);
                 command.Parameters.AddWithValue("@searchColumn", searchColumn);
                 command.Parameters.AddWithValue("@searchValue", searchValue);
-                command.Parameters.AddWithValue("@DivisionID", DivisionID);
-                command.Parameters.AddWithValue("@DepartmentID", DepartmentID);
+                command.Parameters.AddWithValue("@DivisionID", divisionID);
+                command.Parameters.AddWithValue("@DepartmentID", departmentID);
+
+                await connection.OpenAsync();
+                var jsonResult = await command.ExecuteScalarAsync();
+
+                return Convert.ToString(jsonResult);
+            }
+        }
+
+        public async Task<string> GetScrapMasterApproverList(int employeeId, int skip, int take, string order, string orderBy, string searchColumn, string searchValue, string divisionID, string departmentID)
+        {
+            using (var connection = new SqlConnection(_connectionString))
+            {
+                var command = new SqlCommand("SPP_GetScrapMasterApproverList", connection)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
+                command.Parameters.AddWithValue("@employeeId", employeeId);
+                command.Parameters.AddWithValue("@skip", skip);
+                command.Parameters.AddWithValue("@take", take);
+                command.Parameters.AddWithValue("@order", order);
+                command.Parameters.AddWithValue("@orderBy", orderBy);
+                command.Parameters.AddWithValue("@searchColumn", searchColumn);
+                command.Parameters.AddWithValue("@searchValue", searchValue);
+                command.Parameters.AddWithValue("@DivisionID", divisionID);
+                command.Parameters.AddWithValue("@DepartmentID", departmentID);
 
                 await connection.OpenAsync();
                 var jsonResult = await command.ExecuteScalarAsync();
@@ -123,6 +152,8 @@ namespace TDSGScrapManagement.Data.Repositories
                 vWScrapmaster.ScrapTicketNo = findScrapMaster.ScrapTicketNo;
                 vWScrapmaster.UserId = findScrapMaster.CreatedBy;
                 vWScrapmaster.Status = findScrapMaster.Status;
+                vWScrapmaster.DocNumOne = findScrapMaster.DocNumOne;
+                vWScrapmaster.DocNumTwo = findScrapMaster.DocNumTwo;
 
                 var findEmp = await _masterContext.EmployeeMasters.Where(x => x.EmployeeID == findScrapMaster.CreatedBy).Select(c => new { c.EmployeeName, c.DepartmentID }).SingleOrDefaultAsync();
 
@@ -137,7 +168,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 vWScrapmaster.DivisionId = findDept?.DivisionID;
 
                 int? seqNum = await _context.WorkflowMasters.Where(x => x.FormId == ScrapId && x.IsActive == true && x.Status == ApprovalTaskStatus.Approved.ToString())
-                                            .OrderByDescending(x => x.CreatedAt).Select(x => x.SequenceNo).FirstOrDefaultAsync();
+                                            .OrderByDescending(x => x.WorkflowId).Select(x => x.SequenceNo).FirstOrDefaultAsync();
 
                 vWScrapmaster.SeqNumber = seqNum;
 
@@ -249,6 +280,7 @@ namespace TDSGScrapManagement.Data.Repositories
                             int totalSerialsCount = 0; // Track total serials for validation
                             var serialsFromFiles = new HashSet<string>();
                             var description = srpDetailDto.Description; // Get description
+                           
 
                             if (srpDetailDto.ScrapMasterDetailsAttachmentAdds != null && srpDetailDto.ScrapMasterDetailsAttachmentAdds.Count > 0)
                             {
@@ -312,6 +344,7 @@ namespace TDSGScrapManagement.Data.Repositories
                             int totalSerialsCount = 0; // Track total serials for validation
                             var serialsFromFiles = new HashSet<string>();
                             var description = srpDetailDto.Description; // Get description
+                            bool isNewScrapDetail = srpDetailDto.ScrapId > 0;
 
                             if (srpDetailDto.ScrapMasterDetailsAttachmentAdds != null && srpDetailDto.ScrapMasterDetailsAttachmentAdds.Count > 0)
                             {
@@ -322,7 +355,9 @@ namespace TDSGScrapManagement.Data.Repositories
 
                                 if (serialNewFile != null)
                                 {
-                                   
+                                    #region NewFile Upload
+
+
                                     var serialFile = serialNewFile;
 
                                     if (!string.IsNullOrEmpty(serialFile.FileBaseString))
@@ -345,9 +380,13 @@ namespace TDSGScrapManagement.Data.Repositories
 
                                     
                                     totalSerialsCount += serialsFromFiles.Count;
+
+                                    #endregion
                                 }
                                 else
                                 {
+                                    #region ExstingFile
+
                                     var serialExistingFile = srpDetailDto.ScrapMasterDetailsAttachmentAdds.Where(c => c.ScrapDetailsAttachmentId > 0).FirstOrDefault();
 
                                     if (serialExistingFile != null)
@@ -372,6 +411,7 @@ namespace TDSGScrapManagement.Data.Repositories
                                         }
                                     }
 
+                                    #endregion
                                 }
 
 
@@ -379,10 +419,35 @@ namespace TDSGScrapManagement.Data.Repositories
 
                             if (!IsUploadFile)
                             {
-                                var chkScrapMasterdetails = await _context.ScrapMasterDetails.FindAsync(srpDetailDto.ScrapDetailsId);
-                                if(chkScrapMasterdetails != null)
+
+                               if(isNewScrapDetail == true)
                                 {
-                                    if(chkScrapMasterdetails.IsFileUpload == true)
+                                    #region NewSerial Entry
+
+                                    if (srpDetailDto.SerialNumMasterAdds != null && srpDetailDto.SerialNumMasterAdds.Count > 0)
+                                    {
+
+                                        foreach (var manualSerial in srpDetailDto.SerialNumMasterAdds)
+                                        {
+                                            if (allSerialNumbers.Contains(manualSerial.SerialNumText))
+                                            {
+                                                return $"Duplicate serial number '{manualSerial.SerialNumText}' found in manually added serials for '{description}'.";
+                                            }
+                                            allSerialNumbers.Add(manualSerial.SerialNumText);
+                                        }
+                                        totalSerialsCount += srpDetailDto.SerialNumMasterAdds.Count;
+                                    }
+
+                                    #endregion
+
+                                }
+                                else if(isNewScrapDetail == false)
+                                {
+                                    #region OldSerial Entry
+
+                                    var chkScrapMasterdetails = await _context.ScrapMasterDetails.FindAsync(srpDetailDto.ScrapDetailsId);
+
+                                    if (chkScrapMasterdetails != null && chkScrapMasterdetails.IsFileUpload == true)
                                     {
 
                                     }
@@ -390,6 +455,7 @@ namespace TDSGScrapManagement.Data.Repositories
                                     {
                                         if (srpDetailDto.SerialNumMasterAdds != null && srpDetailDto.SerialNumMasterAdds.Count > 0)
                                         {
+
                                             foreach (var manualSerial in srpDetailDto.SerialNumMasterAdds)
                                             {
                                                 if (allSerialNumbers.Contains(manualSerial.SerialNumText))
@@ -401,8 +467,34 @@ namespace TDSGScrapManagement.Data.Repositories
                                             totalSerialsCount += srpDetailDto.SerialNumMasterAdds.Count;
                                         }
                                     }
+
+                                    #endregion
                                 }
-                                
+
+                                //var chkScrapMasterdetails = await _context.ScrapMasterDetails.FindAsync(srpDetailDto.ScrapDetailsId);
+
+                                //if (srpDetailDto.SerialNumMasterAdds != null && srpDetailDto.SerialNumMasterAdds.Count > 0)
+                                //{
+                                //            if (chkScrapMasterdetails != null && chkScrapMasterdetails.IsFileUpload == true)
+                                //            {
+
+                                //            }
+                                //            else
+                                //            {
+                                //                foreach (var manualSerial in srpDetailDto.SerialNumMasterAdds)
+                                //                {
+                                //                    if (allSerialNumbers.Contains(manualSerial.SerialNumText))
+                                //                    {
+                                //                        return $"Duplicate serial number '{manualSerial.SerialNumText}' found in manually added serials for '{description}'.";
+                                //                    }
+                                //                    allSerialNumbers.Add(manualSerial.SerialNumText);
+                                //                }
+                                //                totalSerialsCount += srpDetailDto.SerialNumMasterAdds.Count;
+                                //            }
+
+
+                                //}
+
                             }
 
                             // Validate total serials count matches quantity
@@ -1467,7 +1559,7 @@ namespace TDSGScrapManagement.Data.Repositories
                     await _context.SaveChangesAsync();
 
                     //-> call approveMatrix
-                    await ScrapApproverMatrix(userId, userId, selectedUserId, IsNa);
+                    await ScrapApproverMatrix(userId, formId, selectedUserId, IsNa);
 
                     await InsertHistoryData(formId, FormType.ScrapMenagement.ToString(), "Requestor", "ReSubmit the Form", ApprovalTaskStatus.InReview.ToString(), userId, HistoryAction.ReSubmitted.ToString(), 0);
                     
@@ -1640,8 +1732,8 @@ namespace TDSGScrapManagement.Data.Repositories
                         var applyFirstApprove = approverTaskDetails.Where(c => c.SequenceNo == 1).FirstOrDefault();
                         if (applyFirstApprove != null)
                         {
-                            applyFirstApprove.DisplayName = "NA";
-                            applyFirstApprove.Role = "NA";
+                            //applyFirstApprove.DisplayName = "NA";
+                            //applyFirstApprove.Role = "NA";
                             applyFirstApprove.Status = ApprovalTaskStatus.Approved.ToString();
                             applyFirstApprove.UpdatedAt = DateTime.Now;
                             applyFirstApprove.UpdatedBy = userId;
@@ -1711,7 +1803,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 if(chkIsNa != null && chkUserInIgMember != null)
                 {
                     data.workflowId = chkIsNa.WorkflowId;
-                    data.userId = userId;
+                    data.userId = chkIsNa.AssignedToUserId ?? userId; //When user assign from deleget so take assign user otherwise take from IG team
                     data.status = chkIsNa.Status;
                     data.seqNumber = chkIsNa.SequenceNo;
                     data.isSubstitute = chkIsNa.IsSubstitute;
@@ -1790,6 +1882,72 @@ namespace TDSGScrapManagement.Data.Repositories
             return selection;
         }
 
+        public async Task<bool> IgSaveOrSubmitAction(IgActionDto IgAction)
+        {
+            try
+            {
+                var getScrapMaster = await _context.ScrapMaster.FindAsync(IgAction.ScrapId);
+
+                var getWorkflow = await _context.WorkflowMasters.FindAsync(IgAction.WorkflowId);
+
+                if(getScrapMaster == null)
+                {
+                    return false;
+                }
+
+                if(IgAction.Action == "save" && getWorkflow != null)
+                {
+                    getScrapMaster.DocNumOne = IgAction.DocNumOne ?? null;
+                    getScrapMaster.DocNumTwo = IgAction.DocNumTwo ?? null;
+
+                    string comment = "";
+
+                    if(getWorkflow.SequenceNo == 2)
+                    {
+                        comment =  "Document Number:" + IgAction.DocNumOne;
+                    }
+                    else if(getWorkflow.SequenceNo == 5)
+                    {
+                        comment = "Document Number:" + IgAction.DocNumTwo;
+                    }
+
+                    await _context.SaveChangesAsync();
+
+                    await InsertHistoryData(IgAction.ScrapId ?? 0, FormType.ScrapMenagement.ToString(), "IG", comment, ApprovalTaskStatus.InReview.ToString(), IgAction.UserId ?? 0, HistoryAction.Draft.ToString(), 0);
+
+                    return true;
+                }
+                else if(IgAction.Action == "submit" && getWorkflow != null)
+                {
+                    getScrapMaster.DocNumOne = IgAction.DocNumOne ?? null;
+                    getScrapMaster.DocNumTwo = IgAction.DocNumTwo ?? null;
+
+                    string comment = "";
+
+                    if (getWorkflow.SequenceNo == 2)
+                    {
+                        comment = "Document Number:" + IgAction.DocNumOne;
+                    }
+                    else if (getWorkflow.SequenceNo == 5)
+                    {
+                        comment = "Document Number:" + IgAction.DocNumTwo;
+                    }
+
+                    await UpdateApproveAskToAmend(IgAction.WorkflowId ?? 0, IgAction.UserId ?? 0, ApprovalStatus.Approved, comment, IgAction.ScrapId ?? 0);
+
+                    await _context.SaveChangesAsync();
+                    return true;
+                }
+
+            }
+            catch(Exception ex)
+            {
+
+            }
+
+            return false;
+        }
+
         public IQueryable<EmployeeMasterView> GetAllEmployee()
         {
 
@@ -1801,6 +1959,183 @@ namespace TDSGScrapManagement.Data.Repositories
                                                EmployeeName = x.EmployeeName
                                            });
             return res;
+        }
+
+        public QcMemberMasterViewModel GetQcMembers()
+        {
+            var result = new QcMemberMasterViewModel();
+
+            List<PlantSelection> plantCodes = _context.PlantCodeMasters.Where(c => c.IsDeleted == false).Select(c => new PlantSelection
+            {
+                PlantCodeId = c.PlantCodeId,
+                PlantCode = c.PlantCode
+            }).ToList();
+
+            plantCodes.Add(new PlantSelection { PlantCode = "NA", PlantCodeId = -1 });
+
+            List<QcMemberMasterView> qcMembers = _context.QcMemberMasterViews.Where(c => c.IsActive == true).ToList();
+
+            result.PlantCodes = plantCodes;
+            result.QcMemberMasterViews = qcMembers;
+
+            return result;
+        }
+        #endregion
+
+        #region Insert Delegate
+        public async Task<bool> InsertDelegate(ScrapDelegateUser delegateUser)
+        {
+            try
+            {
+                var getApprover = await _context.WorkflowMasters.Where(
+                x =>
+                    ((x.AssignedToUserId == delegateUser.ActiveUserId && x.DelegateUserId == 0)
+                    || (x.DelegateUserId == delegateUser.ActiveUserId && x.DelegateUserId != 0)) &&
+                    x.FormId == delegateUser.FormId && x.IsActive == true).FirstOrDefaultAsync();
+
+                if(getApprover != null)
+                {
+                    getApprover.DelegateUserId = delegateUser.DelegateUserId;
+                    getApprover.DelegateBy = delegateUser.UserId;
+                    getApprover.DelegateOn = DateTime.Now;
+                    await _context.SaveChangesAsync();
+
+                    var existingScrapDelegate = _context.DelegateMasters.Where(x => x.FormId == delegateUser.FormId && x.FormName == FormType.ScrapMenagement.ToString()).FirstOrDefault();
+
+                    if (existingScrapDelegate != null)
+                    {
+
+                        existingScrapDelegate.DelegateUserId = delegateUser.DelegateUserId;
+                        existingScrapDelegate.UpdatedAt = DateTime.Now;
+                        existingScrapDelegate.UpdatedBy = delegateUser.UserId;
+                    }
+                    else
+                    {
+                        var scrapDelegate = new DelegateMaster();
+                        scrapDelegate.FormId = delegateUser.FormId;
+                        scrapDelegate.FormName = FormType.ScrapMenagement.ToString();
+                        scrapDelegate.UserId = delegateUser.ActiveUserId;
+                        scrapDelegate.DelegateUserId = delegateUser.DelegateUserId;
+                        scrapDelegate.CreatedAt = DateTime.Now;
+                        scrapDelegate.CreatedBy = delegateUser.UserId;
+                        await _context.DelegateMasters.AddAsync(scrapDelegate);
+                       
+                    }
+                    await _context.SaveChangesAsync();
+                    await InsertHistoryData(delegateUser.FormId, FormType.ScrapMenagement.ToString(), "TDSG Admin", delegateUser.Comments ?? "", ApprovalTaskStatus.InReview.ToString(), delegateUser.UserId ?? 0, HistoryAction.Delegate.ToString(), 0);
+
+                    //-> Send notification
+
+                    return true;
+                }
+            }
+            catch(Exception ex)
+            {
+            }
+
+
+            return false;
+        }
+
+        #endregion
+
+        #region Export To Excel And Pdf
+
+        public async Task<string> ExportToExcelSingle(int scrapId)
+        {
+            try
+            {
+                // Define the column headers
+                string[] headers = new string[]
+                {
+                "Date", "Requestor", "Department", "Division", "Plant", "Storage location",
+                "Material type", "Request Number", "Request Status", "Movement type",
+                "Category", "Material code", "Material Number", "UOM", "Quantity",
+                "Value", "GL code", "Cost Center", "Serial Number",
+                "Re-use Serial Number", "RM re-use"
+                };
+
+                // Sample Data
+                var sampleData = new List<object[]>
+            {
+                new object[] { DateTime.Now.ToShortDateString(), "John Doe", "IT", "HQ", "Plant A", "Location 1", "Metal", "REQ-001", "Approved", "Inbound", "Category A", "M001", "MAT-123", "PCS", 100, 5000, "GL-123", "CC-456", "SN-789", "RSN-321", "RM-567" },
+                new object[] { DateTime.Now.ToShortDateString(), "Jane Smith", "Finance", "East", "Plant B", "Location 2", "Plastic", "REQ-002", "Pending", "Outbound", "Category B", "M002", "MAT-456", "KG", 200, 10000, "GL-789", "CC-789", "SN-123", "RSN-654", "RM-890" }
+            };
+
+                using (var package = new ExcelPackage())
+                {
+                    var worksheet = package.Workbook.Worksheets.Add("Scrap Data");
+
+                    // Set header style
+                    using (var range = worksheet.Cells["A1:U1"])
+                    {
+                        range.Style.Font.Bold = true;
+                        range.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        range.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.LightGray);
+                        range.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                    }
+
+                    // Write headers
+                    for (int i = 0; i < headers.Length; i++)
+                    {
+                        worksheet.Cells[1, i + 1].Value = headers[i];
+                    }
+
+                    // Write data rows
+                    for (int row = 0; row < sampleData.Count; row++)
+                    {
+                        for (int col = 0; col < sampleData[row].Length; col++)
+                        {
+                            worksheet.Cells[row + 2, col + 1].Value = sampleData[row][col];
+                        }
+                    }
+
+                    // Auto-fit columns
+                    worksheet.Cells[worksheet.Dimension.Address].AutoFitColumns();
+
+                    var excelBytes = package.GetAsByteArray();
+
+                    string base64String = Convert.ToBase64String(excelBytes);
+
+                    return base64String;
+                }
+
+
+            }
+            catch(Exception ex)
+            {
+
+            }
+
+            return null;
+        }
+
+        public async Task<bool> ExportToExcelWithDateRange(DateTime fromDate, DateTime toDate, int employeeId, int type)
+        {
+            return false;
+        }
+
+        public async Task<bool> ExportToPdf()
+        {
+            return false;
+        }
+
+        private static readonly Dictionary<string, string> ColumnHeaderMapping = new Dictionary<string, string>
+        {
+            {"RequestedDate", "Requested Date" },
+            {"CTINumber","Request No" },
+            {"HasAttachments","Attachment" },
+            {"TargetClosureDate","Target Closure Date" },
+            {"EquipmentNames","Equipment" },
+            {"CurrentApprover", "Current Approver" }
+        };
+
+        private string CapitalizeFirstLetter(string input)
+        {
+            if (string.IsNullOrEmpty(input))
+                return input;
+
+            return char.ToUpper(input[0]) + input.Substring(1);
         }
         #endregion
     }

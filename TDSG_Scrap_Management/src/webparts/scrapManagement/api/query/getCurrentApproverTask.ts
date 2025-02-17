@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import http from "../http";
 import { API_URL } from "../URLS";
 
-export interface IGetCurrentApproverTask{
+export interface IGetCurrentApproverTask {
   workflowId: number;
   userId?: string | null;
   status?: string | null;
@@ -12,7 +12,7 @@ export interface IGetCurrentApproverTask{
 }
 
 export interface IResGetCurrentApproverTask {
-  Data: any
+  Data: any;
 }
 
 export const getCurrentApproverTask = (scrapId: string) => {

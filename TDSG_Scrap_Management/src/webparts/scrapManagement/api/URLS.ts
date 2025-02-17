@@ -12,7 +12,8 @@ export const API_URL = {
   ScrapMasterDelete: "/api/ScrapMaster/ScrapMasterDelete",
   UpdateApproveAskToAmend: "/api/ScrapMaster/UpdateApproveAskToAmend",
   PullBackRequest: "/api/ScrapMaster/PullBackRequest",
-
+  IgSaveOrSubmitAction: "/api/ScrapMaster/IgSaveOrSubmitAction",
+  InsertDelegate: "/api/ScrapMaster/InsertDelegate",
 
   AppMaster_Get: "/api/AppMaster/Get",
   GetDepartment: "/api/ScrapMaster/GetDepartment",
@@ -26,5 +27,10 @@ export const API_URL = {
   GetCurrentApproverTask: "/api/ScrapMaster/GetCurrentApproverTask",
   GetScrapHistroyData: "/api/ScrapMaster/GetScrapHistroyData",
   WorkflowPlQcNaSelection: "/api/ScrapMaster/WorkflowPlQcNaSelection",
-  GetAllEmployee: "api/ScrapMaster/GetAllEmployee"
+  GetAllEmployee: "/api/ScrapMaster/GetAllEmployee",
+  GetScrapMasterApproverList: "/api/ScrapMaster/GetScrapMasterApproverList",
+  GetQcMembers: "/api/ScrapMaster/GetQcMembers",
+  ExportToExcelWithDateRange: "/api/ScrapMaster/ExportToExcelWithDateRange",
+  ExportToExcelSingle: "/api/ScrapMaster/ExportToExcelSingle",
+  ExportToPdf: "/api/ScrapMaster/ExportToPdf"
 };

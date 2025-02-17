@@ -5,15 +5,18 @@ using System.Text;
 using System.Threading.Tasks;
 using TDSGScrapManagement.Model.Common;
 using TDSGScrapManagement.Model.Create;
+using TDSGScrapManagement.Model.Models;
 using TDSGScrapManagement.Model.View;
 
 namespace TDSGScrapManagement.BusinessLogic.IService
 {
     public interface IScrapMasterService
     {
-        Task<string> GetScrapMasterListByUser(int createdBy, int skip, int take, string order, string orderBy, string searchColumn, string searchValue, string DivisionID, string DepartmentID);
+        Task<string> GetScrapMasterListByUser(int createdBy, int skip, int take, string order, string orderBy, string searchColumn, string searchValue, string divisionID, string departmentID);
 
-        Task<string> GetScrapMasterList(int createdBy, int skip, int take, string order, string orderBy, string searchColumn, string searchValue, string DivisionID, string DepartmentID);
+        Task<string> GetScrapMasterList(int createdBy, int skip, int take, string order, string orderBy, string searchColumn, string searchValue, string divisionID, string departmentID);
+
+        Task<string> GetScrapMasterApproverList(int employeeId, int skip, int take, string order, string orderBy, string searchColumn, string searchValue, string divisionID, string departmentID);
 
         Task<ScrapMasterViewModel> GetScrapMasterById(int ScrapId);
 
@@ -54,6 +57,12 @@ namespace TDSGScrapManagement.BusinessLogic.IService
         List<WorkflowPlQcNaSelViewModel> WorkflowPlQcNaSelection();
 
         IQueryable<EmployeeMasterView> GetAllEmployee();
+
+        Task<bool> IgSaveOrSubmitAction(IgActionDto IgAction);
+
+        Task<bool> InsertDelegate(ScrapDelegateUser delegateUser);
+
+        QcMemberMasterViewModel GetQcMembers();
 
     }
 }

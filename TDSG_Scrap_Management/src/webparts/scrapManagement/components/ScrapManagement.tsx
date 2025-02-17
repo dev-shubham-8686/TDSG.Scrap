@@ -22,6 +22,19 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
 });
 
+document.addEventListener('copy', (e) => {
+  if (typeof window !== "undefined" && window !== null) {
+    const selection = window.getSelection()?.toString().trim() || ''; 
+    // Default to an empty string if selection is undefined
+
+    // Check if clipboardData is not null before using it
+    if (e.clipboardData) {
+      e.clipboardData.setData('text/plain', selection);
+      e.preventDefault();
+    }
+  }
+});
+
 const masterRoutes = [
   { path: "/masterlist/category", element: <CategoryMasterPage /> },
   { path: "/masterlist/subcategory", element: <SubCategoryMasterPage /> },

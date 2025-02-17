@@ -80,6 +80,12 @@ public partial class TDSGScrapManagementDbContext : DbContext
 
     public virtual DbSet<IgMemberMaster> IgMemberMasters { get; set; }
 
+    public virtual DbSet<DelegateMaster> DelegateMasters { get; set; }
+
+    public virtual DbSet<QcMemberMaster> QcMemberMasters { get; set; }
+
+    public virtual DbSet<QcMemberMasterView> QcMemberMasterViews { get; set; }
+
     public async Task CallScrapApproverMatrix(int userId, int scrapId, int? selectedUserId, bool? IsNa)
     {
         var userIdParam = new Microsoft.Data.SqlClient.SqlParameter("@UserId", userId);

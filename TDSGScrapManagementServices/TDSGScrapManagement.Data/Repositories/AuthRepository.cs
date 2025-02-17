@@ -58,7 +58,7 @@ namespace TDSGScrapManagement.Data.Repositories
                             {
                                 RoleId = roleMaster.RoleId,
                                 RoleName = roleMaster.RoleName,
-                                RoleCode = roleMaster.RoleCode
+                                RoleCode = roleMaster.RoleCode,
                             }).FirstOrDefault();
 
                 if (role == null)
@@ -81,6 +81,8 @@ namespace TDSGScrapManagement.Data.Repositories
                 {
                     return null;
                 }
+
+                var memberOfIG = _sprocRepository.IgMemberMasters.Where(c => c.UserId == employee.EmployeeID && c.IsActive == true).FirstOrDefault();
 
                 var key = _configuration.GetValue<string>("JwtConfig:Key");
                 var keyBytes = Encoding.UTF8.GetBytes(key);
@@ -112,7 +114,9 @@ namespace TDSGScrapManagement.Data.Repositories
                     EmployeeDepartment = empDeptData.DepartmentName,
                     EmployeeDivision = empDeptData.DivisionName,
                     DepartmentId = empDeptData.DepartmentId,
-                    DivisionId = empDeptData.DivisionId
+                    DivisionId = empDeptData.DivisionId,
+                    IsAdmin = role.RoleCode == "admin" ? true : false,
+                    IsFromIGTeam = (memberOfIG != null && memberOfIG.Id > 0) ? true : false
                 };
 
             }

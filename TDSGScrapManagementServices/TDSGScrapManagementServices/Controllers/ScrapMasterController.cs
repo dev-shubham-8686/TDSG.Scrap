@@ -47,6 +47,32 @@ namespace TDSGScrapManagementServices.Controllers
             
         }
 
+        [HttpGet("GetScrapMasterApproverList")]
+        public async Task<IActionResult> GetScrapMasterApproverList(int employeeId, int skip, int take, string order = "", string orderBy = "",
+            string searchColumn = "", string searchValue = "", string divisionID = "", string departmentID = "")
+        {
+            try
+            {
+                var getUserId = GetUserId();
+
+                var response = new ResponseModel();
+
+                var data = await _scrapMasterService.GetScrapMasterApproverList(getUserId, skip, take, order, orderBy, searchColumn, searchValue, divisionID, departmentID);
+
+                response.Data = data;
+
+                response.Message = ApiMessages.FetchSuccess;
+
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+
+
+        }
+
         [HttpGet("GetScrapMasterList")]
         public async Task<IActionResult> GetScrapMasterList(int createdBy, int skip, int take, string order = "", string orderBy = "",
             string searchColumn = "", string searchValue = "", string divisionID = "", string departmentID = "")
@@ -537,6 +563,78 @@ namespace TDSGScrapManagementServices.Controllers
                 var empList = _scrapMasterService.GetAllEmployee().ToList();
 
                 response.Data = empList;
+
+                response.Message = ApiMessages.FetchSuccess;
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+        }
+
+        [HttpPost("IgSaveOrSubmitAction")]
+        public async Task<IActionResult> IgSaveOrSubmitAction(IgActionDto igAction)
+        {
+
+            try
+            {
+                var userId = GetUserId();
+                igAction.UserId = userId;
+
+                var response = new ResponseModel();
+
+                var workflowAction = await _scrapMasterService.IgSaveOrSubmitAction(igAction);
+
+                response.Data = workflowAction;
+
+                response.Message = ApiMessages.UpdateSuccess;
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+        }
+
+        [HttpPost("InsertDelegate")]
+        public async Task<IActionResult> InsertDelegate(ScrapDelegateUser delegateUser)
+        {
+
+            try
+            {
+                var userId = GetUserId();
+                delegateUser.UserId = userId;
+
+                var response = new ResponseModel();
+
+                var workflowAction = await _scrapMasterService.InsertDelegate(delegateUser);
+
+                response.Data = workflowAction;
+
+                response.Message = ApiMessages.UpdateSuccess;
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+        }
+
+        [AllowAnonymous]
+        [HttpGet("GetQcMembers")]
+        public IActionResult GetQcMembers()
+        {
+            try
+            {
+                var response = new ResponseModel();
+
+                var qcList = _scrapMasterService.GetQcMembers();
+
+                response.Data = qcList;
 
                 response.Message = ApiMessages.FetchSuccess;
 

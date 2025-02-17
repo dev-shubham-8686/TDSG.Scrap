@@ -12,6 +12,7 @@ import {
   Spin,
   InputNumber,
   Modal,
+  FormInstance,
 } from "antd";
 import { UploadOutlined } from "@ant-design/icons";
 const { Option } = Select;
@@ -41,24 +42,26 @@ import { getBase64 } from "../../../api/utility/utility";
 import { useGetSerialNumByScrapDetailsId } from "../../../api/query/getSerialNumByScrapDetailsId";
 import {
   DeleteSerialFileModel,
+  IDocValues,
   SerialNumMasterModel,
 } from "./ScrapMasterInterface";
+import { IGetCurrentApproverTask } from "../../../api/query/getCurrentApproverTask";
 
 interface IScrapTicketFormProps {
-  form: any;
+  form: FormInstance<any>;
   scrapDetails: any;
   setScrapDetails: any;
   reUseScrapDetail: any;
   setReUseScrapDetail: any;
-  isEditMode: any;
-  isViewMode: any;
-  onFinish: any;
+  isEditMode: boolean;
+  isViewMode: boolean;
+  onFinish:  (values: any) => Promise<void>;
   handleUpload: any;
   handleRemove: any;
   fileList: any;
   intialFolderName: any;
-  id: any;
-  categoryEvent: any;
+  id?: string | null | undefined;
+  categoryEvent?: string | null;
   serialNumList: any;
   setSerialNumList: any;
   deletedSerialNumList: SerialNumMasterModel[];
@@ -69,6 +72,10 @@ interface IScrapTicketFormProps {
   setDeletedSerialFileList: React.Dispatch<
     React.SetStateAction<DeleteSerialFileModel[]>
   >;
+  currentApproverTask?: IGetCurrentApproverTask | null;
+  existingScrapMaster: any;
+  isApproverRequest: any;
+  docValues: IDocValues;
 }
 
 const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
@@ -92,12 +99,16 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
   setDeletedSerialNumList,
   deletedSerialFileList,
   setDeletedSerialFileList,
+  currentApproverTask,
+  existingScrapMaster,
+  isApproverRequest,
+  docValues,
 }) => {
   const { data: masters, isLoading: mastersIsLoading } =
     useScrapMasterSelection();
 
   const user = React.useContext(UserContext);
-  const [loading, setLoading] = React.useState(false);
+  const [loading, setLoading] = React.useState<boolean>(false);
   const webPartContext = React.useContext(WebPartContext);
   const data = {
     ScrapTicketNo: null,
@@ -110,10 +121,11 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     IsReadAttachedDoc: false,
   };
 
-  const [isModalVisible, setIsModalVisible] = React.useState(false);
+  const [isModalVisible, setIsModalVisible] = React.useState<boolean>(false);
   const [serialApiNumData, setSerialApiNumData] = React.useState<any[]>([]);
 
-  const [isUploadModalVisible, setIsUploadModalVisible] = useState(false);
+  const [isUploadModalVisible, setIsUploadModalVisible] =
+    useState<boolean>(false);
   const [selectedRecord, setSelectedRecord] = useState<any>(null);
 
   const handleUploadModalOpen = (record: any) => {
@@ -128,6 +140,10 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
 
   const mutationOfuseGetSerialNumByScrapDetailsId =
     useGetSerialNumByScrapDetailsId();
+
+  const useDeleteScrapDetailsMutation = useDeleteScrapDetails();
+
+  const useDeleteReUseScrapDetailsMutation = useDeleteReUseScrapDetails();
 
   const handleView = async (record: any) => {
     try {
@@ -163,10 +179,10 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
   }, [selectedCategory]);
 
   React.useEffect(() => {
-    if (categoryEvent > 0) {
-      setSelectedCategory(categoryEvent);
+    if (categoryEvent && parseInt(categoryEvent) > 0) {
+      setSelectedCategory(parseInt(categoryEvent));
       const filtered = availableSubCategories.filter(
-        (sub) => sub.CategoryId === categoryEvent
+        (sub) => sub.CategoryId === parseInt(categoryEvent)
       );
       setFilteredSubCategories(filtered);
     } else {
@@ -201,7 +217,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
 
   //#region ScrapDetails Handlers
 
-  const [numRows, setNumRows] = useState(1);
+  const [numRows, setNumRows] = useState<number>(1);
 
   const handleAddRow = () => {
     const rowsToAdd = numRows > 0 ? numRows : 1; // Ensure at least one row is added
@@ -223,8 +239,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     setScrapDetails([...scrapDetails, ...newRows]);
     console.log(scrapDetails);
   };
-
-  const useDeleteScrapDetailsMutation = useDeleteScrapDetails();
 
   const handleDelete = (id: string): void => {
     setLoading(true);
@@ -518,7 +532,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
 
   //#region ReUseScrap Handlers
 
-  const [numReuseScrapRows, setNumReuseScrapRows] = useState(1);
+  const [numReuseScrapRows, setNumReuseScrapRows] = useState<number>(1);
 
   const handleAddReUseScrapRow = () => {
     const rowsToAdd = numReuseScrapRows > 0 ? numReuseScrapRows : 1; // Ensure at least one row is added
@@ -539,8 +553,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     setReUseScrapDetail([...reUseScrapDetail, ...newRows]);
     console.log(reUseScrapDetail);
   };
-
-  const useDeleteReUseScrapDetailsMutation = useDeleteReUseScrapDetails();
 
   const handleReUseScrapDelete = (id: string): void => {
     setLoading(true);
@@ -1329,7 +1341,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           </Col>
         </Row>
         <Row gutter={16}>
-          <Col span={24}>
+          <Col span={6}>
             <Form.Item label="Attachments" name="ScrapMasterAttachmentAdds">
               <Upload
                 style={{ width: "95%" }}
@@ -1363,6 +1375,55 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
               </Upload>
             </Form.Item>
           </Col>
+          {existingScrapMaster && (
+            <>
+              {existingScrapMaster.SeqNumber >= 1 && (
+                <Col span={6}>
+                  <Form.Item
+                    label="Document Number 1"
+                    name="DocNumOne"
+                    rules={[{ required: true, max: 10 }]}
+                  >
+                    <Input
+                      style={{ width: "95%" }}
+                      value={docValues?.DocNumOne ?? ""}
+                      disabled={
+                        currentApproverTask &&
+                        currentApproverTask.seqNumber == 2 &&
+                        isApproverRequest
+                          ? false
+                          : true
+                      }
+                      placeholder="Document Number 1"
+                    />
+                  </Form.Item>
+                </Col>
+              )}
+
+              {existingScrapMaster.SeqNumber >= 4 && (
+                <Col span={6}>
+                  <Form.Item
+                    label="Document Number 2"
+                    name="DocNumTwo"
+                    rules={[{ required: true, max: 10 }]}
+                  >
+                    <Input
+                      style={{ width: "95%" }}
+                      value={docValues?.DocNumTwo ?? ""}
+                      disabled={
+                        currentApproverTask &&
+                        currentApproverTask.seqNumber == 5 &&
+                        isApproverRequest
+                          ? false
+                          : true
+                      }
+                      placeholder="Document Number 2"
+                    />
+                  </Form.Item>
+                </Col>
+              )}
+            </>
+          )}
         </Row>
         {/* Scrap Details Section */}
         <Row gutter={16}>

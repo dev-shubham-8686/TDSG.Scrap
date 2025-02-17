@@ -89,7 +89,7 @@ const MasterTab: React.FC = () => {
       key: "action",
       width: "10%", // Set width for this column
       render: (_: any, record: any) => (
-        <span className="action-cell">
+        <span>
           <Button
             style={{ marginLeft: "22px" }}
             title="View"
@@ -117,12 +117,17 @@ const MasterTab: React.FC = () => {
               <div className="p-4">
                 <div className="flex justify-between items-center mb-3">
                   <Button
-                    type="primary"
                     icon={<LeftCircleFilled />}
+                    className="back-button"
+                    type="text"
                     onClick={() => navigate(`/`)}
-                    className="whitespace-nowrap"
+                    style={{
+                      color: "#1E293B",
+                      fontSize: "18px",
+                      textDecoration: "none solid rgb(30, 41, 59)",
+                    }}
                   >
-                    BACK
+                    Back
                   </Button>
                 </div>
                 <Table

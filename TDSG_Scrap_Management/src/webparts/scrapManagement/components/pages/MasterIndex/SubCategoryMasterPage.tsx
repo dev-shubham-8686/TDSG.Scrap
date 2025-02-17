@@ -175,7 +175,7 @@ const SubCategoryMasterPage: React.FC = () => {
       title: "Actions",
       key: "actions",
       render: (text: any, record: IMaster) => (
-        <span className="action-cell">
+        <span>
           <Button
             title="View"
             className="action-btn"
@@ -201,12 +201,17 @@ const SubCategoryMasterPage: React.FC = () => {
           <div className="p-4"></div>
           <div className="flex justify-between items-center mb-3">
             <Button
-              type="primary"
               icon={<LeftCircleFilled />}
+              className="back-button"
+              type="text"
               onClick={() => navigate(`/masterlist`)}
-              className="whitespace-nowrap"
+              style={{
+                color: "#1E293B",
+                fontSize: "18px",
+                textDecoration: "none solid rgb(30, 41, 59)",
+              }}
             >
-              BACK
+              Back
             </Button>
             <Button type="primary" onClick={handleAdd}>
               Add New

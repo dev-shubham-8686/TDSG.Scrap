@@ -15,7 +15,7 @@ export const StatusColors = {
   na: "Gray",
 };
 
-// TODO: change URLs
+
 export const WEB_URL = "https://synopsandbox.sharepoint.com/sites/e-app-stage";
 
 export const DOCUMENT_LIBRARIES = {

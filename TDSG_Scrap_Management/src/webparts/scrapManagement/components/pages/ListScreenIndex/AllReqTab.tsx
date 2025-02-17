@@ -2,19 +2,26 @@ import { ColumnsType } from "antd/es/table";
 import * as React from "react";
 import { Button } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
-import { faEdit, faEye, faTrash } from "@fortawesome/free-solid-svg-icons";
+import {
+  faEdit,
+  faEye,
+  faFileExcel,
+  faFilePdf,
+  faTrash,
+} from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useNavigate } from "react-router-dom";
-import { STATUS_COLOUR_CLASS } from "../../../GLOBAL_CONSTANT";
+import { REQUEST_STATUS, STATUS_COLOUR_CLASS } from "../../../GLOBAL_CONSTANT";
 import { displayRequestStatus } from "../../../utils/utility";
 import { API_URL } from "../../../api/URLS";
 import ColumnFilter from "../../table/columnFilter";
 import { AnyObject } from "antd/es/_util/type";
 import Table from "../../table";
+import { UserContext } from "../../../context/userContext";
 
-
-const AllReqTab:  React.FC = () => {
+const AllReqTab: React.FC = () => {
   const navigate = useNavigate();
+  const user = React.useContext(UserContext);
 
   const handleView = (id: string): void => {
     navigate(`/form/view/${id}`, {
@@ -139,32 +146,61 @@ const AllReqTab:  React.FC = () => {
       width: "20%",
       render: (_, record) => (
         <span className="action-cell">
-          <Button
-            title="View"
-            className="action-btn"
-            icon={<FontAwesomeIcon title="View" icon={faEye} />}
-            onClick={() => handleView(record.ScrapId)}
-          />
-
-          <Button
-            title="Edit"
-            className="action-btn"
-            icon={<FontAwesomeIcon title="Edit" icon={faEdit} />}
-            onClick={() => handleEdit(record.ScrapId)}
-          />
-
-          <Button
-            title="Delete"
-            className="action-btn"
-            icon={<FontAwesomeIcon title="Delete" icon={faTrash} />}
-          />
+          {
+            <Button
+              title="View"
+              className="action-btn"
+              icon={<FontAwesomeIcon title="View" icon={faEye} />}
+              onClick={() => handleView(record.ScrapId)}
+            />
+          }
+          {user?.isAdmin && (
+            <Button
+              title="Edit"
+              className="action-btn"
+              icon={<FontAwesomeIcon title="Edit" icon={faEdit} />}
+              onClick={() => handleEdit(record.ScrapId)}
+            />
+          )}
+          {(record.Status == REQUEST_STATUS.Closed ||
+            record.Status == REQUEST_STATUS.Completed ||
+            record.Status == REQUEST_STATUS.Approved) && (
+            <Button
+              title="Export To Excel"
+              className="action-btn"
+              icon={
+                <FontAwesomeIcon title="Export To Excel" icon={faFileExcel} />
+              }
+            />
+          )}
+          {(record.Status == REQUEST_STATUS.Closed ||
+            record.Status == REQUEST_STATUS.Completed ||
+            record.Status == REQUEST_STATUS.Approved) && (
+            <Button
+              title="PDF"
+              className="action-btn"
+              icon={<FontAwesomeIcon title="PDF" icon={faFilePdf} />}
+            />
+          )}
+          {user?.isAdmin &&
+            !(
+              record.Status == REQUEST_STATUS.Closed ||
+              record.Status == REQUEST_STATUS.Approved ||
+              record.Status == REQUEST_STATUS.Completed
+            ) && (
+              <Button
+                title="Delete"
+                className="action-btn"
+                icon={<FontAwesomeIcon title="Delete" icon={faTrash} />}
+              />
+            )}
         </span>
       ),
     },
   ];
   return (
     <div>
-      <Table url={API_URL.GetScrapMasterList} columns={columns} excelType="3"/>
+      <Table url={API_URL.GetScrapMasterList} columns={columns} excelType="3" />
     </div>
   );
 };

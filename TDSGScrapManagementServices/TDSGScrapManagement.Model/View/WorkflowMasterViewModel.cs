@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using TDSGScrapManagement.Model.Models;
 
 namespace TDSGScrapManagement.Model.View
 {
@@ -73,7 +74,6 @@ namespace TDSGScrapManagement.Model.View
         public bool? isNA { get; set; }
     }
 
-
     public class WorkflowPlQcNaSelViewModel
     {
         public int Id { get; set; }
@@ -91,5 +91,20 @@ namespace TDSGScrapManagement.Model.View
 
         public string? Email { get; set; }
 
+    }
+
+
+    public class QcMemberMasterViewModel
+    {
+        public List<PlantSelection> PlantCodes { get; set; } = new();
+
+        public List<QcMemberMasterView> QcMemberMasterViews { get; set; } = new();
+    }
+
+    public class PlantSelection
+    {
+        public int PlantCodeId { get; set; }
+
+        public string? PlantCode { get; set; }
     }
 }
