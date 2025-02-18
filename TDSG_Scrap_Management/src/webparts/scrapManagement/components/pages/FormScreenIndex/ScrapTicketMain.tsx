@@ -1393,6 +1393,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       <Modal
         title="Select Plant & Employee"
         open={isModalVisible}
+        onCancel={() => setIsModalVisible(false)}
         footer={[
           <Button key="cancel" onClick={() => setIsModalVisible(false)}>
             Cancel

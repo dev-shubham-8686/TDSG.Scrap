@@ -64,5 +64,9 @@ namespace TDSGScrapManagement.BusinessLogic.IService
 
         QcMemberMasterViewModel GetQcMembers();
 
+        Task<string> ExportToExcelSingle(int scrapId);
+
+        Task<string> ExportToExcelWithDateRange(DateTime fromDate, DateTime toDate, int employeeId, int type);
+
     }
 }

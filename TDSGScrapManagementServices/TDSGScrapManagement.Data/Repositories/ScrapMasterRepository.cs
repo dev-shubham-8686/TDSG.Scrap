@@ -26,6 +26,8 @@ using TDSGScrapManagement.Model.Common;
 using TDSGScrapManagement.Model.Create;
 using TDSGScrapManagement.Model.Models;
 using TDSGScrapManagement.Model.View;
+using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
+using System.Runtime.Intrinsics.X86;
 
 namespace TDSGScrapManagement.Data.Repositories
 {
@@ -2045,64 +2047,76 @@ namespace TDSGScrapManagement.Data.Repositories
         {
             try
             {
-                // Define the column headers
-                string[] headers = new string[]
+                var excelData = await _context.ExportToScrapExcel(scrapId);
+                using ( var workbook = new XLWorkbook())
                 {
-                "Date", "Requestor", "Department", "Division", "Plant", "Storage location",
-                "Material type", "Request Number", "Request Status", "Movement type",
-                "Category", "Material code", "Material Number", "UOM", "Quantity",
-                "Value", "GL code", "Cost Center", "Serial Number",
-                "Re-use Serial Number", "RM re-use"
-                };
+                    var worksheet = workbook.Worksheets.Add("Scrap Management");
 
-                // Sample Data
-                var sampleData = new List<object[]>
-            {
-                new object[] { DateTime.Now.ToShortDateString(), "John Doe", "IT", "HQ", "Plant A", "Location 1", "Metal", "REQ-001", "Approved", "Inbound", "Category A", "M001", "MAT-123", "PCS", 100, 5000, "GL-123", "CC-456", "SN-789", "RSN-321", "RM-567" },
-                new object[] { DateTime.Now.ToShortDateString(), "Jane Smith", "Finance", "East", "Plant B", "Location 2", "Plastic", "REQ-002", "Pending", "Outbound", "Category B", "M002", "MAT-456", "KG", 200, 10000, "GL-789", "CC-789", "SN-123", "RSN-654", "RM-890" }
-            };
+                    // Get properties and determine columns to exclude
+                    var properties = excelData.GetType().GetGenericArguments()[0].GetProperties();
+                    var columnsToExclude = new List<int>() { }; // Adjust this list based on your exclusion logic
 
-                using (var package = new ExcelPackage())
-                {
-                    var worksheet = package.Workbook.Worksheets.Add("Scrap Data");
+                    // Write header, excluding specified columns
+                    int columnIndex = 1;
 
-                    // Set header style
-                    using (var range = worksheet.Cells["A1:U1"])
+                    foreach (var property in properties)
                     {
-                        range.Style.Font.Bold = true;
-                        range.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                        range.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.LightGray);
-                        range.Style.Border.BorderAround(ExcelBorderStyle.Thin);
-                    }
-
-                    // Write headers
-                    for (int i = 0; i < headers.Length; i++)
-                    {
-                        worksheet.Cells[1, i + 1].Value = headers[i];
-                    }
-
-                    // Write data rows
-                    for (int row = 0; row < sampleData.Count; row++)
-                    {
-                        for (int col = 0; col < sampleData[row].Length; col++)
+                        if (!columnsToExclude.Contains(Array.IndexOf(properties, property)))
                         {
-                            worksheet.Cells[row + 2, col + 1].Value = sampleData[row][col];
+                            var cell = worksheet.Cell(1, columnIndex);
+                            string headerText = ColumnHeaderMappingOfSingleExport.ContainsKey(property.Name) ? ColumnHeaderMappingOfSingleExport[property.Name] : CapitalizeFirstLetter(property.Name);
+                            cell.Value = headerText;
+
+                            // Apply style to the header cell
+                            cell.Style.Fill.BackgroundColor = XLColor.LightBlue;
+                            cell.Style.Font.Bold = true;
+                            cell.Style.Border.BottomBorder = XLBorderStyleValues.Thick;
+                            columnIndex++;
                         }
                     }
 
-                    // Auto-fit columns
-                    worksheet.Cells[worksheet.Dimension.Address].AutoFitColumns();
+                    // Write data, excluding specified columns
+                    for (int i = 0; i < excelData.Count; i++)
+                    {
+                        var item = excelData[i];
+                        columnIndex = 1;
 
-                    var excelBytes = package.GetAsByteArray();
+                        foreach (var property in properties)
+                        {
+                            if (!columnsToExclude.Contains(Array.IndexOf(properties, property)))
+                            {
+                                var value = property.GetValue(item, null);
+                                string stringValue = value != null ? value.ToString() : string.Empty;
 
-                    string base64String = Convert.ToBase64String(excelBytes);
+                                worksheet.Cell(i + 2, columnIndex).Value = stringValue;
+                                columnIndex++;
+                            }
+                        }
+                    }
 
-                    return base64String;
+                    // Add filter to the header row
+                    worksheet.Range(1, 1, 1, columnIndex - 1).SetAutoFilter();
+
+                    // Adjust column widths to fit the content
+                    worksheet.Columns().AdjustToContents();
+
+                    // Save the workbook to a memory stream
+                    using (var stream = new MemoryStream())
+                    {
+                        workbook.SaveAs(stream);
+                        stream.Position = 0;
+
+                        // Convert the memory stream to a byte array
+                        byte[] byteArray = stream.ToArray();
+                        string base64String = Convert.ToBase64String(byteArray);
+
+                        // Return the byte array as part of your AjaxResult
+                        return base64String;
+                    }
                 }
 
-
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
 
             }
@@ -2110,9 +2124,85 @@ namespace TDSGScrapManagement.Data.Repositories
             return null;
         }
 
-        public async Task<bool> ExportToExcelWithDateRange(DateTime fromDate, DateTime toDate, int employeeId, int type)
+        public async Task<string> ExportToExcelWithDateRange(DateTime fromDate, DateTime toDate, int employeeId, int type)
         {
-            return false;
+            try
+            {
+                var excelData = await _context.ExportToScrapExcelDateRange(fromDate, toDate, employeeId, type);
+                using (var workbook = new XLWorkbook())
+                {
+                    var worksheet = workbook.Worksheets.Add("Scrap Management");
+
+                    // Get properties and determine columns to exclude
+                    var properties = excelData.GetType().GetGenericArguments()[0].GetProperties();
+                    var columnsToExclude = new List<int>() { }; // Adjust this list based on your exclusion logic
+
+                    // Write header, excluding specified columns
+                    int columnIndex = 1;
+
+                    foreach (var property in properties)
+                    {
+                        if (!columnsToExclude.Contains(Array.IndexOf(properties, property)))
+                        {
+                            var cell = worksheet.Cell(1, columnIndex);
+                            string headerText = ColumnHeaderMapping.ContainsKey(property.Name) ? ColumnHeaderMapping[property.Name] : CapitalizeFirstLetter(property.Name);
+                            cell.Value = headerText;
+
+                            // Apply style to the header cell
+                            cell.Style.Fill.BackgroundColor = XLColor.LightBlue;
+                            cell.Style.Font.Bold = true;
+                            cell.Style.Border.BottomBorder = XLBorderStyleValues.Thick;
+                            columnIndex++;
+                        }
+                    }
+
+                    // Write data, excluding specified columns
+                    for (int i = 0; i < excelData.Count; i++)
+                    {
+                        var item = excelData[i];
+                        columnIndex = 1;
+
+                        foreach (var property in properties)
+                        {
+                            if (!columnsToExclude.Contains(Array.IndexOf(properties, property)))
+                            {
+                                var value = property.GetValue(item, null);
+                                string stringValue = value != null ? value.ToString() : string.Empty;
+
+                                worksheet.Cell(i + 2, columnIndex).Value = stringValue;
+                                columnIndex++;
+                            }
+                        }
+                    }
+
+                    // Add filter to the header row
+                    worksheet.Range(1, 1, 1, columnIndex - 1).SetAutoFilter();
+
+                    // Adjust column widths to fit the content
+                    worksheet.Columns().AdjustToContents();
+
+                    // Save the workbook to a memory stream
+                    using (var stream = new MemoryStream())
+                    {
+                        workbook.SaveAs(stream);
+                        stream.Position = 0;
+
+                        // Convert the memory stream to a byte array
+                        byte[] byteArray = stream.ToArray();
+                        string base64String = Convert.ToBase64String(byteArray);
+
+                        // Return the byte array as part of your AjaxResult
+                        return base64String;
+                    }
+                }
+
+            }
+            catch (Exception ex)
+            {
+
+            }
+
+            return null;
         }
 
         public async Task<bool> ExportToPdf()
@@ -2122,12 +2212,41 @@ namespace TDSGScrapManagement.Data.Repositories
 
         private static readonly Dictionary<string, string> ColumnHeaderMapping = new Dictionary<string, string>
         {
-            {"RequestedDate", "Requested Date" },
-            {"CTINumber","Request No" },
-            {"HasAttachments","Attachment" },
-            {"TargetClosureDate","Target Closure Date" },
-            {"EquipmentNames","Equipment" },
-            {"CurrentApprover", "Current Approver" }
+            {"ScrapTicketNo", "Scrap Ticket No" },
+            {"Requestor","Requestor" },
+            {"Division","Division" },
+            {"Department","Department" },
+            {"MovementTypeName","Movement Type" },
+            {"CategoryName", "Category" },
+            {"SubCategoryName", "Sub Category" },
+            {"Status", "Status" }
+        };
+
+        private static readonly Dictionary<string, string> ColumnHeaderMappingOfSingleExport = new Dictionary<string, string>
+        {
+            {"ScrapId", "ScrapId" },
+            {"Date", "Date" },
+            {"Requestor","Requestor" },
+            {"Department", "Department" },
+            {"Division","Division" },
+            {"Plant","Plant" },
+            {"PlantCode","Plant Code" },
+            {"StorageLocation","Storage location" },
+            {"MaterialType","Material type" },
+            {"RequestNumber", "Request Number" },
+            {"RequestStatus", "Request Status " },
+            {"MovementType", "Movement type" },
+            {"Category", "Category" },
+            {"CostCenter", "Cost Center" },
+            {"MaterialCode", "Material code" },
+            {"MaterialNumber", "Material Number" },
+            {"UOM", "UOM" },
+            {"Quantity", "Quantity" },
+            {"Value", "Value" },
+            {"GlCode", "GL code" },
+            {"SerialNumber", "Serial Number" },
+            {"ReuseSerialNumber", "Re-use Serial Number" },
+            {"RMReuse", "RM re-use" },
         };
 
         private string CapitalizeFirstLetter(string input)

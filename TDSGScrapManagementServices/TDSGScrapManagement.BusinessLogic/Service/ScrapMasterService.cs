@@ -151,5 +151,15 @@ namespace TDSGScrapManagement.BusinessLogic.Service
         {
             return _scrapMasterRepository.GetQcMembers();
         }
+
+        public async Task<string> ExportToExcelSingle(int scrapId)
+        {
+            return await _scrapMasterRepository.ExportToExcelSingle(scrapId);
+        }
+
+        public async Task<string> ExportToExcelWithDateRange(DateTime fromDate, DateTime toDate, int employeeId, int type)
+        {
+            return await _scrapMasterRepository.ExportToExcelWithDateRange(fromDate, toDate, employeeId, type);
+        }
     }
 }

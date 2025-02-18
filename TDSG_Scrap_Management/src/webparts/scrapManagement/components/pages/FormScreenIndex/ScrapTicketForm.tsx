@@ -1350,7 +1350,12 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 onRemove={handleRemove}
                 maxCount={5}
                 disabled={isViewMode}
-                fileList={fileList}
+                fileList={
+                  (isViewMode || isEditMode) && existingScrapMaster && 
+                  (existingScrapMaster.UserId == user?.employeeId || existingScrapMaster.IsReadAttachedDoc)
+                    ? fileList
+                    : (!isViewMode && !isEditMode ? fileList : [])
+                }
                 onPreview={(file) => {
                   if (file.status == "done") {
                     previewFile(

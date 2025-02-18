@@ -623,8 +623,7 @@ namespace TDSGScrapManagementServices.Controllers
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
         }
-
-        [AllowAnonymous]
+        
         [HttpGet("GetQcMembers")]
         public IActionResult GetQcMembers()
         {
@@ -635,6 +634,56 @@ namespace TDSGScrapManagementServices.Controllers
                 var qcList = _scrapMasterService.GetQcMembers();
 
                 response.Data = qcList;
+
+                response.Message = ApiMessages.FetchSuccess;
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+        }
+
+        [AllowAnonymous]
+        [HttpGet("ExportToExcelWithDateRange")]
+        public async Task<IActionResult> ExportToExcelWithDateRange(DateTime fromDate, DateTime toDate, int employeeId, int type)
+        {
+
+            try
+            {
+               
+
+                var response = new ResponseModel();
+
+                var action = await _scrapMasterService.ExportToExcelWithDateRange(fromDate, toDate, employeeId, type);
+
+                response.Data = action;
+
+                response.Message = ApiMessages.FetchSuccess;
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+        }
+
+        [AllowAnonymous]
+        [HttpGet("ExportToExcelSingle")]
+        public async Task<IActionResult> ExportToExcelSingle(int scrapId)
+        {
+
+            try
+            {
+              
+
+                var response = new ResponseModel();
+
+                var action = await _scrapMasterService.ExportToExcelSingle(scrapId);
+
+                response.Data = action;
 
                 response.Message = ApiMessages.FetchSuccess;
 
