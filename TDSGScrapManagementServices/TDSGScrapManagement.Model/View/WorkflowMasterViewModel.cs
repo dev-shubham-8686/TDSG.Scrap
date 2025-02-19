@@ -93,7 +93,6 @@ namespace TDSGScrapManagement.Model.View
 
     }
 
-
     public class QcMemberMasterViewModel
     {
         public List<PlantSelection> PlantCodes { get; set; } = new();

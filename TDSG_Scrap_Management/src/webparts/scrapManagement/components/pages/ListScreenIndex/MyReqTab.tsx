@@ -1,6 +1,6 @@
 import { ColumnsType } from "antd/es/table";
 import * as React from "react";
-import { Button } from "antd";
+import { Button, Spin } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
 import {
   faEdit,
@@ -18,10 +18,17 @@ import ColumnFilter from "../../table/columnFilter";
 import { AnyObject } from "antd/es/_util/type";
 import Table from "../../table";
 import { UserContext } from "../../../context/userContext";
+import displayjsx from "../../../utils/displayjsx";
+import { downloadExcelFile, downloadPDF } from "../../../api/utility/utility";
+import { useGetExportToExcelSingle } from "../../../api/query/getExportToExcelSingle";
+import { useGetExportToPdf } from "../../../api/query/getExportToPdf";
 
 const MyReqTab: React.FC = () => {
   const navigate = useNavigate();
   const user = React.useContext(UserContext);
+  const [loading, setLoading] = React.useState<boolean>(false);
+  const useGetExportToExcelSingleMutation = useGetExportToExcelSingle();
+  const useGetExportToPdfMutation = useGetExportToPdf();
 
   const handleView = (id: string): void => {
     navigate(`/form/view/${id}`, {
@@ -31,11 +38,36 @@ const MyReqTab: React.FC = () => {
     });
   };
 
+  const handleExportToExcelSingle = (id: string, no: string): void => {
+    setLoading(true);
+    useGetExportToExcelSingleMutation
+      .mutateAsync(id)
+      .then((data) => {
+        setLoading(false);
+        downloadExcelFile(data.Data, no);
+        void displayjsx.showSuccess("File downloaded successfully.");
+      })
+      .catch((err) => {
+        setLoading(false);
+      });
+  };
+
   const handleEdit = (id: string): void => {
     navigate(`/form/edit/${id}`, {
       state: {
         isFromMyRequest: true,
       },
+    });
+  };
+
+  const handlePdf = (id: string, no: string): void => {
+    setLoading(true);
+    useGetExportToPdfMutation.mutateAsync(id).then((data) => {
+      setLoading(false);
+      downloadPDF(data.Data, no);
+        void displayjsx.showSuccess("PDF downloaded successfully.");
+    }).catch((err) => {
+      setLoading(false);
     });
   };
 
@@ -173,6 +205,9 @@ const MyReqTab: React.FC = () => {
               icon={
                 <FontAwesomeIcon title="Export To Excel" icon={faFileExcel} />
               }
+              onClick={() =>
+                handleExportToExcelSingle(record.ScrapId, record.ScrapTicketNo)
+              }
             />
           )}
 
@@ -183,6 +218,7 @@ const MyReqTab: React.FC = () => {
               title="PDF"
               className="action-btn"
               icon={<FontAwesomeIcon title="PDF" icon={faFilePdf} />}
+              onClick={() => handlePdf(record.ScrapId, record.ScrapTicketNo)}
             />
           )}
 
@@ -206,6 +242,8 @@ const MyReqTab: React.FC = () => {
         columns={columns}
         excelType="1"
       />
+
+      <Spin spinning={loading} fullscreen />
     </div>
   );
 };

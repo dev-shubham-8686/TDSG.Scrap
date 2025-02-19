@@ -3,7 +3,6 @@ import * as React from "react";
 import { Button } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
 import {
-  faEdit,
   faEye,
   faFileExcel,
   faFilePdf,
@@ -31,13 +30,13 @@ const AllReqTab: React.FC = () => {
     });
   };
 
-  const handleEdit = (id: string): void => {
-    navigate(`/form/edit/${id}`, {
-      state: {
-        isFromAllRequest: true,
-      },
-    });
-  };
+  // const handleEdit = (id: string): void => {
+  //   navigate(`/form/edit/${id}`, {
+  //     state: {
+  //       isFromAllRequest: true,
+  //     },
+  //   });
+  // };
 
   const columns: ColumnsType<AnyObject> = [
     {
@@ -154,14 +153,14 @@ const AllReqTab: React.FC = () => {
               onClick={() => handleView(record.ScrapId)}
             />
           }
-          {user?.isAdmin && (
+          {/* {user?.isAdmin && (
             <Button
               title="Edit"
               className="action-btn"
               icon={<FontAwesomeIcon title="Edit" icon={faEdit} />}
               onClick={() => handleEdit(record.ScrapId)}
             />
-          )}
+          )} */}
           {(record.Status == REQUEST_STATUS.Closed ||
             record.Status == REQUEST_STATUS.Completed ||
             record.Status == REQUEST_STATUS.Approved) && (

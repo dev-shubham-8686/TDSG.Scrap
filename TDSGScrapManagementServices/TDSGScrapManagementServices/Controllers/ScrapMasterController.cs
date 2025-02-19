@@ -1,10 +1,15 @@
 ﻿using Azure;
+using IronPdf;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Components.RenderTree;
 using Microsoft.AspNetCore.Mvc;
+using System.Drawing.Printing;
+using System.Web;
 using TDSGScrapManagement.BusinessLogic.IService;
 using TDSGScrapManagement.Model.Common;
 using TDSGScrapManagement.Model.Create;
 using TDSGScrapManagement.Model.View;
+
 
 namespace TDSGScrapManagementServices.Controllers
 {
@@ -645,18 +650,17 @@ namespace TDSGScrapManagementServices.Controllers
             }
         }
 
-        [AllowAnonymous]
         [HttpGet("ExportToExcelWithDateRange")]
         public async Task<IActionResult> ExportToExcelWithDateRange(DateTime fromDate, DateTime toDate, int employeeId, int type)
         {
 
             try
             {
-               
+                var userId = GetUserId();
 
                 var response = new ResponseModel();
 
-                var action = await _scrapMasterService.ExportToExcelWithDateRange(fromDate, toDate, employeeId, type);
+                var action = await _scrapMasterService.ExportToExcelWithDateRange(fromDate, toDate, userId, type);
 
                 response.Data = action;
 
@@ -670,18 +674,35 @@ namespace TDSGScrapManagementServices.Controllers
             }
         }
 
-        [AllowAnonymous]
         [HttpGet("ExportToExcelSingle")]
         public async Task<IActionResult> ExportToExcelSingle(int scrapId)
         {
-
             try
             {
-              
-
                 var response = new ResponseModel();
 
                 var action = await _scrapMasterService.ExportToExcelSingle(scrapId);
+
+                response.Data = action;
+
+                response.Message = ApiMessages.FetchSuccess;
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+        }
+
+        [HttpGet("ExportToPdf")]
+        public async Task<IActionResult> ExportToPdf(int scrapId)
+        {
+            try
+            {
+                var response = new ResponseModel();
+
+                var action = await _scrapMasterService.ExportToPdf(scrapId);
 
                 response.Data = action;
 

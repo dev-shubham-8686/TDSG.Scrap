@@ -56,7 +56,7 @@ export const downloadExcelFileListing = (value: any): void => {
     });
 
     const todayDate = new Date().toISOString().split("T")[0];
-    const filename = `TechnicalInstruction${todayDate}.xlsx`;
+    const filename = `ScrapTicket${todayDate}.xlsx`;
 
     saveAs(blob, filename);
   } else {

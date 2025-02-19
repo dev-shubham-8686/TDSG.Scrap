@@ -42,6 +42,15 @@ public partial class TDSGScrapManagementDbContext : DbContext
         modelBuilder.Entity<ExportExcelSingleViewModel>().HasNoKey();
 
         modelBuilder.Entity<ExportExcelDateRangeViewModel>().HasNoKey();
+
+        modelBuilder.Entity<SPP_ExportToScrapPdfViewModel>().HasNoKey();
+
+        modelBuilder.Entity<SPP_ExportScrapDetailsSerialPdfDataViewModel>().HasNoKey();
+
+        modelBuilder.Entity<SPP_ExportScrapDetailsPdfDataViewModel>().HasNoKey();
+
+        modelBuilder.Entity<SPP_ExportReUseScrapDetailsPdfDataViewModel>().HasNoKey();
+
     }
 
     public virtual DbSet<GeneratScrapMaster_ScrapTicketNo_Result> GeneratScrapMaster_ScrapTicketNo_Results { get; set; }
@@ -132,41 +141,41 @@ public partial class TDSGScrapManagementDbContext : DbContext
         
     }
 
-    public async Task<object> ExportToScrapPdf(int scrapId)
+    public async Task<List<SPP_ExportToScrapPdfViewModel>> ExportToScrapPdf(int scrapId)
     {
         var scrapIdParam = new Microsoft.Data.SqlClient.SqlParameter("@ScrapId", scrapId);
 
-        var result = await this.Set<object>()
+        var result = await this.Set<SPP_ExportToScrapPdfViewModel>()
         .FromSqlRaw("EXEC SPP_ExportToScrapPdf @ScrapId", scrapIdParam)
-        .FirstOrDefaultAsync();
+        .ToListAsync();
         return result;
     }
 
-    public async Task<List<object>> ExportScrapDetailsPdfData(int scrapId)
+    public async Task<List<SPP_ExportScrapDetailsPdfDataViewModel>> ExportScrapDetailsPdfData(int scrapId)
     {
         var scrapIdParam = new Microsoft.Data.SqlClient.SqlParameter("@ScrapId", scrapId);
 
-        var result = await this.Set<object>()
+        var result = await this.Set<SPP_ExportScrapDetailsPdfDataViewModel>()
         .FromSqlRaw("EXEC SPP_ExportScrapDetailsPdfData @ScrapId", scrapIdParam)
         .ToListAsync();
         return result;
     }
 
-    public async Task<List<object>> ExportScrapDetailsSerialPdfData(int scrapId)
+    public async Task<List<SPP_ExportScrapDetailsSerialPdfDataViewModel>> ExportScrapDetailsSerialPdfData(int scrapId)
     {
         var scrapIdParam = new Microsoft.Data.SqlClient.SqlParameter("@ScrapId", scrapId);
 
-        var result = await this.Set<object>()
+        var result = await this.Set<SPP_ExportScrapDetailsSerialPdfDataViewModel>()
         .FromSqlRaw("EXEC SPP_ExportScrapDetailsSerialPdfData @ScrapId", scrapIdParam)
         .ToListAsync();
         return result;
     }
 
-    public async Task<List<object>> ExportReUseScrapDetailsPdfData(int scrapId)
+    public async Task<List<SPP_ExportReUseScrapDetailsPdfDataViewModel>> ExportReUseScrapDetailsPdfData(int scrapId)
     {
         var scrapIdParam = new Microsoft.Data.SqlClient.SqlParameter("@ScrapId", scrapId);
 
-        var result = await this.Set<object>()
+        var result = await this.Set<SPP_ExportReUseScrapDetailsPdfDataViewModel>()
         .FromSqlRaw("EXEC SPP_ExportReUseScrapDetailsPdfData @ScrapId", scrapIdParam)
         .ToListAsync();
         return result;

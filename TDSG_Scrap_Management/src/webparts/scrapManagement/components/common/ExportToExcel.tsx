@@ -3,6 +3,9 @@ import { Modal, DatePicker, Form, Row, Col, Spin } from "antd";
 import dayjs from "dayjs";
 import { UserContext } from "../../context/userContext";
 import isSameOrAfter from "dayjs/plugin/isSameOrAfter";
+import { useGetExportToExcelWithDateRange } from "../../api/query/getExportToExcelWithDateRange";
+import { downloadExcelFileListing } from "../../api/utility/utility";
+import displayjsx from "../../utils/displayjsx";
 
 interface ExportToExcelProps {
   type: string;
@@ -15,6 +18,9 @@ const ExportToExcel = forwardRef(({ type }: ExportToExcelProps, ref) => {
   const [excelLoading, setExcelLoading] = useState(false);
   const [form] = Form.useForm();
   const user = React.useContext(UserContext);
+
+  const useGetExportToExcelWithDateRangeMutation =
+    useGetExportToExcelWithDateRange();
   // Expose some methods to the parent via ref
   useImperativeHandle(ref, () => ({
     openModal() {
@@ -40,7 +46,23 @@ const ExportToExcel = forwardRef(({ type }: ExportToExcelProps, ref) => {
       const toDate = values.toDate
         ? dayjs(values.toDate).format("YYYY-MM-DD")
         : "";
-      console.log(fromDate, toDate, user);
+
+      useGetExportToExcelWithDateRangeMutation
+        .mutateAsync({
+          fromDate,
+          toDate,
+          employeeId: user?.employeeId.toString() ?? "",
+          type,
+        })
+        .then((data) => {
+          setExcelLoading(false);
+
+          downloadExcelFileListing(data.Data);
+          void displayjsx.showSuccess("File downloaded successfully.");
+        })
+        .catch((err) => {
+          setExcelLoading(false);
+        });
       setIsModalVisible(false);
       form.resetFields();
     } catch (error) {

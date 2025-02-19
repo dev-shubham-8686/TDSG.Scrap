@@ -26,8 +26,7 @@ using TDSGScrapManagement.Model.Common;
 using TDSGScrapManagement.Model.Create;
 using TDSGScrapManagement.Model.Models;
 using TDSGScrapManagement.Model.View;
-using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
-using System.Runtime.Intrinsics.X86;
+using IronPdf;
 
 namespace TDSGScrapManagement.Data.Repositories
 {
@@ -1906,11 +1905,11 @@ namespace TDSGScrapManagement.Data.Repositories
 
                     if(getWorkflow.SequenceNo == 2)
                     {
-                        comment =  "Document Number:" + IgAction.DocNumOne;
+                        comment =  "Document Number: " + IgAction.DocNumOne;
                     }
                     else if(getWorkflow.SequenceNo == 5)
                     {
-                        comment = "Document Number:" + IgAction.DocNumTwo;
+                        comment = "Document Number: " + IgAction.DocNumTwo;
                     }
 
                     await _context.SaveChangesAsync();
@@ -1928,11 +1927,11 @@ namespace TDSGScrapManagement.Data.Repositories
 
                     if (getWorkflow.SequenceNo == 2)
                     {
-                        comment = "Document Number:" + IgAction.DocNumOne;
+                        comment = "Document Number: " + IgAction.DocNumOne;
                     }
                     else if (getWorkflow.SequenceNo == 5)
                     {
-                        comment = "Document Number:" + IgAction.DocNumTwo;
+                        comment = "Document Number: " + IgAction.DocNumTwo;
                     }
 
                     await UpdateApproveAskToAmend(IgAction.WorkflowId ?? 0, IgAction.UserId ?? 0, ApprovalStatus.Approved, comment, IgAction.ScrapId ?? 0);
@@ -2054,7 +2053,7 @@ namespace TDSGScrapManagement.Data.Repositories
 
                     // Get properties and determine columns to exclude
                     var properties = excelData.GetType().GetGenericArguments()[0].GetProperties();
-                    var columnsToExclude = new List<int>() { }; // Adjust this list based on your exclusion logic
+                    var columnsToExclude = new List<int>() { 21, 22, 23 }; // Adjust this list based on your exclusion logic
 
                     // Write header, excluding specified columns
                     int columnIndex = 1;
@@ -2205,9 +2204,186 @@ namespace TDSGScrapManagement.Data.Repositories
             return null;
         }
 
-        public async Task<bool> ExportToPdf()
+        public async Task<string> ExportToPdf(int scrapId)
         {
-            return false;
+            try
+            {
+                var getScrap = await _context.ScrapMaster.Where(c => c.ScrapId == scrapId && c.IsDeleted == false).SingleOrDefaultAsync();
+
+                if(getScrap != null)
+                {
+                    var scrapView = await _context.ExportToScrapPdf(scrapId);
+                    var scrapDetailsView = await _context.ExportScrapDetailsPdfData(scrapId);
+                    var scrapSerialTextView = await _context.ExportScrapDetailsSerialPdfData(scrapId);
+                    var scrapReuseDetailsView = await _context.ExportReUseScrapDetailsPdfData(scrapId);
+
+
+                    StringBuilder sb = new StringBuilder();
+                    string? htmlTemplatePath = "PDFTemplate";
+                    string baseDirectory = AppContext.BaseDirectory;
+                    DirectoryInfo? directoryInfo = new DirectoryInfo(baseDirectory);
+                    string templateFile = "ScrapTicket.html";
+                    string templateFilePath = Path.Combine(baseDirectory, htmlTemplatePath, templateFile);
+                    string? htmlTemplate = System.IO.File.ReadAllText(templateFilePath);
+                    sb.Append(htmlTemplate);
+
+                    sb.Replace("#RequestDate#", scrapView?.FirstOrDefault()?.RequestDate ?? "");
+                    sb.Replace("#RequestorName#", scrapView?.FirstOrDefault()?.RequestorName ?? "");
+                    sb.Replace("#RequestorNumber#", scrapView?.FirstOrDefault()?.RequestNumber ?? "");
+                    sb.Replace("#RequestStatus#", scrapView?.FirstOrDefault()?.RequestStatus ?? "");
+                    sb.Replace("#RequestDepartment#", scrapView?.FirstOrDefault()?.RequestorDepartment ?? "");
+                    sb.Replace("#RequestDivision#", scrapView?.FirstOrDefault()?.RequestorDivision ?? "");
+                    sb.Replace("#Plant#", scrapView?.FirstOrDefault()?.PlantCode ?? "");
+                    sb.Replace("#Category#", scrapView?.FirstOrDefault()?.Category ?? "");
+                    sb.Replace("#MaterialType#", scrapView?.FirstOrDefault()?.MaterialType ?? "");
+
+                    string strScrapDetailsSection = "";
+
+                    if(scrapDetailsView != null && scrapDetailsView.Count > 0)
+                    {
+                       
+
+                        foreach (var sd in scrapDetailsView)
+                        {
+                            strScrapDetailsSection += "<tr>";
+                            strScrapDetailsSection += $"<td style='width: 12.5000%;'>{sd.MaterialCode}</td>";
+                            strScrapDetailsSection += $"<td style='width: 12.5000%;'>{sd.Description}</td>";
+                            strScrapDetailsSection += $"<td style='width: 12.5000%;'>{sd.UOMName}</td>";
+                            strScrapDetailsSection += $"<td style='width: 12.5000%;'>{sd.Quantity}</td>";
+                            strScrapDetailsSection += $"<td style='width: 12.5000%;'>{sd.Value}</td>";
+                            strScrapDetailsSection += $"<td style='width: 12.5000%;'>{sd.SAPName}</td>";
+                            strScrapDetailsSection += $"<td style='width: 12.5000%;'>{sd.GlCode}</td>";
+                            strScrapDetailsSection += $"<td style='width: 12.5000%;'>{scrapView?.FirstOrDefault()?.CostCenter}</td>";
+                            strScrapDetailsSection += "</tr>";
+                        }
+
+                       
+                    }
+                    else
+                    {
+                        strScrapDetailsSection += "<tr>";
+                        for (int i = 0; i < 8; i++)
+                        {
+                            strScrapDetailsSection += "<td style='width: 12.5000%;'>&nbsp;</td>";
+                        }
+                        strScrapDetailsSection += "</tr>";
+                    }
+
+                    sb.Replace("<!--#ScrapDetailsSection#-->", strScrapDetailsSection ?? "");
+
+                    string strScrapSerialSection = "";
+
+                    if (scrapSerialTextView != null && scrapSerialTextView.Count > 0)
+                    {
+                        int count = 0;
+
+                        foreach (var sr in scrapSerialTextView)
+                        {
+                            // Start a new row for every 8 items
+                            if (count % 8 == 0)
+                            {
+                                if (count > 0) strScrapSerialSection += "</tr>"; // Close previous row if not the first
+                                strScrapSerialSection += "<tr>";
+                            }
+
+                            strScrapSerialSection += $"<td style='width: 12.5000%;'>{sr.SerialNumText}</td>";
+                            count++;
+                        }
+
+                        // Fill remaining empty `<td>` to ensure 8 columns in the last row
+                        int remainingCells = 8 - (count % 8);
+                        if (remainingCells < 8)
+                        {
+                            for (int i = 0; i < remainingCells; i++)
+                            {
+                                strScrapSerialSection += "<td style='width: 12.5000%;'></td>";
+                            }
+                        }
+
+                        strScrapSerialSection += "</tr>"; // Close last row
+                    }
+                    else
+                    {
+                        // If there are no serial numbers, create an empty row with 8 cells
+                        strScrapSerialSection += "<tr>";
+                        for (int i = 0; i < 8; i++)
+                        {
+                            strScrapSerialSection += "<td style='width: 12.5000%;'></td>";
+                        }
+                        strScrapSerialSection += "</tr>";
+                    }
+
+                    sb.Replace("<!--#ScrapDetailsSerialSection#-->", strScrapSerialSection ?? "");
+
+                    string strReUseScrapSection = "";
+                    if (scrapReuseDetailsView != null && scrapReuseDetailsView.Count > 0)
+                    {
+                       
+
+                        foreach (var sd in scrapReuseDetailsView)
+                        {
+                            strReUseScrapSection += "<tr>";
+                            strReUseScrapSection += $"<td style='width: 12.5000%;'>{sd.MaterialCode}</td>";
+                            strReUseScrapSection += $"<td style='width: 12.5000%;'>{sd.Description}</td>";
+                            strReUseScrapSection += $"<td style='width: 12.5000%;'>{sd.UOMName}</td>";
+                            strReUseScrapSection += $"<td style='width: 12.5000%;'>{sd.Quantity}</td>";
+                            strReUseScrapSection += $"<td style='width: 12.5000%;'>{sd.Value}</td>";
+                            strReUseScrapSection += $"<td style='width: 12.5000%;'>{sd.SAPName}</td>";
+                            strReUseScrapSection += $"<td style='width: 12.5000%;'>{sd.GlCode}</td>";
+                            strReUseScrapSection += $"<td style='width: 12.5000%;'>{scrapView?.FirstOrDefault()?.CostCenter}</td>";
+                            strReUseScrapSection += "</tr>";
+                        }
+
+                        
+                    }
+                    else
+                    {
+                        strReUseScrapSection += "<tr>";
+                        for (int i = 0; i < 8; i++)
+                        {
+                            strReUseScrapSection += "<td style='width: 12.5000%;'>&nbsp;</td>";
+                        }
+                        strReUseScrapSection += "</tr>";
+                    }
+
+                    sb.Replace("<!--#ReUseScrapDetailsSection#-->", strReUseScrapSection ?? "");
+
+                    var renderer = new HtmlToPdf(new PdfPrintOptions()
+                    {
+                        PaperSize = PdfPrintOptions.PdfPaperSize.A4,  // Set A4 standard size
+                        MarginTop = 20,    // Standard margin in millimeters
+                        MarginBottom = 20,
+                        MarginLeft = 15,
+                        MarginRight = 15,
+                        DPI = 300,         // High-resolution output
+                        EnableJavaScript = true, // Allow JS execution if needed
+                        RenderDelay = 500, // Add delay to allow rendering (useful for complex layouts)
+                        CssMediaType = PdfPrintOptions.PdfCssMediaType.Print, // Use Print CSS if available
+                        FitToPaperWidth = true // Scale to fit page width
+                    });
+
+                    var PDF = renderer.RenderHtmlAsPdf(sb.ToString());
+
+                    string tempPath = Path.GetTempFileName();
+                    PDF.SaveAs(tempPath);
+
+                    byte[] PDFBytes = File.ReadAllBytes(tempPath);
+
+                    // Clean up the temporary file
+                    File.Delete(tempPath);
+
+                    string base64StringPDF = Convert.ToBase64String(PDFBytes);
+
+                    return base64StringPDF;
+                }
+
+            }
+            catch(Exception ex)
+            {
+
+            }
+
+            return null;
         }
 
         private static readonly Dictionary<string, string> ColumnHeaderMapping = new Dictionary<string, string>
@@ -2224,14 +2400,14 @@ namespace TDSGScrapManagement.Data.Repositories
 
         private static readonly Dictionary<string, string> ColumnHeaderMappingOfSingleExport = new Dictionary<string, string>
         {
-            {"ScrapId", "ScrapId" },
+            {"ScrapId", "Scrap Id" },
             {"Date", "Date" },
             {"Requestor","Requestor" },
             {"Department", "Department" },
             {"Division","Division" },
             {"Plant","Plant" },
             {"PlantCode","Plant Code" },
-            {"StorageLocation","Storage location" },
+            {"SAPName","Storage location" },
             {"MaterialType","Material type" },
             {"RequestNumber", "Request Number" },
             {"RequestStatus", "Request Status " },
@@ -2247,6 +2423,7 @@ namespace TDSGScrapManagement.Data.Repositories
             {"SerialNumber", "Serial Number" },
             {"ReuseSerialNumber", "Re-use Serial Number" },
             {"RMReuse", "RM re-use" },
+            {"StorageLocation","Storage location" }, //-[x]
         };
 
         private string CapitalizeFirstLetter(string input)

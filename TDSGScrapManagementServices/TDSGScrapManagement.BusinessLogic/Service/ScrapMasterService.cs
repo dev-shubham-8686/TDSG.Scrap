@@ -161,5 +161,10 @@ namespace TDSGScrapManagement.BusinessLogic.Service
         {
             return await _scrapMasterRepository.ExportToExcelWithDateRange(fromDate, toDate, employeeId, type);
         }
+
+        public async Task<string> ExportToPdf(int scrapId)
+        {
+            return await _scrapMasterRepository.ExportToPdf(scrapId);
+        }
     }
 }

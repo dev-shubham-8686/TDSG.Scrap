@@ -67,5 +67,7 @@ namespace TDSGScrapManagement.Data.IRepositories
        Task<string> ExportToExcelSingle(int scrapId);
 
        Task<string> ExportToExcelWithDateRange(DateTime fromDate, DateTime toDate, int employeeId, int type);
+
+       Task<string> ExportToPdf(int scrapId);
     }
 }

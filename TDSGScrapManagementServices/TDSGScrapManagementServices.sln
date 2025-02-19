@@ -3,13 +3,13 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.11.35312.102
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TDSGScrapManagementServices", "TDSGScrapManagementServices\TDSGScrapManagementServices.csproj", "{F203B7AA-6803-4340-8DAA-9A580238F1D8}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TDSGScrapManagementServices", "TDSGScrapManagementServices\TDSGScrapManagementServices.csproj", "{F203B7AA-6803-4340-8DAA-9A580238F1D8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TDSGScrapManagement.Model", "TDSGScrapManagement.Model\TDSGScrapManagement.Model.csproj", "{2F269B10-51B4-45F6-9BFA-D76A6FD66FF8}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TDSGScrapManagement.Model", "TDSGScrapManagement.Model\TDSGScrapManagement.Model.csproj", "{2F269B10-51B4-45F6-9BFA-D76A6FD66FF8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TDSGScrapManagement.Data", "TDSGScrapManagement.Data\TDSGScrapManagement.Data.csproj", "{C933F694-8646-4FB7-90E1-C0F65A29872D}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TDSGScrapManagement.Data", "TDSGScrapManagement.Data\TDSGScrapManagement.Data.csproj", "{C933F694-8646-4FB7-90E1-C0F65A29872D}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TDSGScrapManagement.BusinessLogic", "TDSGScrapManagement.BusinessLogic\TDSGScrapManagement.BusinessLogic.csproj", "{A8229715-87A8-46DB-8944-08190B15D546}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TDSGScrapManagement.BusinessLogic", "TDSGScrapManagement.BusinessLogic\TDSGScrapManagement.BusinessLogic.csproj", "{A8229715-87A8-46DB-8944-08190B15D546}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
