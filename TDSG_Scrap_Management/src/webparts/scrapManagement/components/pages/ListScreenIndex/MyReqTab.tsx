@@ -62,13 +62,16 @@ const MyReqTab: React.FC = () => {
 
   const handlePdf = (id: string, no: string): void => {
     setLoading(true);
-    useGetExportToPdfMutation.mutateAsync(id).then((data) => {
-      setLoading(false);
-      downloadPDF(data.Data, no);
+    useGetExportToPdfMutation
+      .mutateAsync(id)
+      .then((data) => {
+        setLoading(false);
+        downloadPDF(data.Data, no);
         void displayjsx.showSuccess("PDF downloaded successfully.");
-    }).catch((err) => {
-      setLoading(false);
-    });
+      })
+      .catch((err) => {
+        setLoading(false);
+      });
   };
 
   const columns: ColumnsType<AnyObject> = [

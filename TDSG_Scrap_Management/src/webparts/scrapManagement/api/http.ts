@@ -1,5 +1,4 @@
 import axios from "axios";
-
 import { AUTH_TOKEN, SERVICE_URL } from "../GLOBAL_CONSTANT";
 import { showErrorNotification, showSuccessNotification } from "./notification";
 
@@ -25,19 +24,24 @@ http.interceptors.response.use(
     if (res.data.message) {
       showSuccessNotification(res.data.message);
     }
-
     return res;
   },
-  (res) => {
-    if (res.response?.data?.errorMessage) {
-      showErrorNotification(res.response?.data?.errorMessage);
+  (error) => {
+    const { response } = error;
+
+    if (response?.status === 401) {
+      // Handle token expiration
+      showErrorNotification("Session expired. Please log in again.");
+
+      // Clear token from local storage
+      localStorage.removeItem(AUTH_TOKEN);
+    } else if (response?.data?.errorMessage) {
+      showErrorNotification(response.data.errorMessage);
+    } else if (response?.data?.errors && response?.data?.title) {
+      showErrorNotification(response.data.title);
     }
 
-    if (res.response?.data?.errors && res.response?.data?.title) {
-      showErrorNotification(res.response?.data?.title);
-    }
-
-    throw res;
+    return Promise.reject(error);
   }
 );
 

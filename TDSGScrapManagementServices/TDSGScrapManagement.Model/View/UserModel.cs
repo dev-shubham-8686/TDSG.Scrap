@@ -24,6 +24,5 @@
 
         public bool? IsFromIGTeam { get; set; }
 
-
     }
 }

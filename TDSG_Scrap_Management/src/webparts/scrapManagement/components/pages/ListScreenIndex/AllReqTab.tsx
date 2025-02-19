@@ -1,6 +1,6 @@
 import { ColumnsType } from "antd/es/table";
 import * as React from "react";
-import { Button } from "antd";
+import { Button, Spin } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
 import {
   faEye,
@@ -17,10 +17,15 @@ import ColumnFilter from "../../table/columnFilter";
 import { AnyObject } from "antd/es/_util/type";
 import Table from "../../table";
 import { UserContext } from "../../../context/userContext";
+import { downloadPDF } from "../../../api/utility/utility";
+import displayjsx from "../../../utils/displayjsx";
+import { useGetExportToPdf } from "../../../api/query/getExportToPdf";
 
 const AllReqTab: React.FC = () => {
   const navigate = useNavigate();
   const user = React.useContext(UserContext);
+  const [loading, setLoading] = React.useState<boolean>(false);
+  const useGetExportToPdfMutation = useGetExportToPdf();
 
   const handleView = (id: string): void => {
     navigate(`/form/view/${id}`, {
@@ -37,6 +42,20 @@ const AllReqTab: React.FC = () => {
   //     },
   //   });
   // };
+
+  const handlePdf = (id: string, no: string): void => {
+    setLoading(true);
+    useGetExportToPdfMutation
+      .mutateAsync(id)
+      .then((data) => {
+        setLoading(false);
+        downloadPDF(data.Data, no);
+        void displayjsx.showSuccess("PDF downloaded successfully.");
+      })
+      .catch((err) => {
+        setLoading(false);
+      });
+  };
 
   const columns: ColumnsType<AnyObject> = [
     {
@@ -179,6 +198,7 @@ const AllReqTab: React.FC = () => {
               title="PDF"
               className="action-btn"
               icon={<FontAwesomeIcon title="PDF" icon={faFilePdf} />}
+              onClick={() => handlePdf(record.ScrapId, record.ScrapTicketNo)}
             />
           )}
           {user?.isAdmin &&
@@ -200,6 +220,8 @@ const AllReqTab: React.FC = () => {
   return (
     <div>
       <Table url={API_URL.GetScrapMasterList} columns={columns} excelType="3" />
+
+      <Spin spinning={loading} fullscreen />
     </div>
   );
 };
