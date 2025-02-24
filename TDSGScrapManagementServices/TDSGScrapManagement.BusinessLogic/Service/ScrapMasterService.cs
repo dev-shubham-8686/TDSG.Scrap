@@ -166,5 +166,10 @@ namespace TDSGScrapManagement.BusinessLogic.Service
         {
             return await _scrapMasterRepository.ExportToPdf(scrapId);
         }
+
+        public async Task<bool> GenerateRingi(GenerateRingiAdd ringiAdd)
+        {
+            return await _scrapMasterRepository.GenerateRingi(ringiAdd);
+        }
     }
 }

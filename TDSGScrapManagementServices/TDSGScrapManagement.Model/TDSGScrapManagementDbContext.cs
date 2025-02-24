@@ -99,12 +99,24 @@ public partial class TDSGScrapManagementDbContext : DbContext
 
     public virtual DbSet<QcMemberMasterView> QcMemberMasterViews { get; set; }
 
+    public virtual DbSet<PlantCodeMasterView> PlantCodeMasterViews { get; set; }
+
     public async Task CallScrapApproverMatrix(int userId, int scrapId, int? selectedUserId, bool? IsNa)
     {
         var userIdParam = new Microsoft.Data.SqlClient.SqlParameter("@UserId", userId);
         var scrapIdParam = new Microsoft.Data.SqlClient.SqlParameter("@ScrapId", scrapId);
         var selectedUserIdParam = new Microsoft.Data.SqlClient.SqlParameter("@SelectedUserId", selectedUserId ?? (object)DBNull.Value);
         await Database.ExecuteSqlRawAsync("EXECUTE dbo.SPP_ScrapApproverMatrix @UserId, @ScrapId, @SelectedUserId", userIdParam, scrapIdParam, selectedUserIdParam);
+
+    }
+
+    public async Task SPP_UpdateScrapMaster_Remove_On_IsReUseMaterial(int scrapId, bool isReUseMaterial, int updatedBy)
+    {
+        var scrapIdParam = new Microsoft.Data.SqlClient.SqlParameter("@ScrapId", scrapId);
+        var isReUseMaterialParam = new Microsoft.Data.SqlClient.SqlParameter("@IsReUseMaterial", isReUseMaterial);
+        var updatedByParam = new Microsoft.Data.SqlClient.SqlParameter("@UpdatedBy", updatedBy);
+       
+        await Database.ExecuteSqlRawAsync("EXECUTE dbo.SPP_UpdateScrapMaster_Remove_On_IsReUseMaterial @ScrapId, @IsReUseMaterial, @UpdatedBy", scrapIdParam, isReUseMaterialParam, updatedByParam);
 
     }
 

@@ -716,9 +716,41 @@ namespace TDSGScrapManagementServices.Controllers
             }
         }
 
+        [HttpPost("GenerateRingi")]
+        public async Task<IActionResult> GenerateRingi(GenerateRingiAdd generateRingiAdd)
+        {
+
+            try
+            {
+                var userId = GetUserId();
+                var departmentId = GetDepartmentId();
+                generateRingiAdd.UserId = userId;
+                generateRingiAdd.DepartmentId = departmentId;
+
+                var response = new ResponseModel();
+
+                var ringiAction = await _scrapMasterService.GenerateRingi(generateRingiAdd);
+
+                response.Data = ringiAction;
+
+                response.Message = ApiMessages.CreateSuccess;
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+        }
+
         private int GetUserId()
         {
             return int.Parse(User.Identity.Name);
+        }
+
+        private int GetDepartmentId()
+        {
+            return int.Parse(User.FindFirst("DepartmentId")?.Value);
         }
     }
 }

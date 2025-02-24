@@ -63,5 +63,6 @@ namespace TDSGScrapManagement.Model.Models
         public string? DocNumOne { get; set; }
 
         public string? DocNumTwo { get; set; }
+        public int? RingiId { get; set; }
     }
 }

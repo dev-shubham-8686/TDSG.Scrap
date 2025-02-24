@@ -93,7 +93,8 @@ namespace TDSGScrapManagement.Data.Repositories
                     {
                     new Claim(ClaimTypes.Name, employee.EmployeeID.ToString()),
                     new Claim(ClaimTypes.Email, employee.Email),
-                    new Claim(ClaimTypes.Role, role.RoleCode)
+                    new Claim(ClaimTypes.Role, role.RoleCode),
+                    new Claim("DepartmentId", empDeptData.DepartmentId.ToString() ?? "")
                     }),
                     Expires = DateTime.UtcNow.AddMinutes(30),
                     SigningCredentials = new SigningCredentials(

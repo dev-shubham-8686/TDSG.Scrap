@@ -70,5 +70,7 @@ namespace TDSGScrapManagement.BusinessLogic.IService
 
         Task<string> ExportToPdf(int scrapId);
 
+        Task<bool> GenerateRingi(GenerateRingiAdd ringiAdd);
+
     }
 }

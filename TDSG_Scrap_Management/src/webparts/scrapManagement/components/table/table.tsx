@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useState, useEffect, useCallback } from "react";
-import { Table as AntdTable, Button, Input, Select } from "antd";
+import { Table as AntdTable, Button, Input, Modal, Select, Spin } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
 import { ColumnsType, TablePaginationConfig } from "antd/es/table";
 import { AnyObject } from "antd/es/_util/type";
@@ -16,6 +16,9 @@ import {
   IGetDepartment,
   useGetDepartment,
 } from "../../api/query/getDepartment";
+import { REQUEST_STATUS } from "../../GLOBAL_CONSTANT";
+import displayjsx from "../../utils/displayjsx";
+import { useActionGenerateRingi } from "../../api/command/actionGenerateRingi";
 
 interface ITable {
   className?: string;
@@ -65,6 +68,13 @@ const Table: React.FC<ITable> = ({
   const [divisions, setDivisions] = React.useState<IGetDivision[]>([]);
   const [departments, setDepartments] = React.useState<IGetDepartment[]>([]);
   const exportRef = React.useRef<any>();
+  // State to store the selected rows' PlantId
+  const [selectedPlantId, setSelectedPlantId] = useState<number | null>(null);
+  const [selectedRowKeys, setSelectedRowKeys] = useState<number[]>([]);
+
+  const [visible, setVisible] = React.useState(false);
+  const [comment, setComment] = React.useState("");
+  const [ringiLoading, setRingiLoading] = React.useState(false);
 
   const handleExportToExcel = (): void => {
     if (exportRef.current) {
@@ -73,6 +83,7 @@ const Table: React.FC<ITable> = ({
   };
 
   const mutationOfUseGetDivision = useGetDivision();
+  const mutationOfUseActionGenerateRingi = useActionGenerateRingi();
 
   const fetchDivisions = async () => {
     try {
@@ -183,6 +194,77 @@ const Table: React.FC<ITable> = ({
     departmentId,
   ]);
 
+  // Handle checkbox selection
+  const onSelectionChange = (
+    selectedKeys: React.Key[],
+    selectedRows: any[]
+  ) => {
+    debugger;
+    if (selectedRows.length === 0) {
+      // If no rows selected, reset state
+      setSelectedPlantId(null);
+      setSelectedRowKeys([]);
+      return;
+    }
+
+    // Get the plantId of the first selected row
+    const firstPlantId = selectedRows[0].PlantId;
+
+    // Check if all selected rows have the same PlantId
+    const allSamePlant = selectedRows.every(
+      (row) => row.PlantId === firstPlantId
+    );
+
+    if (allSamePlant) {
+      setSelectedPlantId(firstPlantId); // Update selected plant ID
+      setSelectedRowKeys(selectedKeys as number[]);
+
+      if (onRowSelectionChange) {
+        onRowSelectionChange(selectedKeys as number[]);
+      }
+    } else {
+      // Show validation error
+      void displayjsx.showErrorMsg(
+        "You can only select records with the same Plant Code."
+      );
+    }
+  };
+
+  const showModal = () => setVisible(true);
+
+  // Get selected rows
+  const handleGetSelectedRows = () => {
+    if (selectedRowKeys.length === 0) {
+      void displayjsx.showErrorMsg("Please select the scrap ticket.");
+      return;
+    }
+    //console.log("Selected Rows:", selectedRowKeys);
+    setComment("");
+    showModal();
+  };
+
+  const handleFinalSubmit = async () => {
+    if (comment.length > 1000) {
+      void displayjsx.showErrorMsg(
+        "Comment length cannot exceed 1000 characters."
+      );
+      return; // Stop further execution if validation fails
+    }
+    setRingiLoading(true);
+    try {
+      await mutationOfUseActionGenerateRingi.mutateAsync({
+        ScrapIds: selectedRowKeys,
+        Purpose: comment,
+      });
+      void displayjsx.showSuccess("Revision added successfully.");
+      window.location.reload(); // Reload the page after success
+    } catch (error) {
+      setRingiLoading(false);
+    } finally {
+      setRingiLoading(false);
+    }
+  };
+
   return (
     <>
       <div className="flex justify-between">
@@ -227,10 +309,42 @@ const Table: React.FC<ITable> = ({
                 <i className="fa-solid fa-magnifying-glass me-1" /> Search
               </Button>
             </div>
+
+            <Select
+              placeholder="Select Division"
+              value={divisionId}
+              onChange={(value) => setDivisionId(value)}
+              style={{ width: "200px" }}
+              allowClear
+              options={divisions.map((div) => ({
+                value: div.DivisionID,
+                label: div.Name,
+              }))}
+            />
+
+            <Select
+              placeholder="Select Department"
+              value={departmentId}
+              onChange={(value) => setDepartmentId(value)}
+              style={{ width: "200px" }}
+              allowClear
+              options={departments.map((dept) => ({
+                value: dept.DepartmentID,
+                label: dept.Name,
+              }))}
+            />
           </div>
         </div>
         <div>{actions}</div>
-        <div>
+
+        <div className="flex gap-3">
+          {onRowSelectionChange && (
+            <div>
+              <Button type="primary" onClick={handleGetSelectedRows}>
+                Generate Ringi
+              </Button>
+            </div>
+          )}
           <div>
             {/* Export to Excel button */}
             <Button type="primary" onClick={handleExportToExcel}>
@@ -245,7 +359,7 @@ const Table: React.FC<ITable> = ({
           </div>
         </div>
       </div>
-      <div className="flex gap-3 mb-3">
+      {/* <div className="flex gap-3 mb-3">
         <Select
           placeholder="Select Division"
           value={divisionId}
@@ -269,7 +383,7 @@ const Table: React.FC<ITable> = ({
             label: dept.Name,
           }))}
         />
-      </div>
+      </div> */}
       <AntdTable
         className={className}
         columns={columns}
@@ -281,7 +395,18 @@ const Table: React.FC<ITable> = ({
         rowKey={rowKey}
         rowSelection={
           onRowSelectionChange
-            ? { type: "checkbox", onChange: onRowSelectionChange }
+            ? {
+                type: "checkbox",
+                onChange: onSelectionChange,
+                getCheckboxProps: (record) => ({
+                  disabled:
+                    (selectedPlantId !== null &&
+                      record.PlantId !== selectedPlantId) ||
+                    record.RingiId ||
+                    record.Status != REQUEST_STATUS.Completed,
+                }),
+                selections: false,
+              }
             : undefined
         }
         pagination={{
@@ -305,6 +430,38 @@ const Table: React.FC<ITable> = ({
           ),
         }}
       />
+
+      {
+        <Modal
+          title={<>Ringi Purpose</>}
+          maskClosable={false}
+          open={visible}
+          onCancel={() => setVisible(false)}
+          footer={[
+            <Button key="cancel" onClick={() => setVisible(false)}>
+              Cancel
+            </Button>,
+            <Button
+              key="submit"
+              type="primary"
+              onClick={handleFinalSubmit}
+              disabled={comment.trim() === ""} // Disable if comment is empty
+            >
+              Generate
+            </Button>,
+          ]}
+        >
+          <Input.TextArea
+            placeholder="Enter Ringi Purpose"
+            rows={4}
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+            style={{ margin: "10px 0px 10px 0px" }}
+          />
+        </Modal>
+      }
+
+      <Spin spinning={ringiLoading} fullscreen />
     </>
   );
 };

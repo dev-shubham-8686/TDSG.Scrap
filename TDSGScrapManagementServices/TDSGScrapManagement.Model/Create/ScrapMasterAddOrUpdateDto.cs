@@ -175,4 +175,22 @@ namespace TDSGScrapManagement.Model.Create
     {
        public List<string>  SerialNumTextList { get; set; } = new List<string>();
     }
+
+    public class SPP_GenerateRingiNumber_Result
+    {
+        [Key]
+        public string? RingiNo { get; set; }
+    }
+
+
+    public class  GenerateRingiAdd
+    {
+        public List<int> ScrapIds { get; set; } = new();
+
+        public string? Purpose {  get; set; }   
+
+        public int UserId { get; set; }
+
+        public int DepartmentId { get; set; }
+    }
 }

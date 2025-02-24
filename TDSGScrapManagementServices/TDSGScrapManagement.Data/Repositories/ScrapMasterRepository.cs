@@ -27,6 +27,7 @@ using TDSGScrapManagement.Model.Create;
 using TDSGScrapManagement.Model.Models;
 using TDSGScrapManagement.Model.View;
 using IronPdf;
+using DocumentFormat.OpenXml.Wordprocessing;
 
 namespace TDSGScrapManagement.Data.Repositories
 {
@@ -692,25 +693,28 @@ namespace TDSGScrapManagement.Data.Repositories
                     }
                 }
 
-                if (scrapMasterAddOrUpdateDto.ReUseScrapMasterDetailsAdds != null && scrapMasterAddOrUpdateDto.ReUseScrapMasterDetailsAdds.Count > 0)
+                if(scrapMasterAddOrUpdateDto.IsReUseMaterial == true)
                 {
-                    var objs = scrapMasterAddOrUpdateDto.ReUseScrapMasterDetailsAdds.Select(c => new ReUseScrapMasterDetails
+                    if (scrapMasterAddOrUpdateDto.ReUseScrapMasterDetailsAdds != null && scrapMasterAddOrUpdateDto.ReUseScrapMasterDetailsAdds.Count > 0)
                     {
-                        Description = c.Description,
-                        MaterialCode = c.MaterialCode,
-                        Quantity = c.Quantity,
-                        UOMId = c.UOMId,
-                        SAPAreaId = c.SAPAreaId,
-                        GlCode = c.GlCode,
-                        Memo = c.Memo,
-                        ScrapId = ScrapId,
-                        IsDeleted = false,
-                        CreatedAt = DateTime.Now,
-                        CreatedBy = scrapMasterAddOrUpdateDto.UserId
-                    }).ToList();
+                        var objs = scrapMasterAddOrUpdateDto.ReUseScrapMasterDetailsAdds.Select(c => new ReUseScrapMasterDetails
+                        {
+                            Description = c.Description,
+                            MaterialCode = c.MaterialCode,
+                            Quantity = c.Quantity,
+                            UOMId = c.UOMId,
+                            SAPAreaId = c.SAPAreaId,
+                            GlCode = c.GlCode,
+                            Memo = c.Memo,
+                            ScrapId = ScrapId,
+                            IsDeleted = false,
+                            CreatedAt = DateTime.Now,
+                            CreatedBy = scrapMasterAddOrUpdateDto.UserId
+                        }).ToList();
 
-                    _context.ReUseScrapMasterDetails.AddRange(objs);
-                    
+                        _context.ReUseScrapMasterDetails.AddRange(objs);
+
+                    }
                 }
 
                 await _context.SaveChangesAsync();
@@ -1034,60 +1038,70 @@ namespace TDSGScrapManagement.Data.Repositories
                     #endregion
                 }
 
-                if (scrapMasterAddOrUpdateDto.ReUseScrapMasterDetailsAdds != null && scrapMasterAddOrUpdateDto.ReUseScrapMasterDetailsAdds.Count > 0)
+                if(scrapMasterAddOrUpdateDto.IsReUseMaterial == true)
                 {
-                    // Add new records
-                    var newRecords = scrapMasterAddOrUpdateDto.ReUseScrapMasterDetailsAdds
-                        .Where(c => c.ReUseScrapDetailsId == 0)
-                        .Select(c => new ReUseScrapMasterDetails
-                        {
-                            Description = c.Description,
-                            MaterialCode = c.MaterialCode,
-                            Quantity = c.Quantity,
-                            UOMId = c.UOMId,
-                            SAPAreaId = c.SAPAreaId,
-                            GlCode = c.GlCode,
-                            Memo = c.Memo,
-                            ScrapId = ScrapId,
-                            IsDeleted = false,
-                            CreatedAt = DateTime.Now,
-                            CreatedBy = scrapMasterAddOrUpdateDto.UserId
-                        })
-                        .ToList();
-
-                    // Update existing records
-                    var updateRecords = scrapMasterAddOrUpdateDto.ReUseScrapMasterDetailsAdds
-                        .Where(c => c.ReUseScrapDetailsId > 0)
-                        .ToList();
-
-                    foreach (var updateRecord in updateRecords)
+                    if (scrapMasterAddOrUpdateDto.ReUseScrapMasterDetailsAdds != null && scrapMasterAddOrUpdateDto.ReUseScrapMasterDetailsAdds.Count > 0)
                     {
-                        var existingRecord = await _context.ReUseScrapMasterDetails
-                            .SingleOrDefaultAsync(r => r.ReUseScrapDetailsId == updateRecord.ReUseScrapDetailsId);
+                        // Add new records
+                        var newRecords = scrapMasterAddOrUpdateDto.ReUseScrapMasterDetailsAdds
+                            .Where(c => c.ReUseScrapDetailsId == 0)
+                            .Select(c => new ReUseScrapMasterDetails
+                            {
+                                Description = c.Description,
+                                MaterialCode = c.MaterialCode,
+                                Quantity = c.Quantity,
+                                UOMId = c.UOMId,
+                                SAPAreaId = c.SAPAreaId,
+                                GlCode = c.GlCode,
+                                Memo = c.Memo,
+                                ScrapId = ScrapId,
+                                IsDeleted = false,
+                                CreatedAt = DateTime.Now,
+                                CreatedBy = scrapMasterAddOrUpdateDto.UserId
+                            })
+                            .ToList();
 
-                        if (existingRecord != null)
+                        // Update existing records
+                        var updateRecords = scrapMasterAddOrUpdateDto.ReUseScrapMasterDetailsAdds
+                            .Where(c => c.ReUseScrapDetailsId > 0)
+                            .ToList();
+
+                        foreach (var updateRecord in updateRecords)
                         {
-                            existingRecord.Description = updateRecord.Description;
-                            existingRecord.MaterialCode = updateRecord.MaterialCode;
-                            existingRecord.Quantity = updateRecord.Quantity;
-                            existingRecord.UOMId = updateRecord.UOMId;
-                            existingRecord.SAPAreaId = updateRecord.SAPAreaId;
-                            existingRecord.GlCode = updateRecord.GlCode;
-                            existingRecord.Memo = updateRecord.Memo;
-                            existingRecord.UpdatedAt = DateTime.Now;
-                            existingRecord.UpdatedBy = scrapMasterAddOrUpdateDto.UserId;
+                            var existingRecord = await _context.ReUseScrapMasterDetails
+                                .SingleOrDefaultAsync(r => r.ReUseScrapDetailsId == updateRecord.ReUseScrapDetailsId);
+
+                            if (existingRecord != null)
+                            {
+                                existingRecord.Description = updateRecord.Description;
+                                existingRecord.MaterialCode = updateRecord.MaterialCode;
+                                existingRecord.Quantity = updateRecord.Quantity;
+                                existingRecord.UOMId = updateRecord.UOMId;
+                                existingRecord.SAPAreaId = updateRecord.SAPAreaId;
+                                existingRecord.GlCode = updateRecord.GlCode;
+                                existingRecord.Memo = updateRecord.Memo;
+                                existingRecord.UpdatedAt = DateTime.Now;
+                                existingRecord.UpdatedBy = scrapMasterAddOrUpdateDto.UserId;
+                            }
                         }
-                    }
 
-                    // Add new records to the database
-                    if (newRecords.Count > 0)
-                    {
-                        _context.ReUseScrapMasterDetails.AddRange(newRecords);
-                    }
+                        // Add new records to the database
+                        if (newRecords.Count > 0)
+                        {
+                            _context.ReUseScrapMasterDetails.AddRange(newRecords);
+                        }
 
-                    // Save changes to the database
-                    await _context.SaveChangesAsync();
+                        // Save changes to the database
+                        await _context.SaveChangesAsync();
+                    }
                 }
+                else
+                {
+                    //call remove sp
+                    await _context.SPP_UpdateScrapMaster_Remove_On_IsReUseMaterial(scrapMasterAddOrUpdateDto.ScrapId, false, scrapMasterAddOrUpdateDto.UserId ?? 0);
+                }
+
+               
 
                 if(scrapMasterAddOrUpdateDto.SeqNumber == 0)
                 {
@@ -2308,7 +2322,7 @@ namespace TDSGScrapManagement.Data.Repositories
                         strScrapSerialSection += "<tr>";
                         for (int i = 0; i < 8; i++)
                         {
-                            strScrapSerialSection += "<td style='width: 12.5000%;'></td>";
+                            strScrapSerialSection += "<td style='width: 12.5000%;'>&nbsp;</td>";
                         }
                         strScrapSerialSection += "</tr>";
                     }
@@ -2374,6 +2388,18 @@ namespace TDSGScrapManagement.Data.Repositories
 
                     string base64StringPDF = Convert.ToBase64String(PDFBytes);
 
+                    //var pugPdf = new PugPdf.Core.HtmlToPdf();
+
+                    //pugPdf.PrintOptions.MarginLeft = 0;
+                    //pugPdf.PrintOptions.MarginBottom = 0;
+                    //pugPdf.PrintOptions.MarginRight = 0;
+                    //pugPdf.PrintOptions.MarginTop = 0;
+
+                    //var ppdf =  pugPdf.RenderHtmlAsPdfAsync(sb.ToString()).Result;
+                    //var byteArray = ppdf.BinaryData;
+
+                    //string base64StringPDF = Convert.ToBase64String(byteArray);
+
                     return base64StringPDF;
                 }
 
@@ -2432,6 +2458,140 @@ namespace TDSGScrapManagement.Data.Repositories
                 return input;
 
             return char.ToUpper(input[0]) + input.Substring(1);
+        }
+        #endregion
+
+        #region Generate Ringi
+        public async Task<bool> GenerateRingi(GenerateRingiAdd ringiAdd)
+        {
+            try
+            {
+                int ringiId = 0;
+                int departmentId = ringiAdd.DepartmentId;
+                string generateRingiNumber = "";
+                string description = "";
+                int PlantId = 0;
+
+                List<string?> scrapTicketNos = new List<string?>();
+                List<int?> plantIds = new List<int?>();
+
+                foreach (var srpId in ringiAdd.ScrapIds)
+                {
+                    var getScrap = await _context.ScrapMaster.Where(c => c.ScrapId == srpId && c.IsDeleted == false).Select(c => new { c.ScrapTicketNo, c.PlantCodeId }).SingleOrDefaultAsync();
+
+                    if(getScrap != null)
+                    {
+                        scrapTicketNos.Add(getScrap.ScrapTicketNo);
+                        plantIds.Add(getScrap.PlantCodeId);
+                    }
+                }
+
+                if (plantIds.Distinct().Count() > 1)
+                {
+                    throw new Exception("All plant IDs must be the same.");
+                }
+
+                if(plantIds.Count > 0)
+                {
+                    var firstPlantId = plantIds?.First().Value;
+
+                    var getPlantId = await _context.PlantCodeMasterViews.SingleOrDefaultAsync(c => c.PlantCodeId == firstPlantId);
+
+                    if(getPlantId != null)
+                    {
+                        PlantId = getPlantId.F_PlantID ?? 0;
+                    }
+                }
+
+                description += "<table border='1'>";
+                description += "<tr><th>S#</th><th>Scrap Ticket No.</th></tr>"; // Table header
+
+                int serialNumber = 1;
+                foreach (var srpTicket in scrapTicketNos)
+                {
+                    description += $"<tr><td>{serialNumber}</td><td>{srpTicket}</td></tr>";
+                    serialNumber++;
+                }
+
+                description += "</table>";
+
+
+
+                //Generate ringi number
+                var addRingiMaster = new RingiMaster
+                {
+                    DepartmentId = departmentId,
+                    RingiApprovalItemId = null, //?
+                    RingiNo = null,
+                    Refer_RingiNo = "",
+                    IsSubRingi = false,
+                    TempRingiNo = "",
+                    Purpose = ringiAdd.Purpose,
+                    PlantId = PlantId, //?
+                    IsDeleted = false,
+                    CategoryType = "2", //?
+                    Amount = 0,//?
+                    RingiLevel = "1",
+                    PorOption = false,
+                    Revise_No = null,
+                    Description = description,//?
+                    Status = "Save",
+                    SubmittedDate = System.DateTime.Now,
+                    IsSubmitted = false,
+                    IsLegalHelpRequired = false,
+                    LegalHelpComment = null,
+                    CreatedBy = ringiAdd.UserId,
+                    Option1 = 0,
+                    Option2 = 0,
+                    Optional3 = 0,
+                    Optional4 = 0,
+                    isConfidenatialRingi = null,
+                    BaseCurrency = "INR",
+                    ConversionRate = 0,//?
+                    TotalAmount_INR = 0,//?
+                    CreatedDate = System.DateTime.Now
+                };
+                //Add record in to the ringi master table
+                await _masterContext.RingiMasters.AddAsync(addRingiMaster);
+                await _masterContext.SaveChangesAsync();
+
+                ringiId = addRingiMaster.RingiId;
+
+                var ringiIdParam = new Microsoft.Data.SqlClient.SqlParameter("@RingiNo", ringiId);
+
+                var departmentIdParam = new Microsoft.Data.SqlClient.SqlParameter("@DepartmentId", departmentId);
+
+                var ringiNumberCall = await _masterContext.Database
+                                       .SqlQueryRaw<SPP_GenerateRingiNumber_Result>(
+                                                    "EXEC SPP_GenerateRingiNumber @RingiNo, @DepartmentId",
+                                                     ringiIdParam, departmentIdParam)
+                                       .ToListAsync();
+
+                //var ringiNumberCall = await _masterContext.SPP_GenerateRingiNumber(ringiId, departmentId);
+                generateRingiNumber = ringiNumberCall?.FirstOrDefault()?.RingiNo ?? "";
+
+                addRingiMaster.RingiNo = generateRingiNumber;
+                await _masterContext.SaveChangesAsync();
+
+                //Upadte all scrap tickets
+                foreach(var srpId in ringiAdd.ScrapIds)
+                {
+                    var getSrpMaster = await _context.ScrapMaster.FindAsync(srpId);
+                    if (getSrpMaster != null) {
+                        getSrpMaster.RingiId = ringiId;
+                    }
+                }
+
+                await _context.SaveChangesAsync();
+
+                return true;
+            }
+            catch(Exception ex)
+            {
+
+            }
+
+            return false;
         }
         #endregion
     }

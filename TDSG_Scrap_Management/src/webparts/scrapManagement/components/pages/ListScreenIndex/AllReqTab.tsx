@@ -217,9 +217,15 @@ const AllReqTab: React.FC = () => {
       ),
     },
   ];
+
+  const handleSelectionChange = (selectedIds: number[]) => {
+    console.log("Selected Row IDs:", selectedIds);
+  };
+  
   return (
     <div>
-      <Table url={API_URL.GetScrapMasterList} columns={columns} excelType="3" />
+      <Table url={API_URL.GetScrapMasterList} columns={columns} excelType="3" rowKey="ScrapId"
+       onRowSelectionChange={handleSelectionChange} />
 
       <Spin spinning={loading} fullscreen />
     </div>

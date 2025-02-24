@@ -527,5 +527,9 @@ html {
 .ant-col.ant-form-item-label > label {
   margin-bottom: 0.3125rem;
 }
+
+span.ant-checkbox > input[aria-label="Select all"] {
+  display: none !important;
+}
 /* END */
 
