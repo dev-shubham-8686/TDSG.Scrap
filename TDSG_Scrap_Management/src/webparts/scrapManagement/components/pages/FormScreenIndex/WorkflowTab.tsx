@@ -18,7 +18,7 @@ export interface IRequestDetails extends IRequestStatus {
 export interface IWorkflowDetail {
   WorkflowId: number;
   FormName: string;
-  FormId: number; // Changed from vehicleRequestId to troubleReportId
+  FormId: number; // Changed from scrapId
   AssignedToUserId: number;
   DelegateUserId: number;
   DelegateBy: number;

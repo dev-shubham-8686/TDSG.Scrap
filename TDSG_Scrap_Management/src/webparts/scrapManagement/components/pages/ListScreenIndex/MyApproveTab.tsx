@@ -5,7 +5,7 @@ import { Button } from "antd";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEye } from "@fortawesome/free-solid-svg-icons";
 import { ColumnsType } from "antd/es/table";
-import { STATUS_COLOUR_CLASS } from "../../../GLOBAL_CONSTANT";
+import { EXCEL_EXPORT_TYPES, STATUS_COLOUR_CLASS } from "../../../GLOBAL_CONSTANT";
 import { displayRequestStatus } from "../../../utils/utility";
 import { SearchOutlined } from "@ant-design/icons";
 import ColumnFilter from "../../table/columnFilter";
@@ -142,7 +142,7 @@ const MyApproveTab: React.FC = () => {
   ];
   return (
     <div>
-      <Table url={API_URL.GetScrapMasterApproverList} columns={columns} excelType="2" />
+      <Table url={API_URL.GetScrapMasterApproverList} columns={columns} excelType={EXCEL_EXPORT_TYPES.Second_Approvals} />
     </div>
   );
 };

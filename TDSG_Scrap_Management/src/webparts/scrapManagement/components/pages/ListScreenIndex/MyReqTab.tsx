@@ -11,7 +11,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useNavigate } from "react-router-dom";
-import { REQUEST_STATUS, STATUS_COLOUR_CLASS } from "../../../GLOBAL_CONSTANT";
+import { EXCEL_EXPORT_TYPES, REQUEST_STATUS, STATUS_COLOUR_CLASS } from "../../../GLOBAL_CONSTANT";
 import { displayRequestStatus } from "../../../utils/utility";
 import { API_URL } from "../../../api/URLS";
 import ColumnFilter from "../../table/columnFilter";
@@ -264,7 +264,7 @@ const MyReqTab: React.FC = () => {
       <Table
         url={API_URL.GetScrapMasterListByUser}
         columns={columns}
-        excelType="1"
+        excelType= {EXCEL_EXPORT_TYPES.First_MyRequests}
         refetchKey={refetchKey}
       />
 

@@ -1,4 +1,3 @@
-using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -31,6 +30,10 @@ builder.Services.AddScoped<IAppMasterRepository, AppMasterRepository>();
 
 builder.Services.AddScoped<IScrapMasterRepository, ScrapMasterRepository>();
 builder.Services.AddScoped<IScrapMasterService, ScrapMasterService>();
+
+builder.Services.AddScoped<IExceptionService, ExceptionService>();
+builder.Services.AddScoped<IExceptionRepository, ExceptionRepository>();
+
 
 builder.Services.AddDbContext<TDSGScrapManagementDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");

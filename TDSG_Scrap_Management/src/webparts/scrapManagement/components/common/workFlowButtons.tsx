@@ -9,6 +9,7 @@ import {
 } from "../../api/query/getAllEmployee";
 import { IGetCurrentApproverTask } from "../../api/query/getCurrentApproverTask";
 import SaveAndSubmitModal from "./saveModal";
+import { WORKFLOW_STEPS } from "../../GLOBAL_CONSTANT";
 
 const { Option } = Select;
 
@@ -162,24 +163,6 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
     if (confirm) {
       await onIGAction(action);
     }
-
-    // Modal.confirm({
-    //   title: "Are you sure you want to save the Document Number",
-    //   icon: (
-    //     <FontAwesomeIcon
-    //       icon={faCircleExclamation}
-    //       style={{ marginRight: "10px", marginTop: "5px" }}
-    //     />
-    //   ),
-    //   okText: "Yes",
-    //   cancelText: "No",
-    //   okType: "primary",
-    //   okButtonProps: { className: "btn btn-primary save-btn" },
-    //   cancelButtonProps: { className: "btn-outline-primary no-btn" },
-    //   onOk: async () => {
-    //     await onIGAction(action);
-    //   },
-    // });
   };
 
   const onSubmitButton = async (action: string) => {
@@ -189,23 +172,6 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
     if (confirm) {
       await onIGAction(action);
     }
-    // Modal.confirm({
-    //   title: "Are you sure you want to submit the Document Number?",
-    //   icon: (
-    //     <FontAwesomeIcon
-    //       icon={faCircleExclamation}
-    //       style={{ marginRight: "10px", marginTop: "5px" }}
-    //     />
-    //   ),
-    //   okText: "Yes",
-    //   cancelText: "No",
-    //   okType: "primary",
-    //   okButtonProps: { className: "btn btn-primary save-btn" },
-    //   cancelButtonProps: { className: "btn-outline-primary no-btn" },
-    //   onOk: async () => {
-    //     await onIGAction(action);
-    //   },
-    // });
   };
 
   return (
@@ -227,8 +193,8 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
       {/* Action Buttons */}
       {showWorkflowBtns &&
       approverRequest &&
-      currentApproverTask?.seqNumber != 2 &&
-      currentApproverTask?.seqNumber != 5 ? (
+      currentApproverTask?.seqNumber != WORKFLOW_STEPS.Second_IG &&
+      currentApproverTask?.seqNumber != WORKFLOW_STEPS.Fifth_IG ? (
         <>
           <Button
             color="primary"
@@ -256,8 +222,8 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
 
       {showWorkflowBtns &&
       approverRequest &&
-      (currentApproverTask?.seqNumber == 2 ||
-        currentApproverTask?.seqNumber == 5) ? (
+      (currentApproverTask?.seqNumber == WORKFLOW_STEPS.Second_IG ||
+        currentApproverTask?.seqNumber == WORKFLOW_STEPS.Fifth_IG) ? (
         <>
           <Button
             color="primary"
@@ -288,7 +254,7 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
       existingScrapMaster?.Status !== "Completed" &&
       existingScrapMaster?.Status !== "Approved" &&
       user?.employeeId === existingScrapMaster?.UserId &&
-      existingScrapMaster?.SeqNumber < 5 &&
+      existingScrapMaster?.SeqNumber < WORKFLOW_STEPS.Fifth_IG &&
       !isApproverRequest ? (
         <Button
           color="primary"

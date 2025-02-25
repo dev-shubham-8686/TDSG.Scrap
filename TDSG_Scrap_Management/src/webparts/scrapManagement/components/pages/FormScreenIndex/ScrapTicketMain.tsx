@@ -1,8 +1,6 @@
 import React, { useState } from "react";
 import { Button, Form, Modal, Select, Spin, Tabs, TabsProps } from "antd";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCircleExclamation } from "@fortawesome/free-solid-svg-icons";
 import PageLayout from "../../pageLayout/PageLayout";
 import { LeftCircleFilled } from "@ant-design/icons";
 import ScrapTicketForm from "./ScrapTicketForm";
@@ -53,6 +51,8 @@ import {
   useGetQcMembers,
 } from "../../../api/query/getQcMembers";
 import { useActionInsertDelegate } from "../../../api/command/actionInsertDelegate";
+import { navigateBasedOnRequest } from "../../common/navigateBasedOnRequest";
+import SaveAndSubmitModal from "../../common/saveModal";
 
 const { Option } = Select;
 
@@ -228,30 +228,19 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   const onSaveButton = () => {
     form
       .validateFields()
-      .then(() => {
-        Modal.confirm({
-          title: "Are you sure you want to save the form?",
-          icon: (
-            <FontAwesomeIcon
-              icon={faCircleExclamation}
-              style={{ marginRight: "10px", marginTop: "5px" }}
-            />
-          ),
-          okText: "Yes",
-          cancelText: "No",
-          okType: "primary",
-          okButtonProps: { className: "btn btn-primary save-btn" },
-          cancelButtonProps: { className: "btn-outline-primary no-btn" },
-          onOk: () => {
-            setIsSaveClick(true);
-            setSubmitFormState({
-              ...submitFormState,
-              IsSubmit: false,
-              IsAmendReSubmitTask: false,
-            });
-            form.submit(); // Trigger form submit programmatically if "Yes" is clicked
-          },
-        });
+      .then(async () => {
+        const confirm = await SaveAndSubmitModal(
+          "Are you sure you want to save the form?"
+        );
+        if (confirm) {
+          setIsSaveClick(true);
+          setSubmitFormState({
+            ...submitFormState,
+            IsSubmit: false,
+            IsAmendReSubmitTask: false,
+          });
+          form.submit(); // Trigger form submit programmatically if "Yes" is clicked
+        }
       })
       .catch((err) => {
         return false;
@@ -261,32 +250,20 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   const onSubmitButton = () => {
     form
       .validateFields()
-      .then(() => {
-        Modal.confirm({
-          title: "Are you sure you want to submit the form?",
-          icon: (
-            <FontAwesomeIcon
-              icon={faCircleExclamation}
-              style={{ marginRight: "10px", marginTop: "5px" }}
-            />
-          ),
-          //content: "Please confirm if you want to proceed.",
-          okText: "Yes",
-          cancelText: "No",
-          okType: "primary",
-          okButtonProps: { className: "btn btn-primary save-btn" },
-          cancelButtonProps: { className: "btn-outline-primary no-btn" },
-          onOk: async () => {
-            setIsSaveClick(false);
-            setSubmitFormState({
-              ...submitFormState,
-              IsSubmit: true,
-              IsAmendReSubmitTask: false,
-            });
-            await handleOpenModal();
-            //form.submit();
-          },
-        });
+      .then(async () => {
+        const confirm = await SaveAndSubmitModal(
+          "Are you sure you want to submit the form?"
+        );
+
+        if (confirm) {
+          setIsSaveClick(false);
+          setSubmitFormState({
+            ...submitFormState,
+            IsSubmit: true,
+            IsAmendReSubmitTask: false,
+          });
+          await handleOpenModal();
+        }
       })
       .catch((err) => {
         return false;
@@ -296,32 +273,20 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   const onReSubmitButton = () => {
     form
       .validateFields()
-      .then(() => {
-        Modal.confirm({
-          title: "Are you sure you want to resubmit the form?",
-          icon: (
-            <FontAwesomeIcon
-              icon={faCircleExclamation}
-              style={{ marginRight: "10px", marginTop: "5px" }}
-            />
-          ),
-          //content: "Please confirm if you want to proceed.",
-          okText: "Yes",
-          cancelText: "No",
-          okType: "primary",
-          okButtonProps: { className: "btn btn-primary save-btn" },
-          cancelButtonProps: { className: "btn-outline-primary no-btn" },
-          onOk: async () => {
-            setIsSaveClick(false);
-            setSubmitFormState({
-              ...submitFormState,
-              IsSubmit: true,
-              IsAmendReSubmitTask: true,
-            });
-            await handleOpenModal();
-            //form.submit();
-          },
-        });
+      .then(async () => {
+        const confirm = await SaveAndSubmitModal(
+          "Are you sure you want to resubmit the form?"
+        );
+
+        if (confirm) {
+          setIsSaveClick(false);
+          setSubmitFormState({
+            ...submitFormState,
+            IsSubmit: true,
+            IsAmendReSubmitTask: true,
+          });
+          await handleOpenModal();
+        }
       })
       .catch((err) => {
         return false;
@@ -334,7 +299,6 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       .validateFields()
       .then(() => {
         console.log("done");
-        debugger;
         const newScrapDetailsRecords = scrapDetails
           .filter((row) => row.IsNew)
           .map((row) => ({
@@ -427,7 +391,6 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           ...existingReUseScrapDetailsRecords,
         ];
 
-        //debugger;
         //apply validattion
         if (allScrapDetailsRecords) {
           const validateData: any = allScrapDetailsRecords;
@@ -513,11 +476,6 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           }
         }
 
-        console.log("Form Submitted with Values:", {
-          newScrapDetailsRecords,
-          existingScrapDetailsRecords,
-        });
-
         const data = {
           ScrapId: id ? parseInt(id, 10) : 0,
           ScrapTicketNo: values.ScrapTicketNo,
@@ -549,7 +507,6 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           SelectedUserId: submitFormState.SelectedUserId,
           IsNa: submitFormState.IsNa,
         };
-        //debugger;
         setLoading(true);
         useScrapMasterAddOrUpdateMutation
           .mutateAsync(data)
@@ -564,7 +521,6 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
             }
 
             const ScrapId = getResObj.ScrapId;
-            //console.log(getResObj);
             setLoading(true);
             if (isEditMode != true) {
               if (fileList && Array.isArray(fileList)) {
@@ -594,22 +550,11 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
                 "Scrap Ticket form saved successfully."
               );
             }
-
-            if (isFromAllRequest) {
-              navigate("/", {
-                state: {
-                  currentTabState: "isFromAllRequest",
-                },
-              });
-            } else if (isApproverRequest) {
-              navigate("/", {
-                state: {
-                  currentTabState: "isApproverRequest",
-                },
-              });
-            } else {
-              navigate("/");
-            }
+            navigateBasedOnRequest(
+              navigate,
+              isFromAllRequest,
+              isApproverRequest
+            );
           })
           .catch((error) => {
             setLoading(false);
@@ -816,18 +761,15 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
             setLoading(false);
             const newFileList = fileList.filter((f: any) => f.uid !== file.uid);
             void displayjsx.showSuccess(`${file.name} removed successfully.`);
-            //message.success(`${file.name} removed successfully.`);
             setFileList(newFileList);
           })
           .catch((error) => {
             setLoading(false);
             void displayjsx.showErrorMsg(`Failed to remove ${file.name}.`);
-            //message.error(`Failed to remove ${file.name}.`);
           });
       } else {
         const newFileList = fileList.filter((f: any) => f.uid !== file.uid);
         void displayjsx.showSuccess(`${file.name} removed successfully.`);
-        //message.success(`${file.name} removed successfully.`);
         setFileList(newFileList);
       }
     }
@@ -950,7 +892,6 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   }, [isEditMode, isViewMode]);
 
   React.useEffect(() => {
-    debugger;
     useGetScrapWorkFlowMutation
       .mutateAsync(id ?? "0")
       .then((data) => {
@@ -965,9 +906,11 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
 
   //#region WorkFlow Buttons
   const handleApprove = async (comment: string): Promise<void> => {
+    const ApproveNum = "1";
+
     const data = {
       workflowId: currentApproverTask?.workflowId.toString() ?? "0",
-      type: "1", //Approved
+      type: ApproveNum, //Approved
       comment: comment,
       scrapId: existingScrapMaster.ScrapId,
     };
@@ -976,36 +919,19 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       .mutateAsync(data)
       .then((c) => {
         setLoading(false);
-
         void displayjsx.showSuccess("Scrap Ticket has been approved.");
-        if (isFromAllRequest) {
-          navigate("/", {
-            state: {
-              currentTabState: "isFromAllRequest",
-            },
-          });
-        } else if (isApproverRequest) {
-          navigate("/", {
-            state: {
-              currentTabState: "isApproverRequest",
-            },
-          });
-        } else {
-          navigate("/");
-        }
+        navigateBasedOnRequest(navigate, isFromAllRequest, isApproverRequest);
       })
       .catch((c) => {
         setLoading(false);
       });
-
-    // Simulate API call
-    //await new Promise((resolve) => setTimeout(resolve, 1000));
   };
 
   const handleAskToAmend = async (comment: string): Promise<void> => {
+    const AskToAmendNum = "3";
     const data = {
       workflowId: currentApproverTask?.workflowId.toString() ?? "0",
-      type: "3", //AskToAmend
+      type: AskToAmendNum, //AskToAmend
       comment: comment,
       scrapId: existingScrapMaster.ScrapId,
     };
@@ -1014,25 +940,10 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       .mutateAsync(data)
       .then((c) => {
         setLoading(false);
-        //navigate("/");
         void displayjsx.showSuccess(
           "Scrap Ticket has been requested to amend."
         );
-        if (isFromAllRequest) {
-          navigate("/", {
-            state: {
-              currentTabState: "isFromAllRequest",
-            },
-          });
-        } else if (isApproverRequest) {
-          navigate("/", {
-            state: {
-              currentTabState: "isApproverRequest",
-            },
-          });
-        } else {
-          navigate("/");
-        }
+        navigateBasedOnRequest(navigate, isFromAllRequest, isApproverRequest);
       })
       .catch((c) => {
         setLoading(false);
@@ -1050,21 +961,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       .then((c) => {
         setLoading(false);
         void displayjsx.showSuccess("Scrap Ticket has been pulled back.");
-        if (isFromAllRequest) {
-          navigate("/", {
-            state: {
-              currentTabState: "isFromAllRequest",
-            },
-          });
-        } else if (isApproverRequest) {
-          navigate("/", {
-            state: {
-              currentTabState: "isApproverRequest",
-            },
-          });
-        } else {
-          navigate("/");
-        }
+        navigateBasedOnRequest(navigate, isFromAllRequest, isApproverRequest);
       })
       .catch((c) => {
         setLoading(false);
@@ -1087,21 +984,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       .then((c) => {
         setLoading(false);
         void displayjsx.showSuccess("Scrap Ticket has been delegate.");
-        if (isFromAllRequest) {
-          navigate("/", {
-            state: {
-              currentTabState: "isFromAllRequest",
-            },
-          });
-        } else if (isApproverRequest) {
-          navigate("/", {
-            state: {
-              currentTabState: "isApproverRequest",
-            },
-          });
-        } else {
-          navigate("/");
-        }
+        navigateBasedOnRequest(navigate, isFromAllRequest, isApproverRequest);
       })
       .catch((c) => {
         setLoading(false);
@@ -1132,22 +1015,11 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
             void displayjsx.showSuccess(
               "Scrap Ticket has been requested to save."
             );
-
-            if (isFromAllRequest) {
-              navigate("/", {
-                state: {
-                  currentTabState: "isFromAllRequest",
-                },
-              });
-            } else if (isApproverRequest) {
-              navigate("/", {
-                state: {
-                  currentTabState: "isApproverRequest",
-                },
-              });
-            } else {
-              navigate("/");
-            }
+            navigateBasedOnRequest(
+              navigate,
+              isFromAllRequest,
+              isApproverRequest
+            );
           })
           .catch((err) => {
             setLoading(false);
@@ -1177,21 +1049,11 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
               "Scrap Ticket has been requested to submit."
             );
 
-            if (isFromAllRequest) {
-              navigate("/", {
-                state: {
-                  currentTabState: "isFromAllRequest",
-                },
-              });
-            } else if (isApproverRequest) {
-              navigate("/", {
-                state: {
-                  currentTabState: "isApproverRequest",
-                },
-              });
-            } else {
-              navigate("/");
-            }
+            navigateBasedOnRequest(
+              navigate,
+              isFromAllRequest,
+              isApproverRequest
+            );
           })
           .catch((err) => {
             setLoading(false);
@@ -1354,21 +1216,11 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
               className="back-button"
               type="text"
               onClick={() => {
-                if (isFromAllRequest) {
-                  navigate("/", {
-                    state: {
-                      currentTabState: "isFromAllRequest",
-                    },
-                  });
-                } else if (isApproverRequest) {
-                  navigate("/", {
-                    state: {
-                      currentTabState: "isApproverRequest",
-                    },
-                  });
-                } else {
-                  navigate("/");
-                }
+                navigateBasedOnRequest(
+                  navigate,
+                  isFromAllRequest,
+                  isApproverRequest
+                );
               }}
               style={{
                 color: "#1E293B",
@@ -1383,7 +1235,6 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
             tabBarExtraContent={operations}
             items={items}
             onChange={handleTabChange}
-            //activeKey={getKeyFromTabState(activeKey)}
             activeKey={activeKey}
           />
         </div>

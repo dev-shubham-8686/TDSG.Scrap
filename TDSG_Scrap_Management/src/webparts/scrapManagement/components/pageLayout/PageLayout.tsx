@@ -1,5 +1,4 @@
 import * as React from "react";
-//import { Layout } from "antd";
 import Header from "../common/header";
 
 interface IPageLayout {

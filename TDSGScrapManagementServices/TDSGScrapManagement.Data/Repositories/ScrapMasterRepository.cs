@@ -37,6 +37,7 @@ namespace TDSGScrapManagement.Data.Repositories
         private readonly TDSGScrapManagementDbContext _context;
         private readonly TDSGMasterDbContext _masterContext;
         private readonly string _connectionString;
+
         #endregion
 
         #region Constructor
@@ -510,7 +511,7 @@ namespace TDSGScrapManagement.Data.Repositories
             }
             catch(Exception ex)
             {
-                return ex.Message;
+                CallException(ex, "ScrapSerailValidation");
             }
 
             return null; // Validation passed
@@ -1312,8 +1313,10 @@ namespace TDSGScrapManagement.Data.Repositories
             }
             catch (Exception ex)
             {
-                return null;
+                CallException(ex, "AddScrapSerialAttchment");
             }
+
+            return null;
         }
 
         #endregion
@@ -1544,8 +1547,9 @@ namespace TDSGScrapManagement.Data.Repositories
                     return true;
                 }
             }
-            catch (Exception ex) { 
-              
+            catch (Exception ex) {
+
+                CallException(ex, "SubmitRequest");
             }
 
             return false;
@@ -1581,8 +1585,8 @@ namespace TDSGScrapManagement.Data.Repositories
                     //-> send notification
                 }
             }
-            catch (Exception ex) { 
-            
+            catch (Exception ex) {
+                CallException(ex, "ReSubmitRequest");
             }
 
             return false;
@@ -1688,7 +1692,7 @@ namespace TDSGScrapManagement.Data.Repositories
 
             }catch(Exception ex)
             {
-
+                CallException(ex, "UpdateApproveAskToAmend");
             }
 
             return false;
@@ -1727,7 +1731,7 @@ namespace TDSGScrapManagement.Data.Repositories
 
             }catch(Exception ex)
             {
-
+                CallException(ex, "PullBackRequest");
             }
 
             return false;
@@ -1957,7 +1961,7 @@ namespace TDSGScrapManagement.Data.Repositories
             }
             catch(Exception ex)
             {
-
+                CallException(ex, "IgSaveOrSubmitAction");
             }
 
             return false;
@@ -2046,6 +2050,7 @@ namespace TDSGScrapManagement.Data.Repositories
             }
             catch(Exception ex)
             {
+                CallException(ex, "InsertDelegate");
             }
 
 
@@ -2131,7 +2136,7 @@ namespace TDSGScrapManagement.Data.Repositories
             }
             catch (Exception ex)
             {
-
+                CallException(ex, "ExportToExcelSingle");
             }
 
             return null;
@@ -2212,7 +2217,7 @@ namespace TDSGScrapManagement.Data.Repositories
             }
             catch (Exception ex)
             {
-
+                CallException(ex, "ExportToExcelWithDateRange");
             }
 
             return null;
@@ -2376,6 +2381,8 @@ namespace TDSGScrapManagement.Data.Repositories
                         FitToPaperWidth = true // Scale to fit page width
                     });
 
+                    IronPdf.License.LicenseKey = "IRONPDF-BOARD4ALL.BIZ-451230-29D9D2-4EFD099A3F-9D9E70DC-NEx-4IZ";
+
                     var PDF = renderer.RenderHtmlAsPdf(sb.ToString());
 
                     string tempPath = Path.GetTempFileName();
@@ -2388,25 +2395,13 @@ namespace TDSGScrapManagement.Data.Repositories
 
                     string base64StringPDF = Convert.ToBase64String(PDFBytes);
 
-                    //var pugPdf = new PugPdf.Core.HtmlToPdf();
-
-                    //pugPdf.PrintOptions.MarginLeft = 0;
-                    //pugPdf.PrintOptions.MarginBottom = 0;
-                    //pugPdf.PrintOptions.MarginRight = 0;
-                    //pugPdf.PrintOptions.MarginTop = 0;
-
-                    //var ppdf =  pugPdf.RenderHtmlAsPdfAsync(sb.ToString()).Result;
-                    //var byteArray = ppdf.BinaryData;
-
-                    //string base64StringPDF = Convert.ToBase64String(byteArray);
-
                     return base64StringPDF;
                 }
 
             }
             catch(Exception ex)
             {
-
+                CallException(ex, "ExportToPdf");
             }
 
             return null;
@@ -2471,6 +2466,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 string generateRingiNumber = "";
                 string description = "";
                 int PlantId = 0;
+                string? categoryType = null;
 
                 List<string?> scrapTicketNos = new List<string?>();
                 List<int?> plantIds = new List<int?>();
@@ -2488,7 +2484,7 @@ namespace TDSGScrapManagement.Data.Repositories
 
                 if (plantIds.Distinct().Count() > 1)
                 {
-                    throw new Exception("All plant IDs must be the same.");
+                    CallException("All plant IDs must be the same.");
                 }
 
                 if(plantIds.Count > 0)
@@ -2515,6 +2511,13 @@ namespace TDSGScrapManagement.Data.Repositories
 
                 description += "</table>";
 
+                
+
+                var getDefaultCategoryType = await _context.MREF_RingiCategoryMasters.Where(c => c.CategoryType == "NON PROCUREMENT ITEM").FirstOrDefaultAsync();
+
+                if (getDefaultCategoryType != null) {
+                    categoryType = getDefaultCategoryType.RingiCategoryId.ToString();
+                }
 
 
                 //Generate ringi number
@@ -2529,7 +2532,7 @@ namespace TDSGScrapManagement.Data.Repositories
                     Purpose = ringiAdd.Purpose,
                     PlantId = PlantId, //?
                     IsDeleted = false,
-                    CategoryType = "2", //?
+                    CategoryType = categoryType, //?
                     Amount = 0,//?
                     RingiLevel = "1",
                     PorOption = false,
@@ -2588,11 +2591,25 @@ namespace TDSGScrapManagement.Data.Repositories
             }
             catch(Exception ex)
             {
-
+                CallException(ex, "GenerateRingi");
             }
 
             return false;
         }
+        #endregion
+
+        #region Call Exception
+
+        private void CallException(Exception ex, string methodName, int userId = 0)
+        {
+            _context.ExceptionLog(ex.Message, "", ex?.StackTrace + ex?.InnerException, methodName ?? "", userId);
+        }
+
+        private void CallException(string message)
+        {
+            throw new Exception(message);
+        }
+
         #endregion
     }
 }

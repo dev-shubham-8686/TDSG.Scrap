@@ -9,7 +9,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useNavigate } from "react-router-dom";
-import { REQUEST_STATUS, STATUS_COLOUR_CLASS } from "../../../GLOBAL_CONSTANT";
+import { EXCEL_EXPORT_TYPES, REQUEST_STATUS, STATUS_COLOUR_CLASS } from "../../../GLOBAL_CONSTANT";
 import { displayRequestStatus } from "../../../utils/utility";
 import { API_URL } from "../../../api/URLS";
 import ColumnFilter from "../../table/columnFilter";
@@ -188,7 +188,7 @@ const AllReqTab: React.FC = () => {
   ];
 
   const handleSelectionChange = (selectedIds: number[]) => {
-    //console.log("Selected Row IDs:", selectedIds);
+    //
   };
 
   return (
@@ -196,7 +196,7 @@ const AllReqTab: React.FC = () => {
       <Table
         url={API_URL.GetScrapMasterList}
         columns={columns}
-        excelType="3"
+       excelType={EXCEL_EXPORT_TYPES.Third_AllRequests}
         rowKey="ScrapId"
         onRowSelectionChange={handleSelectionChange}
       />

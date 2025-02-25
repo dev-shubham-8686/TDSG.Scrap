@@ -32,7 +32,7 @@ import {
   previewFile,
   uploadFile,
 } from "../../../api/fileUploadApi";
-import { DOCUMENT_LIBRARIES } from "../../../GLOBAL_CONSTANT";
+import { DOCUMENT_LIBRARIES, WORKFLOW_STEPS } from "../../../GLOBAL_CONSTANT";
 import { useDeleteScrapDetails } from "../../../api/command/deleteScrapDetails";
 import displayjsx from "../../../utils/displayjsx";
 import { useDeleteReUseScrapDetails } from "../../../api/command/deleteReUseScrapDetails";
@@ -548,8 +548,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       GlCode: null,
       Memo: null,
       IsNew: true,
-      // Category: [{ Id: 1, title: "First" }], // Default category for new row
-      // SerialNumbers: Array(5).fill({ Name: "" }), // Initialize with 5 blank fields
     }));
     setReUseScrapDetail([...reUseScrapDetail, ...newRows]);
     console.log(reUseScrapDetail);
@@ -1387,7 +1385,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           </Col>
           {existingScrapMaster && (
             <>
-              {existingScrapMaster.SeqNumber >= 1 && (
+              {existingScrapMaster.SeqNumber >= WORKFLOW_STEPS.First_QCNA && (
                 <Col span={6}>
                   <Form.Item
                     label="Document Number 1"
@@ -1399,7 +1397,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                       value={docValues?.DocNumOne ?? ""}
                       disabled={
                         currentApproverTask &&
-                        currentApproverTask.seqNumber == 2 &&
+                        currentApproverTask.seqNumber ==
+                          WORKFLOW_STEPS.Second_IG &&
                         isApproverRequest
                           ? false
                           : true
@@ -1410,7 +1409,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 </Col>
               )}
 
-              {existingScrapMaster.SeqNumber >= 4 && (
+              {existingScrapMaster.SeqNumber >= WORKFLOW_STEPS.Fourth_DHEAD && (
                 <Col span={6}>
                   <Form.Item
                     label="Document Number 2"
@@ -1422,7 +1421,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                       value={docValues?.DocNumTwo ?? ""}
                       disabled={
                         currentApproverTask &&
-                        currentApproverTask.seqNumber == 5 &&
+                        currentApproverTask.seqNumber ==
+                          WORKFLOW_STEPS.Fifth_IG &&
                         isApproverRequest
                           ? false
                           : true

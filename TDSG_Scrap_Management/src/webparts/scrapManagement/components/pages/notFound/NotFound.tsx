@@ -5,21 +5,45 @@ import { Link } from "react-router-dom";
 const NotFound: React.FC = () => {
   return (
     <div
-      className="p-4"
       style={{
         height: "30vw",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: "10px",
+        padding: "20px",
       }}
     >
-      <div className="d-flex h-100 flex-column gap-2 justify-content-center align-items-center ">
-        <FrownOutlined style={{ color: "#1a3d6e", fontSize: "3rem" }} />
+      <FrownOutlined style={{ color: "#1a3d6e", fontSize: "3rem" }} />
 
-        <strong className="text-bg-primary p-3">Not Found</strong>
-        <p>
-          <Link to="/">Click here to go back to homepage.</Link>
-        </p>
-      </div>
+      <strong
+        style={{
+          backgroundColor: "#1a3d6e",
+          color: "white",
+          padding: "10px 20px",
+          borderRadius: "8px",
+          fontWeight: "bold",
+        }}
+      >
+        Not Found
+      </strong>
+
+      <p>
+        <Link
+          to="/"
+          style={{
+            color: "#1a3d6e",
+            textDecoration: "none",
+            fontWeight: "bold",
+          }}
+        >
+          Click here to go back to homepage.
+        </Link>
+      </p>
     </div>
   );
 };
+
 
 export default NotFound;

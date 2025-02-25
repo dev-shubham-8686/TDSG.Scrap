@@ -18,13 +18,20 @@ namespace TDSGScrapManagementServices.Controllers
     [ApiController]
     public class ScrapMasterController : ControllerBase
     {
+        #region Properties
         private readonly IScrapMasterService _scrapMasterService;
 
-        public ScrapMasterController(IScrapMasterService scrapMasterService)
+        private readonly IExceptionService _exceptionService;
+
+        #endregion
+
+        #region Constructor
+        public ScrapMasterController(IScrapMasterService scrapMasterService, IExceptionService exceptionService)
         {
             _scrapMasterService = scrapMasterService;
+            _exceptionService = exceptionService;
         }
-
+        #endregion
 
         [HttpGet("GetScrapMasterListByUser")]
         public async Task<IActionResult> GetScrapMasterListByUser(int createdBy, int skip, int take, string order = "", string orderBy = "", 
@@ -46,6 +53,7 @@ namespace TDSGScrapManagementServices.Controllers
             }
             catch(Exception ex)
             {
+                SaveException(ex, "GetScrapMasterListByUser");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
 
@@ -72,6 +80,7 @@ namespace TDSGScrapManagementServices.Controllers
             }
             catch (Exception ex)
             {
+                SaveException(ex, "GetScrapMasterApproverList");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
 
@@ -98,6 +107,7 @@ namespace TDSGScrapManagementServices.Controllers
             }
             catch (Exception ex)
             {
+                SaveException(ex, "GetScrapMasterList");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
 
@@ -123,6 +133,7 @@ namespace TDSGScrapManagementServices.Controllers
             }
             catch(Exception ex)
             {
+                SaveException(ex, "GetScrapMasterById");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
 
@@ -157,6 +168,7 @@ namespace TDSGScrapManagementServices.Controllers
             }
             catch (Exception ex)
             {
+                SaveException(ex, "ScrapMasterAddOrUpdate");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
         }
@@ -181,6 +193,7 @@ namespace TDSGScrapManagementServices.Controllers
 
             catch (Exception ex)
             {
+                SaveException(ex, "ScrapMasterDelete");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
 
@@ -204,6 +217,7 @@ namespace TDSGScrapManagementServices.Controllers
             }
             catch (Exception ex)
             {
+                SaveException(ex, "GetScrapMasterSelection");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
 
@@ -228,6 +242,7 @@ namespace TDSGScrapManagementServices.Controllers
 
             catch (Exception ex)
             {
+                SaveException(ex, "DeleteScrapMasterAttchment");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
 
@@ -253,6 +268,7 @@ namespace TDSGScrapManagementServices.Controllers
 
             catch (Exception ex)
             {
+                SaveException(ex, "DeleteScrapDetails");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
 
@@ -278,6 +294,7 @@ namespace TDSGScrapManagementServices.Controllers
 
             catch (Exception ex)
             {
+                SaveException(ex, "DeleteReUseScrapDetails");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
 
@@ -303,6 +320,7 @@ namespace TDSGScrapManagementServices.Controllers
             }
             catch (Exception ex)
             {
+                SaveException(ex, "AddScrapMasterAttchment");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
         }
@@ -327,6 +345,7 @@ namespace TDSGScrapManagementServices.Controllers
             }
             catch (Exception ex)
             {
+                SaveException(ex, "AddScrapSerialAttchment");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
         }
@@ -350,6 +369,7 @@ namespace TDSGScrapManagementServices.Controllers
 
             catch (Exception ex)
             {
+                SaveException(ex, "DeleteScrapSerialAttchment");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
 
@@ -373,6 +393,7 @@ namespace TDSGScrapManagementServices.Controllers
             }
             catch (Exception ex)
             {
+                SaveException(ex, "GetSerialNumByScrapDetailsId");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
 
@@ -395,6 +416,7 @@ namespace TDSGScrapManagementServices.Controllers
             }
             catch(Exception ex)
             {
+                SaveException(ex, "GetDivision");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
         }
@@ -417,6 +439,7 @@ namespace TDSGScrapManagementServices.Controllers
             }
             catch(Exception ex)
             {
+                SaveException(ex, "GetDepartment");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
         }
@@ -439,6 +462,7 @@ namespace TDSGScrapManagementServices.Controllers
                 return Ok(response);
             }
             catch (Exception ex) {
+                SaveException(ex, "UpdateApproveAskToAmend");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
         }
@@ -463,6 +487,7 @@ namespace TDSGScrapManagementServices.Controllers
             }
             catch (Exception ex)
             {
+                SaveException(ex, "PullBackRequest");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
         }
@@ -486,6 +511,7 @@ namespace TDSGScrapManagementServices.Controllers
             }
             catch (Exception ex)
             {
+                SaveException(ex, "GetScrapWorkFlow");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
         }
@@ -509,6 +535,7 @@ namespace TDSGScrapManagementServices.Controllers
             }
             catch (Exception ex)
             {
+                SaveException(ex, "GetCurrentApproverTask");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
         }
@@ -532,6 +559,7 @@ namespace TDSGScrapManagementServices.Controllers
             }
             catch (Exception ex)
             {
+                SaveException(ex, "GetScrapHistroyData");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
         }
@@ -554,6 +582,7 @@ namespace TDSGScrapManagementServices.Controllers
             }
             catch (Exception ex)
             {
+                SaveException(ex, "WorkflowPlQcNaSelection");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
         }
@@ -575,6 +604,7 @@ namespace TDSGScrapManagementServices.Controllers
             }
             catch (Exception ex)
             {
+                SaveException(ex, "GetAllEmployee");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
         }
@@ -600,6 +630,7 @@ namespace TDSGScrapManagementServices.Controllers
             }
             catch (Exception ex)
             {
+                SaveException(ex, "IgSaveOrSubmitAction");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
         }
@@ -625,6 +656,7 @@ namespace TDSGScrapManagementServices.Controllers
             }
             catch (Exception ex)
             {
+                SaveException(ex, "InsertDelegate");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
         }
@@ -646,6 +678,7 @@ namespace TDSGScrapManagementServices.Controllers
             }
             catch (Exception ex)
             {
+                SaveException(ex, "GetQcMembers");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
         }
@@ -670,6 +703,7 @@ namespace TDSGScrapManagementServices.Controllers
             }
             catch (Exception ex)
             {
+                SaveException(ex, "ExportToExcelWithDateRange");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
         }
@@ -691,6 +725,7 @@ namespace TDSGScrapManagementServices.Controllers
             }
             catch (Exception ex)
             {
+                SaveException(ex, "ExportToExcelSingle");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
         }
@@ -712,6 +747,7 @@ namespace TDSGScrapManagementServices.Controllers
             }
             catch (Exception ex)
             {
+                SaveException(ex, "ExportToPdf");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
         }
@@ -739,6 +775,7 @@ namespace TDSGScrapManagementServices.Controllers
             }
             catch (Exception ex)
             {
+                SaveException(ex, "GenerateRingi");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
         }
@@ -751,6 +788,13 @@ namespace TDSGScrapManagementServices.Controllers
         private int GetDepartmentId()
         {
             return int.Parse(User.FindFirst("DepartmentId")?.Value);
+        }
+
+        private void SaveException(Exception ex, string methodName)
+        {
+            int userId = GetUserId();
+
+            _exceptionService.CallException(ex, methodName, userId);
         }
     }
 }

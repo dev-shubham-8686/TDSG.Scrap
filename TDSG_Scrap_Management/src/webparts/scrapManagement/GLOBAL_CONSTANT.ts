@@ -15,20 +15,12 @@ export const StatusColors = {
   na: "Gray",
 };
 
-
-export const WEB_URL = "https://synopsandbox.sharepoint.com/sites/e-app-stage";
-
-export const DOCUMENT_LIBRARIES = {
-  Scrap_Doc_Dir: "ScrapDocs",
-  Scrap_Doc_Dir_PreFix: "scrap_dir_",
-  Scrap_MasterAttchment: "MasterAttachments",
-  Scrap_Details_SerialNumAttachment: "SerialNumAttachments",
-};
-
-// export const DATE_FORMAT = "dd-MM-yyyy";
 export const EXCEL_DATE_FORMAT = "YYYY-MM-DD";
+
 export const DATE_TIME_FORMAT = "DD-MM-YYYY HH:mm:ss";
+
 export const MY_DATE_TIME_FORMAT = "dd-MM-yyyy HH:mm:ss";
+
 export const REQUEST_STATUS = {
   InReview: "InReview",
   UnderAmendment: "UnderAmendment",
@@ -71,6 +63,29 @@ export const STATUS_COLOUR_CLASS: { [key: string]: string } = {
   UnderApproval: "under-approval",
   Reviewed: "reviewed",
 };
+
+export const DOCUMENT_LIBRARIES = {
+  Scrap_Doc_Dir: "ScrapDocs",
+  Scrap_Doc_Dir_PreFix: "scrap_dir_",
+  Scrap_MasterAttchment: "MasterAttachments",
+  Scrap_Details_SerialNumAttachment: "SerialNumAttachments",
+};
+
+export const WORKFLOW_STEPS = {
+  First_QCNA: 1,
+  Second_IG: 2,
+  Third_HOD: 3,
+  Fourth_DHEAD: 4,
+  Fifth_IG: 5,
+};
+
+export const EXCEL_EXPORT_TYPES = {
+  First_MyRequests: "1",
+  Second_Approvals: "2",
+  Third_AllRequests: "3",
+};
+
+export const WEB_URL = "https://synopsandbox.sharepoint.com/sites/e-app-stage";
 
 export const SERVICE_URL = "https://localhost:7010";
 
