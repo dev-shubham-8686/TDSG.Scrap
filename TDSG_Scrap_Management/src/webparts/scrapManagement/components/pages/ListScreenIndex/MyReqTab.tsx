@@ -22,6 +22,8 @@ import displayjsx from "../../../utils/displayjsx";
 import { downloadExcelFile, downloadPDF } from "../../../api/utility/utility";
 import { useGetExportToExcelSingle } from "../../../api/query/getExportToExcelSingle";
 import { useGetExportToPdf } from "../../../api/query/getExportToPdf";
+import DeleteModal from "../../common/deleteModal";
+import { useScrapMasterDelete } from "../../../api/command/scrapMasterDelete";
 
 const MyReqTab: React.FC = () => {
   const navigate = useNavigate();
@@ -29,7 +31,9 @@ const MyReqTab: React.FC = () => {
   const [loading, setLoading] = React.useState<boolean>(false);
   const useGetExportToExcelSingleMutation = useGetExportToExcelSingle();
   const useGetExportToPdfMutation = useGetExportToPdf();
-
+  const useScrapMasterDeleteMutation = useScrapMasterDelete();
+  const [refetchKey, setrefetchKey] = React.useState<number>(0);
+  
   const handleView = (id: string): void => {
     navigate(`/form/view/${id}`, {
       state: {
@@ -72,6 +76,22 @@ const MyReqTab: React.FC = () => {
       .catch((err) => {
         setLoading(false);
       });
+  };
+
+  const handleDelete = async (id: string): Promise<void> => {
+    const confirm = await DeleteModal("Are you sure you want to delete this scrap ticket?");
+    if (confirm) {
+      setLoading(true);
+      useScrapMasterDeleteMutation.mutateAsync(id)
+        .then(() => {
+          setLoading(false);
+          setrefetchKey((prevKey) => prevKey + 1);
+          void displayjsx.showSuccess("Scrap ticket has been deleted.");
+        })
+        .catch((error) => {
+          setLoading(false);
+        });
+    }
   };
 
   const columns: ColumnsType<AnyObject> = [
@@ -231,6 +251,7 @@ const MyReqTab: React.FC = () => {
                 title="Delete"
                 className="action-btn"
                 icon={<FontAwesomeIcon title="Delete" icon={faTrash} />}
+                onClick={() => handleDelete(record.ScrapId)}
               />
             )}
         </span>
@@ -244,6 +265,7 @@ const MyReqTab: React.FC = () => {
         url={API_URL.GetScrapMasterListByUser}
         columns={columns}
         excelType="1"
+        refetchKey={refetchKey}
       />
 
       <Spin spinning={loading} fullscreen />

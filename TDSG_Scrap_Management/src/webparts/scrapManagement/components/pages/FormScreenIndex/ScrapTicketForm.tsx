@@ -55,7 +55,7 @@ interface IScrapTicketFormProps {
   setReUseScrapDetail: any;
   isEditMode: boolean;
   isViewMode: boolean;
-  onFinish:  (values: any) => Promise<void>;
+  onFinish: (values: any) => Promise<void>;
   handleUpload: any;
   handleRemove: any;
   fileList: any;
@@ -127,6 +127,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
   const [isUploadModalVisible, setIsUploadModalVisible] =
     useState<boolean>(false);
   const [selectedRecord, setSelectedRecord] = useState<any>(null);
+  const isReUseMaterial = Form.useWatch("IsReUseMaterial", form);
 
   const handleUploadModalOpen = (record: any) => {
     setSelectedRecord(record);
@@ -1351,10 +1352,14 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 maxCount={5}
                 disabled={isViewMode}
                 fileList={
-                  (isViewMode || isEditMode) && existingScrapMaster && 
-                  (existingScrapMaster.UserId == user?.employeeId || existingScrapMaster.IsReadAttachedDoc)
+                  (isViewMode || isEditMode) &&
+                  existingScrapMaster &&
+                  (existingScrapMaster.UserId == user?.employeeId ||
+                    existingScrapMaster.IsReadAttachedDoc)
                     ? fileList
-                    : (!isViewMode && !isEditMode ? fileList : [])
+                    : !isViewMode && !isEditMode
+                    ? fileList
+                    : []
                 }
                 onPreview={(file) => {
                   if (file.status == "done") {
@@ -1477,50 +1482,55 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           </Col>
         </Row>
         {/* Re-Use Scrap Details Section */}
-        <Row gutter={16}>
-          <Col span={24}>
-            {/* Header Section */}
-            <Row
-              justify="space-between" // Distributes content with space between
-              align="middle" // Aligns vertically in the center
-              style={{ marginBottom: "16px" }}
-            >
-              {/* Header Title */}
-              <Col>
-                <h4 style={{ color: "red" }}>ReUseScrap Details</h4>
-              </Col>
+        {isReUseMaterial && (
+          <Row gutter={16}>
+            <Col span={24}>
+              {/* Header Section */}
+              <Row
+                justify="space-between" // Distributes content with space between
+                align="middle" // Aligns vertically in the center
+                style={{ marginBottom: "16px" }}
+              >
+                {/* Header Title */}
+                <Col>
+                  <h4 style={{ color: "red" }}>ReUseScrap Details</h4>
+                </Col>
 
-              {/* Input and Button Section */}
-              <Col style={{ display: "flex", gap: "8px" }}>
-                <Input
-                  type="number"
-                  onChange={(e) => setNumReuseScrapRows(Number(e.target.value))}
-                  placeholder="Number of Rows"
-                  style={{ width: "200px" }} // Adjust width for consistent alignment
-                  disabled={isViewMode}
-                />
-                <Button
-                  type="primary"
-                  onClick={handleAddReUseScrapRow}
-                  disabled={isViewMode}
-                >
-                  Add Rows
-                </Button>
-              </Col>
-            </Row>
+                {/* Input and Button Section */}
+                <Col style={{ display: "flex", gap: "8px" }}>
+                  <Input
+                    type="number"
+                    onChange={(e) =>
+                      setNumReuseScrapRows(Number(e.target.value))
+                    }
+                    placeholder="Number of Rows"
+                    style={{ width: "200px" }} // Adjust width for consistent alignment
+                    disabled={isViewMode}
+                  />
+                  <Button
+                    type="primary"
+                    onClick={handleAddReUseScrapRow}
+                    disabled={isViewMode}
+                  >
+                    Add Rows
+                  </Button>
+                </Col>
+              </Row>
 
-            {/* Table Section */}
-            <Table
-              columns={reuse_scrap_section_columns}
-              dataSource={reUseScrapDetail}
-              rowKey="ReUseScrapDetailsId"
-              pagination={false}
-              bordered
-              size="small"
-              style={{ marginBottom: 16 }}
-            />
-          </Col>
-        </Row>
+              {/* Table Section */}
+              <Table
+                columns={reuse_scrap_section_columns}
+                dataSource={reUseScrapDetail}
+                rowKey="ReUseScrapDetailsId"
+                pagination={false}
+                bordered
+                size="small"
+                style={{ marginBottom: 16 }}
+              />
+            </Col>
+          </Row>
+        )}
+
         {/* Modal for Managing Serial Numbers */}
         <Modal
           title="Add Serial Numbers"

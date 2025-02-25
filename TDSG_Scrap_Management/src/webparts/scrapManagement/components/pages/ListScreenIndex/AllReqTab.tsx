@@ -6,7 +6,6 @@ import {
   faEye,
   faFileExcel,
   faFilePdf,
-  faTrash,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useNavigate } from "react-router-dom";
@@ -16,14 +15,12 @@ import { API_URL } from "../../../api/URLS";
 import ColumnFilter from "../../table/columnFilter";
 import { AnyObject } from "antd/es/_util/type";
 import Table from "../../table";
-import { UserContext } from "../../../context/userContext";
 import { downloadPDF } from "../../../api/utility/utility";
 import displayjsx from "../../../utils/displayjsx";
 import { useGetExportToPdf } from "../../../api/query/getExportToPdf";
 
 const AllReqTab: React.FC = () => {
   const navigate = useNavigate();
-  const user = React.useContext(UserContext);
   const [loading, setLoading] = React.useState<boolean>(false);
   const useGetExportToPdfMutation = useGetExportToPdf();
 
@@ -34,14 +31,6 @@ const AllReqTab: React.FC = () => {
       },
     });
   };
-
-  // const handleEdit = (id: string): void => {
-  //   navigate(`/form/edit/${id}`, {
-  //     state: {
-  //       isFromAllRequest: true,
-  //     },
-  //   });
-  // };
 
   const handlePdf = (id: string, no: string): void => {
     setLoading(true);
@@ -172,14 +161,6 @@ const AllReqTab: React.FC = () => {
               onClick={() => handleView(record.ScrapId)}
             />
           }
-          {/* {user?.isAdmin && (
-            <Button
-              title="Edit"
-              className="action-btn"
-              icon={<FontAwesomeIcon title="Edit" icon={faEdit} />}
-              onClick={() => handleEdit(record.ScrapId)}
-            />
-          )} */}
           {(record.Status == REQUEST_STATUS.Closed ||
             record.Status == REQUEST_STATUS.Completed ||
             record.Status == REQUEST_STATUS.Approved) && (
@@ -201,31 +182,24 @@ const AllReqTab: React.FC = () => {
               onClick={() => handlePdf(record.ScrapId, record.ScrapTicketNo)}
             />
           )}
-          {user?.isAdmin &&
-            !(
-              record.Status == REQUEST_STATUS.Closed ||
-              record.Status == REQUEST_STATUS.Approved ||
-              record.Status == REQUEST_STATUS.Completed
-            ) && (
-              <Button
-                title="Delete"
-                className="action-btn"
-                icon={<FontAwesomeIcon title="Delete" icon={faTrash} />}
-              />
-            )}
         </span>
       ),
     },
   ];
 
   const handleSelectionChange = (selectedIds: number[]) => {
-    console.log("Selected Row IDs:", selectedIds);
+    //console.log("Selected Row IDs:", selectedIds);
   };
-  
+
   return (
     <div>
-      <Table url={API_URL.GetScrapMasterList} columns={columns} excelType="3" rowKey="ScrapId"
-       onRowSelectionChange={handleSelectionChange} />
+      <Table
+        url={API_URL.GetScrapMasterList}
+        columns={columns}
+        excelType="3"
+        rowKey="ScrapId"
+        onRowSelectionChange={handleSelectionChange}
+      />
 
       <Spin spinning={loading} fullscreen />
     </div>

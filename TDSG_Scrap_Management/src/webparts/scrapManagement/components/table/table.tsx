@@ -30,6 +30,7 @@ interface ITable {
   onRowSelectionChange?: (ids: number[]) => void;
   actions?: React.ReactNode;
   excelType: string;
+  onCallBack?: (call: boolean) => Promise<void>;
 }
 
 interface IColumnFilter {
@@ -55,6 +56,7 @@ const Table: React.FC<ITable> = ({
   onRowSelectionChange,
   actions,
   excelType,
+  onCallBack,
 }) => {
   const { isLoading, data, mutate } = useTable();
   const [currentPage, setCurrentPage] = useState(1);
@@ -257,6 +259,9 @@ const Table: React.FC<ITable> = ({
         Purpose: comment,
       });
       void displayjsx.showSuccess("Revision added successfully.");
+      // if(onCallBack){
+      //   await onCallBack(true);
+      // }
       window.location.reload(); // Reload the page after success
     } catch (error) {
       setRingiLoading(false);

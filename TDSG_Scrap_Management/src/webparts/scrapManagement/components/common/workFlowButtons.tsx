@@ -7,9 +7,8 @@ import {
   IGetAllEmployee,
   useGetAllEmployee,
 } from "../../api/query/getAllEmployee";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCircleExclamation } from "@fortawesome/free-solid-svg-icons";
 import { IGetCurrentApproverTask } from "../../api/query/getCurrentApproverTask";
+import SaveAndSubmitModal from "./saveModal";
 
 const { Option } = Select;
 
@@ -56,7 +55,6 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
   const useGetAllEmployeeMutation = useGetAllEmployee();
 
   React.useEffect(() => {
-    //debugger;
     // Check if this is an approver request based on the `isApproverRequest` variable
     if (isApproverRequest) {
       setApproverRequest(true); // Set the approver request state to true
@@ -157,46 +155,59 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
     return "Submit"; // Fallback
   };
 
-  const onSaveButton = (action: string) => {
-    Modal.confirm({
-      title: "Are you sure you want to save the Document Number",
-      icon: (
-        <FontAwesomeIcon
-          icon={faCircleExclamation}
-          style={{ marginRight: "10px", marginTop: "5px" }}
-        />
-      ),
-      okText: "Yes",
-      cancelText: "No",
-      okType: "primary",
-      okButtonProps: { className: "btn btn-primary save-btn" },
-      cancelButtonProps: { className: "btn-outline-primary no-btn" },
-      onOk: async () => {
-        await onIGAction(action);
-      },
-    });
+  const onSaveButton = async (action: string) => {
+    const confirm = await SaveAndSubmitModal(
+      "Are you sure you want to save the Document Number?"
+    );
+    if (confirm) {
+      await onIGAction(action);
+    }
+
+    // Modal.confirm({
+    //   title: "Are you sure you want to save the Document Number",
+    //   icon: (
+    //     <FontAwesomeIcon
+    //       icon={faCircleExclamation}
+    //       style={{ marginRight: "10px", marginTop: "5px" }}
+    //     />
+    //   ),
+    //   okText: "Yes",
+    //   cancelText: "No",
+    //   okType: "primary",
+    //   okButtonProps: { className: "btn btn-primary save-btn" },
+    //   cancelButtonProps: { className: "btn-outline-primary no-btn" },
+    //   onOk: async () => {
+    //     await onIGAction(action);
+    //   },
+    // });
   };
 
-  const onSubmitButton = (action: string) => {
-    Modal.confirm({
-      title: "Are you sure you want to submit the Document Number?",
-      icon: (
-        <FontAwesomeIcon
-          icon={faCircleExclamation}
-          style={{ marginRight: "10px", marginTop: "5px" }}
-        />
-      ),
-      okText: "Yes",
-      cancelText: "No",
-      okType: "primary",
-      okButtonProps: { className: "btn btn-primary save-btn" },
-      cancelButtonProps: { className: "btn-outline-primary no-btn" },
-      onOk: async () => {
-        await onIGAction(action);
-      },
-    });
+  const onSubmitButton = async (action: string) => {
+    const confirm = await SaveAndSubmitModal(
+      "Are you sure you want to submit the Document Number?"
+    );
+    if (confirm) {
+      await onIGAction(action);
+    }
+    // Modal.confirm({
+    //   title: "Are you sure you want to submit the Document Number?",
+    //   icon: (
+    //     <FontAwesomeIcon
+    //       icon={faCircleExclamation}
+    //       style={{ marginRight: "10px", marginTop: "5px" }}
+    //     />
+    //   ),
+    //   okText: "Yes",
+    //   cancelText: "No",
+    //   okType: "primary",
+    //   okButtonProps: { className: "btn btn-primary save-btn" },
+    //   cancelButtonProps: { className: "btn-outline-primary no-btn" },
+    //   onOk: async () => {
+    //     await onIGAction(action);
+    //   },
+    // });
   };
-  console.log(currentApproverTask);
+
   return (
     <>
       {existingScrapMaster?.Status == "InReview" &&
@@ -251,8 +262,8 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
           <Button
             color="primary"
             variant="solid"
-            onClick={() => {
-              isFormModified && onSaveButton("save");
+            onClick={async () => {
+              isFormModified && (await onSaveButton("save"));
             }}
             style={{ marginRight: "10px" }}
           >
@@ -261,8 +272,8 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
           <Button
             color="primary"
             variant="solid"
-            onClick={() => {
-              isFormModified && onSubmitButton("submit");
+            onClick={async () => {
+              isFormModified && (await onSubmitButton("submit"));
             }}
             style={{ marginRight: "10px" }}
           >
@@ -290,7 +301,6 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
 
       {/* Comment Modal */}
       <Modal
-        //title={`Add Comment for ${actionType}`}
         open={isModalVisible}
         onCancel={() => setIsModalVisible(false)}
         onOk={handleSubmit}
@@ -333,7 +343,6 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
           >
             <Input.TextArea
               rows={4}
-              //placeholder="Please provide your comment"
             />
           </Form.Item>
         </Form>

@@ -427,7 +427,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           ...existingReUseScrapDetailsRecords,
         ];
 
-        debugger;
+        //debugger;
         //apply validattion
         if (allScrapDetailsRecords) {
           const validateData: any = allScrapDetailsRecords;
@@ -549,7 +549,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           SelectedUserId: submitFormState.SelectedUserId,
           IsNa: submitFormState.IsNa,
         };
-        debugger;
+        //debugger;
         setLoading(true);
         useScrapMasterAddOrUpdateMutation
           .mutateAsync(data)
@@ -616,7 +616,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
             void displayjsx.showErrorMsg("Error submitting form.");
           });
       })
-      .then((error) => {
+      .catch((error) => {
         setLoading(false);
       });
   };
