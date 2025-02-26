@@ -24,6 +24,8 @@ namespace TDSGScrapManagement.Model.Create
         public int? UserId { get; set; }
         public bool? IsDeleted { get; set; }
 
+        public bool? IsActive { get; set; }
+
         public CategoryMasterAddDto? CategoryMasterAddDto { get; set; } = null;
 
         public SubCategoryMasterAddDto? SubCategoryMasterAddDto { get; set; } = null;

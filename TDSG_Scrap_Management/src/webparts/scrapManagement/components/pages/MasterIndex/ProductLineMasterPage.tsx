@@ -9,6 +9,7 @@ import displayjsx from "../../../utils/displayjsx";
 import { useGetAppMaster } from "../../../api/query/getAppMaster";
 import { useAddOrUpdateAppMaster } from "../../../api/command/addOrUpdateAppMaster";
 import PageLayout from "../../pageLayout/PageLayout";
+import dayjs from "dayjs";
 
 interface IMaster {
   ProductLineId: number;
@@ -19,6 +20,7 @@ interface IMaster {
   UpdatedBy?: number | null;
   UpdatedAt?: string | null;
   IsDeleted?: boolean | null;
+  IsActive?: boolean | null;
 }
 
 const ProductLineMasterPage: React.FC = () => {
@@ -40,7 +42,7 @@ const ProductLineMasterPage: React.FC = () => {
       .mutateAsync("ProductLineMaster")
       .then((response) => {
         setLoading(false);
-        setData(response.ProductLineMasteView);
+        setData(response);
       })
       .catch(() => {
         void displayjsx.showErrorMsg("Error fetching data");
@@ -66,7 +68,7 @@ const ProductLineMasterPage: React.FC = () => {
   const handleView = (record: IMaster) => {
     setEditingItem(null);
     setEditingItem(record);
-    setIsViewMode(true); // Set to true for view mode
+    setIsViewMode(true);
     setModalVisible(true);
     form.setFieldsValue(record);
   };
@@ -81,6 +83,7 @@ const ProductLineMasterPage: React.FC = () => {
           data: {
             IsDeleted: values.IsDeleted,
             UserId: user?.employeeId,
+            IsActive: values.IsActive,
             ProductLineMasterAddDto: {
               ProductLineId: editingItem.ProductLineId,
               ProductLineName: values.ProductLineName,
@@ -111,6 +114,7 @@ const ProductLineMasterPage: React.FC = () => {
           data: {
             IsDeleted: values.IsDeleted,
             UserId: user?.employeeId,
+            IsActive: values.IsActive,
             ProductLineMasterAddDto: {
               ProductLineId: 0,
               ProductLineName: values.ProductLineName,
@@ -127,13 +131,11 @@ const ProductLineMasterPage: React.FC = () => {
           }
 
           void displayjsx.showSuccess("Record created successfully");
-          //message.success("Record updated successfully");
           fetchData();
           setModalVisible(false);
         })
         .catch(() => {
           void displayjsx.showErrorMsg("Failed to create record");
-          // message.error("Failed to update record");
         });
     }
   };
@@ -148,21 +150,61 @@ const ProductLineMasterPage: React.FC = () => {
       dataIndex: "ProductLineName",
       key: "ProductLineName",
       sorter: (a: any, b: any) =>
-        a.ProductLineName.localeCompare(b.ProductLineName),
+        (a.ProductLineName || "").localeCompare(b.ProductLineName || ""),
     },
     {
       title: "ProductLineCode",
       dataIndex: "ProductLineCode",
       key: "ProductLineCode",
       sorter: (a: any, b: any) =>
-        a.ProductLineCode.localeCompare(b.ProductLineCode),
+        (a.ProductLineCode || "").localeCompare(b.ProductLineCode || ""),
     },
     {
-      title: "Is Deleted",
-      dataIndex: "IsDeleted",
-      key: "IsDeleted",
-      render: (IsDeleted: boolean) => (IsDeleted ? "Yes" : "No"), // Display Yes/No for IsActive
-      sorter: (a: any, b: any) => a.IsDeleted - b.IsDeleted,
+      title: "Is Active",
+      dataIndex: "IsActive",
+      key: "IsActive",
+      render: (IsActive: boolean) => (IsActive ? "Yes" : "No"), // Display Yes/No for IsActive
+      sorter: (a: any, b: any) => a.IsActive - b.IsActive,
+    },
+    {
+      title: "Created Date",
+      dataIndex: "CreatedAt",
+      key: "CreatedAt",
+      render: (CreatedAt: string) => (
+        <span>{CreatedAt ? dayjs(CreatedAt).format("DD-MM-YYYY") : ""}</span>
+      ),
+      sorter: (a: any, b: any) => {
+        const dateA = a.CreatedAt ? dayjs(a.CreatedAt).unix() : 0;
+        const dateB = b.CreatedAt ? dayjs(b.CreatedAt).unix() : 0;
+        return dateA - dateB;
+      },
+    },
+    {
+      title: "Created By",
+      dataIndex: "UserName",
+      key: "UserName",
+      sorter: (a: any, b: any) =>
+        (a.UserName || "").localeCompare(b.UserName || ""),
+    },
+    {
+      title: "Modified Date",
+      dataIndex: "UpdatedAt",
+      key: "UpdatedAt",
+      render: (UpdatedAt: string) => (
+        <span>{UpdatedAt ? dayjs(UpdatedAt).format("DD-MM-YYYY") : ""}</span>
+      ),
+      sorter: (a: any, b: any) => {
+        const dateA = a.UpdatedAt ? dayjs(a.UpdatedAt).unix() : 0;
+        const dateB = b.UpdatedAt ? dayjs(b.UpdatedAt).unix() : 0;
+        return dateA - dateB;
+      },
+    },
+    {
+      title: "Modified By",
+      dataIndex: "UpdatedUserName",
+      key: "UpdatedUserName",
+      sorter: (a: any, b: any) =>
+        (a.UpdatedUserName || "").localeCompare(b.UpdatedUserName || ""),
     },
     {
       title: "Actions",
@@ -240,7 +282,7 @@ const ProductLineMasterPage: React.FC = () => {
               initialValues={{
                 ProductLineName: "",
                 ProductLineCode: "",
-                IsDeleted: false,
+                IsActive: false,
               }}
             >
               <Form.Item
@@ -265,11 +307,11 @@ const ProductLineMasterPage: React.FC = () => {
                 style={{ display: "flex", alignItems: "center", gap: "16px" }}
               >
                 <Form.Item
-                  name="IsDeleted"
+                  name="IsActive"
                   valuePropName="checked"
                   style={{ marginBottom: 0 }}
                 >
-                  <Checkbox disabled={isViewMode}>Is Deleted</Checkbox>
+                  <Checkbox disabled={isViewMode}>Is Active</Checkbox>
                 </Form.Item>
               </div>
             </Form>

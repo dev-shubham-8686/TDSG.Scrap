@@ -53,6 +53,12 @@ import {
 import { useActionInsertDelegate } from "../../../api/command/actionInsertDelegate";
 import { navigateBasedOnRequest } from "../../common/navigateBasedOnRequest";
 import SaveAndSubmitModal from "../../common/saveModal";
+import {
+  validateReUseScrapDetails,
+  validateScrapDetails,
+  validateScrapSerialDetails,
+  validateUploadFile,
+} from "../../common/helper";
 
 const { Option } = Select;
 
@@ -117,6 +123,8 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   const useActionIgSaveOrSubmitMutation = useActionIgSaveOrSubmit();
   const useGetQcMembersMutation = useGetQcMembers();
   const useActionInsertDelegateMutation = useActionInsertDelegate();
+  const useDeleteScrapMasterAttchmentMutation = useDeleteScrapMasterAttchment();
+  const useAddScrapMasterAttachmentMutation = useAddScrapMasterAttachment();
 
   //#region SerailNumState
   const [serialNumList, setSerialNumList] = React.useState<
@@ -151,7 +159,6 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   const [reUseScrapDetail, setReUseScrapDetail] = useState<
     ReUseScrapMasterDetailsModel[]
   >(initialReUseScrapDetails);
-
   //#endregion
 
   //#region Files Mapping
@@ -204,7 +211,6 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
 
   //#region Form Submit
 
-  // Open Modal
   const handleOpenModal = async () => {
     setSelectedEmployee(null);
     setSelectedPlant(null);
@@ -299,6 +305,17 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       .validateFields()
       .then(() => {
         console.log("done");
+
+        if (!validateScrapDetails(scrapDetails, displayjsx.showErrorMsg)) {
+          return false;
+        }
+
+        if (
+          !validateReUseScrapDetails(reUseScrapDetail, displayjsx.showErrorMsg)
+        ) {
+          return false;
+        }
+
         const newScrapDetailsRecords = scrapDetails
           .filter((row) => row.IsNew)
           .map((row) => ({
@@ -392,88 +409,13 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
         ];
 
         //apply validattion
-        if (allScrapDetailsRecords) {
-          const validateData: any = allScrapDetailsRecords;
-          const allSerialNumbers = new Set(); // Store unique serial numbers for validation
-          for (const x of validateData) {
-            if (
-              x.ScrapMasterDetailsAttachmentAdds != null &&
-              x.ScrapMasterDetailsAttachmentAdds.length > 0
-            ) {
-              continue;
-            }
-            const ScrapDetailsId = x.ScrapDetailsId;
-            const Description = x.Description;
-            const quantityCount = x.Quantity;
-            const serialNumCount = x.SerialNumMasterAdds?.length ?? 0;
-            const deleteSerialNumCount =
-              deletedSerialNumList.filter(
-                (y) => y.ScrapDetailsId === ScrapDetailsId
-              ).length ?? 0;
-
-            // Case 1: Quantity is null but serial numbers exist
-            if (
-              (quantityCount == null || quantityCount == 0) &&
-              serialNumCount > 0
-              //|| deleteSerialNumCount > 0
-            ) {
-              void displayjsx.showErrorMsg(
-                `Error in ${Description}: Quantity is required when serial numbers exist.`
-              );
-              return false;
-            }
-
-            // Case 2: Quantity is greater than 0, but serial numbers do not match
-            if (quantityCount > 0 && serialNumCount > 0) {
-              if (quantityCount !== serialNumCount) {
-                void displayjsx.showErrorMsg(
-                  `Error in ${Description}: Quantity (${quantityCount}) must match the number of serial numbers (${serialNumCount}).`
-                );
-                return false;
-              }
-            }
-
-            // Case 3: Quantity exists, serial numbers exist, and some serial numbers are deleted
-            if (
-              quantityCount > 0 &&
-              serialNumCount > 0 &&
-              deleteSerialNumCount > 0
-            ) {
-              const totalCount = serialNumCount + deleteSerialNumCount;
-              const remainCount = totalCount - deleteSerialNumCount;
-
-              if (quantityCount !== remainCount) {
-                void displayjsx.showErrorMsg(
-                  `Error in ${Description}: After deleting ${deleteSerialNumCount} serial numbers, remaining count (${remainCount}) must match quantity (${quantityCount}).`
-                );
-                return false;
-              }
-            }
-
-            // Case 4: Quantity matches the serial number count (Valid Case)
-            if (quantityCount === serialNumCount) {
-              const chkSerialNum = x.SerialNumMasterAdds;
-              if (chkSerialNum) {
-                for (const obj of chkSerialNum) {
-                  if (!obj.SerialNumText || obj.SerialNumText.trim() === "") {
-                    void displayjsx.showErrorMsg(
-                      `Error in ${Description}: Serial numbers cannot be empty or null.`
-                    );
-                    return false;
-                  }
-                  // Check for duplicate serial numbers across all records
-                  if (allSerialNumbers.has(obj.SerialNumText.trim())) {
-                    void displayjsx.showErrorMsg(
-                      `Error in ${Description}: Serial number "${obj.SerialNumText}" is duplicated.`
-                    );
-                    return false;
-                  }
-                  allSerialNumbers.add(obj.SerialNumText.trim()); // Store unique serial numbers
-                }
-              }
-              continue; // No error, proceed to the next record
-            }
-          }
+        const isValidSerial = validateScrapSerialDetails(
+          allScrapDetailsRecords,
+          deletedSerialNumList,
+          displayjsx.showErrorMsg
+        );
+        if (!isValidSerial) {
+          return false;
         }
 
         const data = {
@@ -507,7 +449,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           SelectedUserId: submitFormState.SelectedUserId,
           IsNa: submitFormState.IsNa,
         };
-        setLoading(true);
+
         useScrapMasterAddOrUpdateMutation
           .mutateAsync(data)
           .then(async (response) => {
@@ -563,6 +505,9 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       })
       .catch((error) => {
         setLoading(false);
+      })
+      .finally(() => {
+        setLoading(false);
       });
   };
 
@@ -583,63 +528,9 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
     });
   };
 
-  const useAddScrapMasterAttachmentMutation = useAddScrapMasterAttachment();
-
   // Handle file upload
   const handleUpload = async (file: any) => {
-    const MAX_FILES = 5;
-    const MAX_FILE_SIZE_MB = 10;
-    const ALLOWED_FILE_TYPES = [
-      "application/msword",
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-      "application/vnd.ms-excel",
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      "application/pdf",
-      "application/vnd.ms-powerpoint",
-      "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-      "image/jpeg", // Added for JPG and JPEG
-      "image/png", // Added for PNG
-    ];
-
-    // Check if the file with the same name already exists in the fileList
-    const isDuplicate = fileList.some(
-      (existingFile: any) => existingFile.name === file.name
-    );
-
-    if (isDuplicate) {
-      // Display a message indicating that the file already exists
-      void displayjsx.showErrorMsg(
-        `File with the name "${file.name}" already exists.`
-      );
-      return false; // Prevent the file from being added to the list
-    }
-
-    // Validate the maximum file count
-    if (fileList.length >= MAX_FILES) {
-      void displayjsx.showErrorMsg(
-        `Cannot upload more than ${MAX_FILES} files.`
-      );
-      return false;
-    }
-
-    // Validate file size (convert size from bytes to MB)
-    const fileSizeInMB = file.size / (1024 * 1024);
-    if (fileSizeInMB > MAX_FILE_SIZE_MB) {
-      void displayjsx.showErrorMsg(
-        `File "${file.name}" exceeds the size limit of ${MAX_FILE_SIZE_MB} MB.`
-      );
-      return false;
-    }
-
-    // Validate file type using `some` instead of `includes`
-    const isAllowedFileType = ALLOWED_FILE_TYPES.some(
-      (type) => type === file.type
-    );
-
-    if (!isAllowedFileType) {
-      void displayjsx.showErrorMsg(
-        `File type not supported. Allowed types are: Word, Excel, PDF, PPT, JPG, PNG, JPEG.`
-      );
+    if (!validateUploadFile(file, fileList, displayjsx)) {
       return false;
     }
 
@@ -742,12 +633,8 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
         }
       }
     }
-
-    // Return false to prevent the default upload behavior
     return false;
   };
-
-  const useDeleteScrapMasterAttchmentMutation = useDeleteScrapMasterAttchment();
 
   // Handle file removal
   const handleRemove = async (file: any) => {

@@ -6,6 +6,7 @@ import {
   Form,
   Input,
   Checkbox,
+  Select,
   //  Popconfirm
 } from "antd";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -17,6 +18,7 @@ import displayjsx from "../../../utils/displayjsx";
 import { useGetAppMaster } from "../../../api/query/getAppMaster";
 import { useAddOrUpdateAppMaster } from "../../../api/command/addOrUpdateAppMaster";
 import PageLayout from "../../pageLayout/PageLayout";
+import dayjs from "dayjs";
 
 interface IMaster {
   SubCategoryId: number;
@@ -27,6 +29,7 @@ interface IMaster {
   UpdatedBy?: number | null;
   UpdatedAt?: string | null;
   IsDeleted?: boolean | null;
+  IsActive?: boolean | null;
 }
 
 const SubCategoryMasterPage: React.FC = () => {
@@ -38,7 +41,7 @@ const SubCategoryMasterPage: React.FC = () => {
   const [form] = Form.useForm();
   const user = React.useContext(UserContext);
   const [isViewMode, setIsViewMode] = useState<boolean>(false);
-
+  const [category, setCategory] = useState([]);
   const mutation = useAddOrUpdateAppMaster();
   const mutationOfUseGetAppMaster = useGetAppMaster();
 
@@ -48,7 +51,18 @@ const SubCategoryMasterPage: React.FC = () => {
       .mutateAsync("SubCategoryMaster")
       .then((response) => {
         setLoading(false);
-        setData(response.SubCategoryMasterView);
+        setData(response);
+      })
+      .catch(() => {
+        void displayjsx.showErrorMsg("Error fetching data");
+        setLoading(false);
+      });
+
+    mutationOfUseGetAppMaster
+      .mutateAsync("CategoryMaster")
+      .then((response) => {
+        setLoading(false);
+        setCategory(response);
       })
       .catch(() => {
         void displayjsx.showErrorMsg("Error fetching data");
@@ -74,7 +88,7 @@ const SubCategoryMasterPage: React.FC = () => {
   const handleView = (record: IMaster) => {
     setEditingItem(null);
     setEditingItem(record);
-    setIsViewMode(true); // Set to true for view mode
+    setIsViewMode(true);
     setModalVisible(true);
     form.setFieldsValue(record);
   };
@@ -89,6 +103,7 @@ const SubCategoryMasterPage: React.FC = () => {
           data: {
             IsDeleted: values.IsDeleted,
             UserId: user?.employeeId,
+            IsActive: values.IsActive,
             SubCategoryMasterAddDto: {
               SubCategoryId: editingItem.SubCategoryId,
               CategoryId: values.CategoryId,
@@ -119,6 +134,7 @@ const SubCategoryMasterPage: React.FC = () => {
           data: {
             IsDeleted: values.IsDeleted,
             UserId: user?.employeeId,
+            IsActive: values.IsActive,
             SubCategoryMasterAddDto: {
               SubCategoryId: 0,
               CategoryId: values.CategoryId,
@@ -135,13 +151,12 @@ const SubCategoryMasterPage: React.FC = () => {
           }
 
           void displayjsx.showSuccess("Record created successfully");
-          //message.success("Record updated successfully");
+
           fetchData();
           setModalVisible(false);
         })
         .catch(() => {
           void displayjsx.showErrorMsg("Failed to create record");
-          // message.error("Failed to update record");
         });
     }
   };
@@ -156,20 +171,61 @@ const SubCategoryMasterPage: React.FC = () => {
       dataIndex: "SubCategoryName",
       key: "SubCategoryName",
       sorter: (a: any, b: any) =>
-        a.SubCategoryName.localeCompare(b.SubCategoryName),
+        (a.SubCategoryName || "").localeCompare(b.SubCategoryName || ""),
     },
     {
       title: "Category Name",
       dataIndex: "CategoryName",
       key: "CategoryName",
-      sorter: (a: any, b: any) => a.CategoryName.localeCompare(b.CategoryName),
+      sorter: (a: any, b: any) =>
+        (a.CategoryName || "").localeCompare(b.CategoryName || ""),
     },
     {
-      title: "Is Deleted",
-      dataIndex: "IsDeleted",
-      key: "IsDeleted",
-      render: (IsDeleted: boolean) => (IsDeleted ? "Yes" : "No"), // Display Yes/No for IsActive
-      sorter: (a: any, b: any) => a.IsDeleted - b.IsDeleted,
+      title: "Is Active",
+      dataIndex: "IsActive",
+      key: "IsActive",
+      render: (IsActive: boolean) => (IsActive ? "Yes" : "No"), // Display Yes/No for IsActive
+      sorter: (a: any, b: any) => a.IsActive - b.IsActive,
+    },
+    {
+      title: "Created Date",
+      dataIndex: "CreatedAt",
+      key: "CreatedAt",
+      render: (CreatedAt: string) => (
+        <span>{CreatedAt ? dayjs(CreatedAt).format("DD-MM-YYYY") : ""}</span>
+      ),
+      sorter: (a: any, b: any) => {
+        const dateA = a.CreatedAt ? dayjs(a.CreatedAt).unix() : 0;
+        const dateB = b.CreatedAt ? dayjs(b.CreatedAt).unix() : 0;
+        return dateA - dateB;
+      },
+    },
+    {
+      title: "Created By",
+      dataIndex: "UserName",
+      key: "UserName",
+      sorter: (a: any, b: any) =>
+        (a.UserName || "").localeCompare(b.UserName || ""),
+    },
+    {
+      title: "Modified Date",
+      dataIndex: "UpdatedAt",
+      key: "UpdatedAt",
+      render: (UpdatedAt: string) => (
+        <span>{UpdatedAt ? dayjs(UpdatedAt).format("DD-MM-YYYY") : ""}</span>
+      ),
+      sorter: (a: any, b: any) => {
+        const dateA = a.UpdatedAt ? dayjs(a.UpdatedAt).unix() : 0;
+        const dateB = b.UpdatedAt ? dayjs(b.UpdatedAt).unix() : 0;
+        return dateA - dateB;
+      },
+    },
+    {
+      title: "Modified By",
+      dataIndex: "UpdatedUserName",
+      key: "UpdatedUserName",
+      sorter: (a: any, b: any) =>
+        (a.UpdatedUserName || "").localeCompare(b.UpdatedUserName || ""),
     },
     {
       title: "Actions",
@@ -246,8 +302,8 @@ const SubCategoryMasterPage: React.FC = () => {
               onFinish={handleSave}
               initialValues={{
                 SubCategoryName: "",
-                CategoryName: "",
-                IsDeleted: false,
+                CategoryId: "",
+                IsActive: false,
               }}
             >
               <Form.Item
@@ -260,23 +316,28 @@ const SubCategoryMasterPage: React.FC = () => {
                 <Input type="text" disabled={isViewMode} />
               </Form.Item>
               <Form.Item
-                name="CategoryName"
-                label="Category Name"
-                rules={[
-                  { required: true, message: "Please enter CategoryName" },
-                ]}
+                name="CategoryId"
+                label="Category"
+                rules={[{ required: true, message: "Please enter Category" }]}
               >
-                <Input type="text" disabled={isViewMode} />
+                <Select
+                  placeholder="Select an Category"
+                  disabled={isViewMode}
+                  options={category.map((sec: any) => ({
+                    label: sec.CategoryName,
+                    value: sec.CategoryId,
+                  }))}
+                />
               </Form.Item>
               <div
                 style={{ display: "flex", alignItems: "center", gap: "16px" }}
               >
                 <Form.Item
-                  name="IsDeleted"
+                  name="IsActive"
                   valuePropName="checked"
                   style={{ marginBottom: 0 }}
                 >
-                  <Checkbox disabled={isViewMode}>Is Deleted</Checkbox>
+                  <Checkbox disabled={isViewMode}>Is Active</Checkbox>
                 </Form.Item>
               </div>
             </Form>

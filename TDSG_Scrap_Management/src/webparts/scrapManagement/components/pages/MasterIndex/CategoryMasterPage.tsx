@@ -1,26 +1,10 @@
 import React, { useState, useEffect } from "react";
-import {
-  Table,
-  Button,
-  Modal,
-  Form,
-  Input,
-  Checkbox,
-  //  Popconfirm
-} from "antd";
+import { Table, Button, Modal, Form, Input, Checkbox } from "antd";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faEdit,
-  faEye,
-  //faTrash
-} from "@fortawesome/free-solid-svg-icons";
-//import dayjs from "dayjs";
+import { faEdit, faEye } from "@fortawesome/free-solid-svg-icons";
+import dayjs from "dayjs";
 import { UserContext } from "../../../context/userContext";
-import {
-  //CloseOutlined,
-  LeftCircleFilled,
-  //SearchOutlined,
-} from "@ant-design/icons";
+import { LeftCircleFilled } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import displayjsx from "../../../utils/displayjsx";
 import { useGetAppMaster } from "../../../api/query/getAppMaster";
@@ -35,6 +19,7 @@ interface IMaster {
   UpdatedBy?: number | null;
   UpdatedAt?: string | null;
   IsDeleted?: boolean | null;
+  IsActive?: boolean | null;
 }
 
 const CategoryMasterPage: React.FC = () => {
@@ -56,7 +41,7 @@ const CategoryMasterPage: React.FC = () => {
       .mutateAsync("CategoryMaster")
       .then((response) => {
         setLoading(false);
-        setData(response.CategoryMasterView);
+        setData(response);
       })
       .catch(() => {
         void displayjsx.showErrorMsg("Error fetching data");
@@ -82,21 +67,20 @@ const CategoryMasterPage: React.FC = () => {
   const handleView = (record: IMaster) => {
     setEditingItem(null);
     setEditingItem(record);
-    setIsViewMode(true); // Set to true for view mode
+    setIsViewMode(true);
     setModalVisible(true);
     form.setFieldsValue(record);
   };
 
   const handleSave = (values: IMaster) => {
     if (editingItem) {
-      // Update existing record
-
       mutation
         .mutateAsync({
           MasterName: "CategoryMaster",
           data: {
             IsDeleted: values.IsDeleted,
             UserId: user?.employeeId,
+            IsActive: values.IsActive,
             CategoryMasterAddDto: {
               CategoryId: editingItem.CategoryId,
               CategoryName: values.CategoryName,
@@ -126,6 +110,7 @@ const CategoryMasterPage: React.FC = () => {
           data: {
             IsDeleted: values.IsDeleted,
             UserId: user?.employeeId,
+            IsActive: values.IsActive,
             CategoryMasterAddDto: {
               CategoryId: 0,
               CategoryName: values.CategoryName,
@@ -141,13 +126,11 @@ const CategoryMasterPage: React.FC = () => {
           }
 
           void displayjsx.showSuccess("Record created successfully");
-          //message.success("Record updated successfully");
           fetchData();
           setModalVisible(false);
         })
         .catch(() => {
           void displayjsx.showErrorMsg("Failed to create record");
-          // message.error("Failed to update record");
         });
     }
   };
@@ -162,16 +145,55 @@ const CategoryMasterPage: React.FC = () => {
       dataIndex: "CategoryName",
       key: "CategoryName",
       sorter: (a: any, b: any) =>
-        a.EquipmentName.localeCompare(b.EquipmentName),
+        (a.CategoryName || "").localeCompare(b.CategoryName || ""),
     },
     {
-      title: "Is Deleted",
-      dataIndex: "IsDeleted",
-      key: "IsDeleted",
-      render: (IsDeleted: boolean) => (IsDeleted ? "Yes" : "No"), // Display Yes/No for IsActive
-      sorter: (a: any, b: any) => a.IsDeleted - b.IsDeleted,
+      title: "Is Active",
+      dataIndex: "IsActive",
+      key: "IsActive",
+      render: (IsActive: boolean) => (IsActive ? "Yes" : "No"), // Display Yes/No for IsActive
+      sorter: (a: any, b: any) => a.IsActive - b.IsActive,
     },
-
+    {
+      title: "Created Date",
+      dataIndex: "CreatedAt",
+      key: "CreatedAt",
+      render: (CreatedAt: string) => (
+        <span>{CreatedAt ? dayjs(CreatedAt).format("DD-MM-YYYY") : ""}</span>
+      ),
+      sorter: (a: any, b: any) => {
+        const dateA = a.CreatedAt ? dayjs(a.CreatedAt).unix() : 0;
+        const dateB = b.CreatedAt ? dayjs(b.CreatedAt).unix() : 0;
+        return dateA - dateB;
+      },
+    },
+    {
+      title: "Created By",
+      dataIndex: "UserName",
+      key: "UserName",
+      sorter: (a: any, b: any) =>
+        (a.UserName || "").localeCompare(b.UserName || ""),
+    },
+    {
+      title: "Modified Date",
+      dataIndex: "UpdatedAt",
+      key: "UpdatedAt",
+      render: (UpdatedAt: string) => (
+        <span>{UpdatedAt ? dayjs(UpdatedAt).format("DD-MM-YYYY") : ""}</span>
+      ),
+      sorter: (a: any, b: any) => {
+        const dateA = a.UpdatedAt ? dayjs(a.UpdatedAt).unix() : 0;
+        const dateB = b.UpdatedAt ? dayjs(b.UpdatedAt).unix() : 0;
+        return dateA - dateB;
+      },
+    },
+    {
+      title: "Modified By",
+      dataIndex: "UpdatedUserName",
+      key: "UpdatedUserName",
+      sorter: (a: any, b: any) =>
+        (a.UpdatedUserName || "").localeCompare(b.UpdatedUserName || ""),
+    },
     {
       title: "Actions",
       key: "actions",
@@ -246,7 +268,7 @@ const CategoryMasterPage: React.FC = () => {
               form={form}
               layout="vertical"
               onFinish={handleSave}
-              initialValues={{ CategoryName: "", IsDeleted: false }}
+              initialValues={{ CategoryName: "", IsActive: false }}
             >
               <Form.Item
                 name="CategoryName"
@@ -261,11 +283,11 @@ const CategoryMasterPage: React.FC = () => {
                 style={{ display: "flex", alignItems: "center", gap: "16px" }}
               >
                 <Form.Item
-                  name="IsDeleted"
+                  name="IsActive"
                   valuePropName="checked"
                   style={{ marginBottom: 0 }}
                 >
-                  <Checkbox disabled={isViewMode}>Is Deleted</Checkbox>
+                  <Checkbox disabled={isViewMode}>Is Active</Checkbox>
                 </Form.Item>
               </div>
             </Form>

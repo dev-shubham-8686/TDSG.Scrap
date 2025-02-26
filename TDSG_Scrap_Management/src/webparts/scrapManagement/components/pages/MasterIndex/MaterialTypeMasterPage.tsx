@@ -9,6 +9,7 @@ import displayjsx from "../../../utils/displayjsx";
 import { useGetAppMaster } from "../../../api/query/getAppMaster";
 import { useAddOrUpdateAppMaster } from "../../../api/command/addOrUpdateAppMaster";
 import PageLayout from "../../pageLayout/PageLayout";
+import dayjs from "dayjs";
 
 interface IMaster {
   MaterialTypeId: number;
@@ -18,6 +19,7 @@ interface IMaster {
   UpdatedBy?: number | null;
   UpdatedAt?: string | null;
   IsDeleted?: boolean | null;
+  IsActive?: boolean | null;
 }
 
 const MaterialTypeMasterPage: React.FC = () => {
@@ -39,7 +41,7 @@ const MaterialTypeMasterPage: React.FC = () => {
       .mutateAsync("MaterialTypeMaster")
       .then((response) => {
         setLoading(false);
-        setData(response.MaterialTypeMasterView);
+        setData(response);
       })
       .catch(() => {
         void displayjsx.showErrorMsg("Error fetching data");
@@ -65,7 +67,7 @@ const MaterialTypeMasterPage: React.FC = () => {
   const handleView = (record: IMaster) => {
     setEditingItem(null);
     setEditingItem(record);
-    setIsViewMode(true); // Set to true for view mode
+    setIsViewMode(true);
     setModalVisible(true);
     form.setFieldsValue(record);
   };
@@ -80,6 +82,7 @@ const MaterialTypeMasterPage: React.FC = () => {
           data: {
             IsDeleted: values.IsDeleted,
             UserId: user?.employeeId,
+            IsActive: values.IsActive,
             MaterialTypeMasterAddDto: {
               MaterialTypeId: editingItem.MaterialTypeId,
               MaterialTypeName: values.MaterialTypeName,
@@ -109,6 +112,7 @@ const MaterialTypeMasterPage: React.FC = () => {
           data: {
             IsDeleted: values.IsDeleted,
             UserId: user?.employeeId,
+            IsActive: values.IsActive,
             MaterialTypeMasterAddDto: {
               MaterialTypeId: 0,
               MaterialTypeName: values.MaterialTypeName,
@@ -124,13 +128,12 @@ const MaterialTypeMasterPage: React.FC = () => {
           }
 
           void displayjsx.showSuccess("Record created successfully");
-          //message.success("Record updated successfully");
+
           fetchData();
           setModalVisible(false);
         })
         .catch(() => {
           void displayjsx.showErrorMsg("Failed to create record");
-          // message.error("Failed to update record");
         });
     }
   };
@@ -145,14 +148,54 @@ const MaterialTypeMasterPage: React.FC = () => {
       dataIndex: "MaterialTypeName",
       key: "MaterialTypeName",
       sorter: (a: any, b: any) =>
-        a.MaterialTypeName.localeCompare(b.MaterialTypeName),
+        (a.MaterialTypeName || "").localeCompare(b.MaterialTypeName || ""),
     },
     {
-      title: "Is Deleted",
-      dataIndex: "IsDeleted",
-      key: "IsDeleted",
-      render: (IsDeleted: boolean) => (IsDeleted ? "Yes" : "No"), // Display Yes/No for IsActive
-      sorter: (a: any, b: any) => a.IsDeleted - b.IsDeleted,
+      title: "Is Active",
+      dataIndex: "IsActive",
+      key: "IsActive",
+      render: (IsActive: boolean) => (IsActive ? "Yes" : "No"), // Display Yes/No for IsActive
+      sorter: (a: any, b: any) => a.IsActive - b.IsActive,
+    },
+    {
+      title: "Created Date",
+      dataIndex: "CreatedAt",
+      key: "CreatedAt",
+      render: (CreatedAt: string) => (
+        <span>{CreatedAt ? dayjs(CreatedAt).format("DD-MM-YYYY") : ""}</span>
+      ),
+      sorter: (a: any, b: any) => {
+        const dateA = a.CreatedAt ? dayjs(a.CreatedAt).unix() : 0;
+        const dateB = b.CreatedAt ? dayjs(b.CreatedAt).unix() : 0;
+        return dateA - dateB;
+      },
+    },
+    {
+      title: "Created By",
+      dataIndex: "UserName",
+      key: "UserName",
+      sorter: (a: any, b: any) =>
+        (a.UserName || "").localeCompare(b.UserName || ""),
+    },
+    {
+      title: "Modified Date",
+      dataIndex: "UpdatedAt",
+      key: "UpdatedAt",
+      render: (UpdatedAt: string) => (
+        <span>{UpdatedAt ? dayjs(UpdatedAt).format("DD-MM-YYYY") : ""}</span>
+      ),
+      sorter: (a: any, b: any) => {
+        const dateA = a.UpdatedAt ? dayjs(a.UpdatedAt).unix() : 0;
+        const dateB = b.UpdatedAt ? dayjs(b.UpdatedAt).unix() : 0;
+        return dateA - dateB;
+      },
+    },
+    {
+      title: "Modified By",
+      dataIndex: "UpdatedUserName",
+      key: "UpdatedUserName",
+      sorter: (a: any, b: any) =>
+        (a.UpdatedUserName || "").localeCompare(b.UpdatedUserName || ""),
     },
     {
       title: "Actions",
@@ -227,7 +270,7 @@ const MaterialTypeMasterPage: React.FC = () => {
               form={form}
               layout="vertical"
               onFinish={handleSave}
-              initialValues={{ MaterialTypeName: "", IsDeleted: false }}
+              initialValues={{ MaterialTypeName: "", IsActive: false }}
             >
               <Form.Item
                 name="MaterialTypeName"
@@ -242,11 +285,11 @@ const MaterialTypeMasterPage: React.FC = () => {
                 style={{ display: "flex", alignItems: "center", gap: "16px" }}
               >
                 <Form.Item
-                  name="IsDeleted"
+                  name="IsActive"
                   valuePropName="checked"
                   style={{ marginBottom: 0 }}
                 >
-                  <Checkbox disabled={isViewMode}>Is Deleted</Checkbox>
+                  <Checkbox disabled={isViewMode}>Is Active</Checkbox>
                 </Form.Item>
               </div>
             </Form>

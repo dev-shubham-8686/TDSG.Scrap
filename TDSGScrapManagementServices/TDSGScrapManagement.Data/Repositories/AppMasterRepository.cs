@@ -1,7 +1,12 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using DocumentFormat.OpenXml.Bibliography;
+using DocumentFormat.OpenXml.Drawing.Charts;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Internal;
+using Microsoft.Extensions.Configuration;
 using System;
+using System.Buffers;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -10,6 +15,7 @@ using TDSGScrapManagement.Model;
 using TDSGScrapManagement.Model.Create;
 using TDSGScrapManagement.Model.Models;
 using TDSGScrapManagement.Model.View;
+using System.Data.SqlClient;
 
 namespace TDSGScrapManagement.Data.Repositories
 {
@@ -17,11 +23,13 @@ namespace TDSGScrapManagement.Data.Repositories
     {
         private readonly TDSGScrapManagementDbContext _context;
         private readonly TDSGMasterDbContext _masterContext;
+        private readonly string _connectionString;
 
-        public AppMasterRepository(TDSGScrapManagementDbContext context, TDSGMasterDbContext masterContext)
+        public AppMasterRepository(TDSGScrapManagementDbContext context, TDSGMasterDbContext masterContext, IConfiguration configuration)
         {
             _context = context;
             _masterContext = masterContext;
+            _connectionString = configuration.GetConnectionString("DefaultConnection");
         }
 
         public async Task<MasterViewModel> GetList(string MasterName)
@@ -140,7 +148,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 {
                     var getRecord = await _context.CategoryMasters.FindAsync(dto.CategoryMasterAddDto.CategoryId);
                     getRecord.CategoryName = dto.CategoryMasterAddDto.CategoryName;
-                    getRecord.IsDeleted = dto.IsDeleted;
+                    getRecord.IsDeleted = DeleteHelperFromIsActive(dto.IsActive);
                     getRecord.UpdatedBy = dto.UserId;
                     getRecord.UpdatedAt = DateTime.Now;
 
@@ -151,7 +159,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 else
                 {
                     var newRecord = new CategoryMaster() { CategoryName = dto.CategoryMasterAddDto.CategoryName
-                    , IsDeleted = dto.IsDeleted, CreatedAt = DateTime.Now, CreatedBy = dto.UserId };
+                    , IsDeleted = DeleteHelperFromIsActive(dto.IsActive), CreatedAt = DateTime.Now, CreatedBy = dto.UserId };
 
                     await _context.AddAsync(newRecord);
                     await _context.SaveChangesAsync();
@@ -180,7 +188,7 @@ namespace TDSGScrapManagement.Data.Repositories
                     var getRecord = await _context.SubCategoryMasters.FindAsync(dto.SubCategoryMasterAddDto.SubCategoryId);
                     getRecord.SubCategoryName = dto.SubCategoryMasterAddDto.SubCategoryName;
                     getRecord.CategoryId = dto.SubCategoryMasterAddDto.CategoryId;
-                    getRecord.IsDeleted = dto.IsDeleted;
+                    getRecord.IsDeleted = DeleteHelperFromIsActive(dto.IsActive);
                     getRecord.UpdatedBy = dto.UserId;
                     getRecord.UpdatedAt = DateTime.Now;
 
@@ -194,7 +202,7 @@ namespace TDSGScrapManagement.Data.Repositories
                     {
                         SubCategoryName = dto.SubCategoryMasterAddDto.SubCategoryName,
                         CategoryId = dto.SubCategoryMasterAddDto.CategoryId,
-                        IsDeleted = dto.IsDeleted,
+                        IsDeleted = DeleteHelperFromIsActive(dto.IsActive),
                         CreatedAt = DateTime.Now,
                         CreatedBy = dto.UserId
                     };
@@ -224,7 +232,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 {
                     var getRecord = await _context.MaterialTypeMasters.FindAsync(dto.MaterialTypeMasterAddDto.MaterialTypeId);
                     getRecord.MaterialTypeName = dto.MaterialTypeMasterAddDto.MaterialTypeName;
-                    getRecord.IsDeleted = dto.IsDeleted;
+                    getRecord.IsDeleted = DeleteHelperFromIsActive(dto.IsActive);
                     getRecord.UpdatedBy = dto.UserId;
                     getRecord.UpdatedAt = DateTime.Now;
 
@@ -237,7 +245,7 @@ namespace TDSGScrapManagement.Data.Repositories
                     var newRecord = new MaterialTypeMaster()
                     {
                         MaterialTypeName = dto.MaterialTypeMasterAddDto.MaterialTypeName,
-                        IsDeleted = dto.IsDeleted,
+                        IsDeleted = DeleteHelperFromIsActive(dto.IsActive),
                         CreatedAt = DateTime.Now,
                         CreatedBy = dto.UserId
                     };
@@ -269,7 +277,7 @@ namespace TDSGScrapManagement.Data.Repositories
                     var getRecord = await _context.PlantCodeMasters.FindAsync(dto.PlantCodeMasterAddDto.PlantCodeId);
                     getRecord.PlantCodeName = dto.PlantCodeMasterAddDto.PlantCodeName;
                     getRecord.PlantCode = dto.PlantCodeMasterAddDto.PlantCode;
-                    getRecord.IsDeleted = dto.IsDeleted;
+                    getRecord.IsDeleted = DeleteHelperFromIsActive(dto.IsActive);
                     getRecord.UpdatedBy = dto.UserId;
                     getRecord.UpdatedAt = DateTime.Now;
 
@@ -283,7 +291,7 @@ namespace TDSGScrapManagement.Data.Repositories
                     {
                         PlantCodeName = dto.PlantCodeMasterAddDto.PlantCodeName,
                         PlantCode = dto.PlantCodeMasterAddDto.PlantCode,
-                        IsDeleted = dto.IsDeleted,
+                        IsDeleted = DeleteHelperFromIsActive(dto.IsActive),
                         CreatedAt = DateTime.Now,
                         CreatedBy = dto.UserId
                     };
@@ -315,7 +323,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 {
                     var getRecord = await _context.MovementTypeMasters.FindAsync(dto.MovementTypeMasterAddDto.MovementTypeId);
                     getRecord.MovementTypeName = dto.MovementTypeMasterAddDto.MovementTypeName;
-                    getRecord.IsDeleted = dto.IsDeleted;
+                    getRecord.IsDeleted = DeleteHelperFromIsActive(dto.IsActive);
                     getRecord.UpdatedBy = dto.UserId;
                     getRecord.UpdatedAt = DateTime.Now;
 
@@ -328,7 +336,7 @@ namespace TDSGScrapManagement.Data.Repositories
                     var newRecord = new MovementTypeMaster()
                     {
                         MovementTypeName = dto.MovementTypeMasterAddDto.MovementTypeName,
-                        IsDeleted = dto.IsDeleted,
+                        IsDeleted = DeleteHelperFromIsActive(dto.IsActive),
                         CreatedAt = DateTime.Now,
                         CreatedBy = dto.UserId
                     };
@@ -359,7 +367,7 @@ namespace TDSGScrapManagement.Data.Repositories
                     var getRecord = await _context.ProductLineMasters.FindAsync(dto.ProductLineMasterAddDto.ProductLineId);
                     getRecord.ProductLineName = dto.ProductLineMasterAddDto.ProductLineName;
                     getRecord.ProductLineCode = dto.ProductLineMasterAddDto.ProductLineCode;
-                    getRecord.IsDeleted = dto.IsDeleted;
+                    getRecord.IsDeleted = DeleteHelperFromIsActive(dto.IsActive);
                     getRecord.UpdatedBy = dto.UserId;
                     getRecord.UpdatedAt = DateTime.Now;
 
@@ -373,7 +381,7 @@ namespace TDSGScrapManagement.Data.Repositories
                     {
                         ProductLineName = dto.ProductLineMasterAddDto.ProductLineName,
                         ProductLineCode = dto.ProductLineMasterAddDto.ProductLineCode,
-                        IsDeleted = dto.IsDeleted,
+                        IsDeleted = DeleteHelperFromIsActive(dto.IsActive),
                         CreatedAt = DateTime.Now,
                         CreatedBy = dto.UserId
                     };
@@ -405,7 +413,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 {
                     var getRecord = await _context.SAPMaster.FindAsync(dto.SAPMasterAddDto.SAPId);
                     getRecord.SAPName = dto.SAPMasterAddDto.SAPName;
-                    getRecord.IsDeleted = dto.IsDeleted;
+                    getRecord.IsDeleted = DeleteHelperFromIsActive(dto.IsActive);
                     getRecord.UpdatedBy = dto.UserId;
                     getRecord.UpdatedAt = DateTime.Now;
 
@@ -418,7 +426,7 @@ namespace TDSGScrapManagement.Data.Repositories
                     var newRecord = new SAPMaster()
                     {
                         SAPName = dto.SAPMasterAddDto.SAPName,
-                        IsDeleted = dto.IsDeleted,
+                        IsDeleted = DeleteHelperFromIsActive(dto.IsActive),
                         CreatedAt = DateTime.Now,
                         CreatedBy = dto.UserId
                     };
@@ -448,7 +456,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 {
                     var getRecord = await _context.UOMMaster.FindAsync(dto.UOMMasterAddDto.UOMId);
                     getRecord.UOMName = dto.UOMMasterAddDto.UOMName;
-                    getRecord.IsDeleted = dto.IsDeleted;
+                    getRecord.IsDeleted = DeleteHelperFromIsActive(dto.IsActive);
                     getRecord.UpdatedBy = dto.UserId;
                     getRecord.UpdatedAt = DateTime.Now;
 
@@ -461,7 +469,7 @@ namespace TDSGScrapManagement.Data.Repositories
                     var newRecord = new UOMMaster()
                     {
                         UOMName = dto.UOMMasterAddDto.UOMName,
-                        IsDeleted = dto.IsDeleted,
+                        IsDeleted = DeleteHelperFromIsActive(dto.IsActive),
                         CreatedAt = DateTime.Now,
                         CreatedBy = dto.UserId
                     };
@@ -476,6 +484,40 @@ namespace TDSGScrapManagement.Data.Repositories
             }
 
             return res;
+        }
+
+        public async Task<string> GetJsonList(string MasterName)
+        {
+            using (var connection = new SqlConnection(_connectionString))
+            {
+                var command = new SqlCommand("SPP_GetAppMasters", connection)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
+               
+                command.Parameters.AddWithValue("@TableName", MasterName);
+
+                await connection.OpenAsync();
+                var jsonResult = await command.ExecuteScalarAsync();
+
+                return Convert.ToString(jsonResult);
+            }
+        }
+
+        public bool? DeleteHelperFromIsActive(bool? isActive)
+        {
+            bool? IsDelete = true;
+
+            if(isActive == true)
+            {
+                IsDelete = false;
+
+                return IsDelete;
+            }
+            else
+            {
+                return IsDelete;
+            }
         }
     }
 }

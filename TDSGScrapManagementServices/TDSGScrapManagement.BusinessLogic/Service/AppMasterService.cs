@@ -27,5 +27,10 @@ namespace TDSGScrapManagement.BusinessLogic.Service
         {
             return await _appMasterRepository.AddOrUpdate(MasterName, dto);
         }
+
+        public async Task<string> GetJsonList(string MasterName)
+        {
+            return await _appMasterRepository.GetJsonList(MasterName);
+        }
     }
 }

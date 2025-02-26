@@ -13,5 +13,7 @@ namespace TDSGScrapManagement.Data.IRepositories
         Task<MasterViewModel> GetList(string MasterName);
 
         Task<MasterAddOrUpdateDto> AddOrUpdate(string MasterName, MasterAddOrUpdateDto dto);
+
+        Task<string> GetJsonList(string MasterName);
     }
 }

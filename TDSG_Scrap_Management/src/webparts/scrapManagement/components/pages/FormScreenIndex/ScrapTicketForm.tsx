@@ -13,8 +13,9 @@ import {
   InputNumber,
   Modal,
   FormInstance,
+  Tooltip,
 } from "antd";
-import { UploadOutlined } from "@ant-design/icons";
+import { FileTextOutlined, UploadOutlined } from "@ant-design/icons";
 const { Option } = Select;
 import { v4 as uuidv4 } from "uuid"; // For generating unique IDs
 import {
@@ -46,6 +47,7 @@ import {
   SerialNumMasterModel,
 } from "./ScrapMasterInterface";
 import { IGetCurrentApproverTask } from "../../../api/query/getCurrentApproverTask";
+import { validateSerialFile } from "../../common/serialFileHelper";
 
 interface IScrapTicketFormProps {
   form: FormInstance<any>;
@@ -218,10 +220,10 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
 
   //#region ScrapDetails Handlers
 
-  const [numRows, setNumRows] = useState<number>(1);
+  const [numRows, setNumRows] = useState<number>(0);
 
   const handleAddRow = () => {
-    const rowsToAdd = numRows > 0 ? numRows : 1; // Ensure at least one row is added
+    const rowsToAdd = numRows > 0 ? numRows : 0; // Ensure at least one row is added
     const newRows = Array.from({ length: rowsToAdd }, (_, index) => ({
       ScrapDetailsId: uuidv4(),
       ScrapId: 0,
@@ -238,7 +240,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       IsSerialAdd: null,
     }));
     setScrapDetails([...scrapDetails, ...newRows]);
-    console.log(scrapDetails);
+    setNumRows(0);
   };
 
   const handleDelete = (id: string): void => {
@@ -336,7 +338,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     }
   };
 
-  // Handle file upload
   const handleSerialNumFileUpload2 = async (file: any, record: any) => {
     debugger;
     const uniqueFileName = `${file.name.split(".")[0]}_${Date.now()}.${file.name
@@ -345,52 +346,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
 
     const serialFileList = record.ScrapMasterDetailsAttachmentView || [];
 
-    const MAX_FILES = 1;
-    const MAX_FILE_SIZE_MB = 10;
-    const ALLOWED_FILE_TYPES = [
-      "application/vnd.ms-excel",
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    ];
-
-    // Check if the file with the same name already exists in the fileList
-    const isDuplicate = serialFileList.some(
-      (existingFile: any) => existingFile.name === uniqueFileName
-    );
-
-    if (isDuplicate) {
-      // Display a message indicating that the file already exists
-      void displayjsx.showErrorMsg(
-        `File with the name "${uniqueFileName}" already exists.`
-      );
-      return false; // Prevent the file from being added to the list
-    }
-
-    // Validate the maximum file count
-    if (serialFileList.length >= MAX_FILES) {
-      void displayjsx.showErrorMsg(
-        `Cannot upload more than ${MAX_FILES} files.`
-      );
-      return false;
-    }
-
-    // Validate file size (convert size from bytes to MB)
-    const fileSizeInMB = file.size / (1024 * 1024);
-    if (fileSizeInMB > MAX_FILE_SIZE_MB) {
-      void displayjsx.showErrorMsg(
-        `File "${uniqueFileName}" exceeds the size limit of ${MAX_FILE_SIZE_MB} MB.`
-      );
-      return false;
-    }
-
-    // Validate file type using `some` instead of `includes`
-    const isAllowedFileType = ALLOWED_FILE_TYPES.some(
-      (type) => type === file.type
-    );
-
-    if (!isAllowedFileType) {
-      void displayjsx.showErrorMsg(
-        `File type not supported. Allowed types are: Excel.`
-      );
+    if (!validateSerialFile(file, serialFileList, uniqueFileName, displayjsx)) {
       return false;
     }
 
@@ -533,10 +489,10 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
 
   //#region ReUseScrap Handlers
 
-  const [numReuseScrapRows, setNumReuseScrapRows] = useState<number>(1);
+  const [numReuseScrapRows, setNumReuseScrapRows] = useState<number>(0);
 
   const handleAddReUseScrapRow = () => {
-    const rowsToAdd = numReuseScrapRows > 0 ? numReuseScrapRows : 1; // Ensure at least one row is added
+    const rowsToAdd = numReuseScrapRows > 0 ? numReuseScrapRows : 0; // Ensure at least one row is added
     const newRows = Array.from({ length: rowsToAdd }, (_, index) => ({
       ReUseScrapDetailsId: uuidv4(),
       ScrapId: 0,
@@ -550,7 +506,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       IsNew: true,
     }));
     setReUseScrapDetail([...reUseScrapDetail, ...newRows]);
-    console.log(reUseScrapDetail);
+    setNumReuseScrapRows(0);
   };
 
   const handleReUseScrapDelete = (id: string): void => {
@@ -727,6 +683,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       render: (Description: string, record: any) => (
         <Input
           value={Description}
+          maxLength={100}
           onChange={(e) =>
             handleInputChange(
               e.target.value,
@@ -829,6 +786,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       render: (GlCode: any, record: any) => (
         <Input
           value={GlCode}
+          maxLength={100}
           onChange={(e) =>
             handleInputChange(e.target.value, "GlCode", record.ScrapDetailsId)
           }
@@ -842,6 +800,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       render: (Memo: any, record: any) => (
         <Input
           value={Memo}
+          maxLength={100}
           onChange={(e) =>
             handleInputChange(e.target.value, "Memo", record.ScrapDetailsId)
           }
@@ -850,7 +809,17 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       ),
     },
     {
-      title: "Serial Numbers",
+      title: (
+        <span>
+        Serial Numbers{" "}
+        <Tooltip title="Download Sample File">
+          <FileTextOutlined
+            style={{ cursor: "pointer", marginLeft: 8 }}
+            //onClick={handleDownloadSample}
+          />
+        </Tooltip>
+      </span>
+      ),
       render: (text: string, record: any) => (
         <>
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
@@ -913,6 +882,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       render: (Description: string, record: any) => (
         <Input
           value={Description}
+          maxLength={100}
           onChange={(e) =>
             handleReUseScrapInputChange(
               e.target.value,
@@ -930,6 +900,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       render: (MaterialCode: string, record: any) => (
         <Input
           value={MaterialCode}
+          maxLength={100}
           onChange={(e) =>
             handleReUseScrapInputChange(
               e.target.value,
@@ -1030,6 +1001,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       render: (GlCode: any, record: any) => (
         <Input
           value={GlCode}
+          maxLength={100}
           onChange={(e) =>
             handleReUseScrapInputChange(
               e.target.value,
@@ -1047,6 +1019,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       render: (Memo: any, record: any) => (
         <Input
           value={Memo}
+          maxLength={100}
           onChange={(e) =>
             handleReUseScrapInputChange(
               e.target.value,
@@ -1250,7 +1223,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
               <Select
                 style={{ width: "95%" }}
                 placeholder="Select Production Line"
-                disabled={isViewMode}
+                disabled={isViewMode || isEditMode}
               >
                 {masters?.ProductLineMasterSelView.map((item) => (
                   <Option key={item.ProductLineId} value={item.ProductLineId}>
@@ -1438,24 +1411,30 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
         {/* Scrap Details Section */}
         <Row gutter={16}>
           <Col span={24}>
-            {/* Header Section */}
             <Row
-              justify="space-between" // Distributes content with space between
-              align="middle" // Aligns vertically in the center
+              justify="space-between"
+              align="middle"
               style={{ marginBottom: "16px" }}
             >
-              {/* Header Title */}
               <Col>
                 <h4 style={{ color: "red" }}>Scrap Details</h4>
               </Col>
 
-              {/* Input and Button Section */}
               <Col style={{ display: "flex", gap: "8px" }}>
                 <Input
                   type="number"
-                  onChange={(e) => setNumRows(Number(e.target.value))}
+                  max={10}
+                  onChange={(e) => {
+                    const value = Number(e.target.value);
+                    if (value > 10) {
+                      setNumRows(10);
+                    } else {
+                      setNumRows(value);
+                    }
+                  }}
+                  value={numRows === 0 ? "" : numRows}
                   placeholder="Number of Rows"
-                  style={{ width: "200px" }} // Adjust width for consistent alignment
+                  style={{ width: "200px" }}
                   disabled={isViewMode}
                 />
                 <Button
@@ -1468,7 +1447,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
               </Col>
             </Row>
 
-            {/* Table Section */}
             <Table
               columns={columns}
               dataSource={scrapDetails}
@@ -1485,26 +1463,41 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
         {isReUseMaterial && (
           <Row gutter={16}>
             <Col span={24}>
-              {/* Header Section */}
               <Row
-                justify="space-between" // Distributes content with space between
-                align="middle" // Aligns vertically in the center
+                justify="space-between"
+                align="middle"
                 style={{ marginBottom: "16px" }}
               >
-                {/* Header Title */}
                 <Col>
                   <h4 style={{ color: "red" }}>ReUseScrap Details</h4>
                 </Col>
 
-                {/* Input and Button Section */}
                 <Col style={{ display: "flex", gap: "8px" }}>
-                  <Input
+                  {/* <Input
                     type="number"
+                    max={10}
                     onChange={(e) =>
                       setNumReuseScrapRows(Number(e.target.value))
                     }
                     placeholder="Number of Rows"
-                    style={{ width: "200px" }} // Adjust width for consistent alignment
+                    style={{ width: "200px" }}
+                    disabled={isViewMode}
+                  /> */}
+
+                  <Input
+                    type="number"
+                    max={10}
+                    onChange={(e) => {
+                      const value = Number(e.target.value);
+                      if (value > 10) {
+                        setNumReuseScrapRows(10);
+                      } else {
+                        setNumReuseScrapRows(value);
+                      }
+                    }}
+                    value={numReuseScrapRows === 0 ? "" : numReuseScrapRows}
+                    placeholder="Number of Rows"
+                    style={{ width: "200px" }}
                     disabled={isViewMode}
                   />
                   <Button
@@ -1517,7 +1510,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 </Col>
               </Row>
 
-              {/* Table Section */}
               <Table
                 columns={reuse_scrap_section_columns}
                 dataSource={reUseScrapDetail}
@@ -1554,12 +1546,28 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                     <Input
                       type="text"
                       value={serialNum.SerialNumText ?? ""}
-                      onChange={(e) =>
-                        handleSerialNumChange(
-                          serialNum.SerialNumId,
-                          e.target.value
-                        )
-                      }
+                      onChange={(e) => {
+                        const value = e.target.value;
+
+                        // Validation for max 20 characters and not empty
+                        if (value.length > 50) {
+                          void displayjsx.showErrorMsg(
+                            `Serial Number ${
+                              index + 1
+                            } cannot exceed 50 characters!`
+                          );
+                          return;
+                        }
+
+                        // if (value.trim() === "") {
+                        //   void displayjsx.showErrorMsg(
+                        //     `Serial Number ${index + 1} cannot be empty!`
+                        //   );
+                        //   return;
+                        // }
+
+                        handleSerialNumChange(serialNum.SerialNumId, value);
+                      }}
                       placeholder={`Serial Number ${index + 1}`}
                       style={{ flex: 1, marginRight: "10px" }}
                     />
@@ -1652,7 +1660,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           <Table
             dataSource={serialApiNumData}
             rowKey="SerialNumId"
-            pagination={{ pageSize: 5 }} // Set pagination with 5 items per page
+            //pagination={{ pageSize: 5 }} // Set pagination with 5 items per page
           >
             <Table.Column
               title="No."

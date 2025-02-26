@@ -9,7 +9,11 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useNavigate } from "react-router-dom";
-import { EXCEL_EXPORT_TYPES, REQUEST_STATUS, STATUS_COLOUR_CLASS } from "../../../GLOBAL_CONSTANT";
+import {
+  EXCEL_EXPORT_TYPES,
+  REQUEST_STATUS,
+  STATUS_COLOUR_CLASS,
+} from "../../../GLOBAL_CONSTANT";
 import { displayRequestStatus } from "../../../utils/utility";
 import { API_URL } from "../../../api/URLS";
 import ColumnFilter from "../../table/columnFilter";
@@ -18,9 +22,11 @@ import Table from "../../table";
 import { downloadPDF } from "../../../api/utility/utility";
 import displayjsx from "../../../utils/displayjsx";
 import { useGetExportToPdf } from "../../../api/query/getExportToPdf";
+import { UserContext } from "../../../context/userContext";
 
 const AllReqTab: React.FC = () => {
   const navigate = useNavigate();
+  const user = React.useContext(UserContext);
   const [loading, setLoading] = React.useState<boolean>(false);
   const useGetExportToPdfMutation = useGetExportToPdf();
 
@@ -196,9 +202,11 @@ const AllReqTab: React.FC = () => {
       <Table
         url={API_URL.GetScrapMasterList}
         columns={columns}
-       excelType={EXCEL_EXPORT_TYPES.Third_AllRequests}
+        excelType={EXCEL_EXPORT_TYPES.Third_AllRequests}
         rowKey="ScrapId"
-        onRowSelectionChange={handleSelectionChange}
+        onRowSelectionChange={
+          user?.isFromIGTeam ? handleSelectionChange : undefined
+        }
       />
 
       <Spin spinning={loading} fullscreen />

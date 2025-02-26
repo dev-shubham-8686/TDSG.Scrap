@@ -30,7 +30,7 @@ namespace TDSGWarrantyClaimServices.Controllers
         {
             try
             {
-                var getMasterList = await _appMasterService.GetList(MasterName);
+                var getMasterList = await _appMasterService.GetJsonList(MasterName);
 
                 return Ok(getMasterList);
             }

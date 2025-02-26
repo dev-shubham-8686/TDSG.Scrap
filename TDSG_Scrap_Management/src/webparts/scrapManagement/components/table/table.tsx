@@ -10,7 +10,7 @@ import useTable from "./useTable";
 import { SorterResult } from "antd/es/table/interface";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFileExport } from "@fortawesome/free-solid-svg-icons";
-import ExportToExcel from "../common/ExportToExcel";
+
 import { IGetDivision, useGetDivision } from "../../api/query/getDivision";
 import {
   IGetDepartment,
@@ -19,6 +19,7 @@ import {
 import { REQUEST_STATUS } from "../../GLOBAL_CONSTANT";
 import displayjsx from "../../utils/displayjsx";
 import { useActionGenerateRingi } from "../../api/command/actionGenerateRingi";
+import ExportToExcel from "../common/exportToExcel";
 
 interface ITable {
   className?: string;
@@ -70,7 +71,6 @@ const Table: React.FC<ITable> = ({
   const [divisions, setDivisions] = React.useState<IGetDivision[]>([]);
   const [departments, setDepartments] = React.useState<IGetDepartment[]>([]);
   const exportRef = React.useRef<any>();
-  // State to store the selected rows' PlantId
   const [selectedPlantId, setSelectedPlantId] = useState<number | null>(null);
   const [selectedRowKeys, setSelectedRowKeys] = useState<number[]>([]);
 
@@ -364,31 +364,6 @@ const Table: React.FC<ITable> = ({
           </div>
         </div>
       </div>
-      {/* <div className="flex gap-3 mb-3">
-        <Select
-          placeholder="Select Division"
-          value={divisionId}
-          onChange={(value) => setDivisionId(value)}
-          style={{ width: "200px" }}
-          allowClear
-          options={divisions.map((div) => ({
-            value: div.DivisionID,
-            label: div.Name,
-          }))}
-        />
-
-        <Select
-          placeholder="Select Department"
-          value={departmentId}
-          onChange={(value) => setDepartmentId(value)}
-          style={{ width: "200px" }}
-          allowClear
-          options={departments.map((dept) => ({
-            value: dept.DepartmentID,
-            label: dept.Name,
-          }))}
-        />
-      </div> */}
       <AntdTable
         className={className}
         columns={columns}
