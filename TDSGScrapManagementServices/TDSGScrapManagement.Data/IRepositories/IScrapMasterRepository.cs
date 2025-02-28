@@ -71,5 +71,7 @@ namespace TDSGScrapManagement.Data.IRepositories
        Task<string> ExportToPdf(int scrapId);
 
        Task<bool> GenerateRingi(GenerateRingiAdd ringiAdd);
+
+       Task<string> ExportExcelSerialSample();
     }
 }

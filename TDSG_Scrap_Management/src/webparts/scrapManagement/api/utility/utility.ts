@@ -269,6 +269,18 @@ export const getBase64 = (file: File): Promise<string> =>
     reader.onerror = (error) => reject(error);
   });
 
+export const generateShortFilename = () => {
+  const prefix = "Serial";
+
+  const now = new Date();
+  const formattedDate = now.toISOString().slice(2, 10).replace(/-/g, ""); // YYMMDD
+  const formattedTime = now.toTimeString().slice(0, 5).replace(":", ""); // HHMM
+
+  const randomNum = Math.floor(100 + Math.random() * 900); // 3-digit random number
+
+  return `${prefix}_${formattedDate}${formattedTime}_${randomNum}`;
+};
+
 export default {
   redirectToHome,
   downloadPDF,
@@ -278,5 +290,6 @@ export default {
   convertBase64ToFile,
   generateUniqueFileNameWitCtiNumber,
   getBase64StringFromBlobUrl,
-  getBase64
+  getBase64,
+  generateShortFilename
 };

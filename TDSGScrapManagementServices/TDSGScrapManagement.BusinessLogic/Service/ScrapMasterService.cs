@@ -171,5 +171,10 @@ namespace TDSGScrapManagement.BusinessLogic.Service
         {
             return await _scrapMasterRepository.GenerateRingi(ringiAdd);
         }
+
+        public async Task<string> ExportExcelSerialSample()
+        {
+            return await _scrapMasterRepository.ExportExcelSerialSample();
+        }
     }
 }

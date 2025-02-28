@@ -33,5 +33,6 @@ export const API_URL = {
   GetQcMembers: "/api/ScrapMaster/GetQcMembers",
   ExportToExcelWithDateRange: "/api/ScrapMaster/ExportToExcelWithDateRange",
   ExportToExcelSingle: "/api/ScrapMaster/ExportToExcelSingle",
-  ExportToPdf: "/api/ScrapMaster/ExportToPdf"
+  ExportToPdf: "/api/ScrapMaster/ExportToPdf",
+  ExportExcelSerialSample: "api/ScrapMaster/ExportExcelSerialSample"
 };

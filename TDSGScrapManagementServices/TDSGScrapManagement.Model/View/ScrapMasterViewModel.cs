@@ -245,4 +245,12 @@ namespace TDSGScrapManagement.Model.View
 
         public string? SerialNumText { get; set; }
     }
+
+    public class DepartmentScrapData
+    {
+        public string? Department { get; set; }
+        public string? ScrapTicketNo { get; set; }
+        public string? Category { get; set; }
+        public double? SumQty { get; set; }
+    }
 }

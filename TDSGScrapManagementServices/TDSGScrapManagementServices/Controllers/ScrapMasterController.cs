@@ -780,6 +780,29 @@ namespace TDSGScrapManagementServices.Controllers
             }
         }
 
+       
+        [HttpGet("ExportExcelSerialSample")]
+        public async Task<IActionResult> ExportExcelSerialSample()
+        {
+            try
+            {
+                var response = new ResponseModel();
+
+                var action = await _scrapMasterService.ExportExcelSerialSample();
+
+                response.Data = action;
+
+                response.Message = ApiMessages.FetchSuccess;
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                SaveException(ex, "ExportExcelSerialSample");
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+        }
+
         private int GetUserId()
         {
             return int.Parse(User.Identity.Name);

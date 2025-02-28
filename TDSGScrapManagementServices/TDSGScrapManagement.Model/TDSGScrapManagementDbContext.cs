@@ -101,7 +101,11 @@ public partial class TDSGScrapManagementDbContext : DbContext
 
     public virtual DbSet<PlantCodeMasterView> PlantCodeMasterViews { get; set; }
 
-    public virtual DbSet<MREF_RingiCategoryMaster> MREF_RingiCategoryMasters { get; set; }
+    public virtual DbSet<MREF_RingiCategoryMasterView> MREF_RingiCategoryMasterViews { get; set; }
+
+    public virtual DbSet<RingiScrapTableQtyView> RingiScrapTableQtyViews { get; set; }
+
+    public virtual DbSet<MREF_RingiAprovalItemMasterView> MREF_RingiAprovalItemMasterViews { get; set; }
 
     public async Task CallScrapApproverMatrix(int userId, int scrapId, int? selectedUserId, bool? IsNa)
     {

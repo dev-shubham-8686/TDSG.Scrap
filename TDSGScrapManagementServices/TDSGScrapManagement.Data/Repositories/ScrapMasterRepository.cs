@@ -2454,6 +2454,21 @@ namespace TDSGScrapManagement.Data.Repositories
 
             return char.ToUpper(input[0]) + input.Substring(1);
         }
+
+        public async Task<string> ExportExcelSerialSample()
+        {
+            string? excelTemplate = "ExcelTemplate";
+            string baseDirectory = AppContext.BaseDirectory;
+            DirectoryInfo? directoryInfo = new DirectoryInfo(baseDirectory);
+            string templateFile = "SerialNumberLayout.xlsx";
+            string templateFilePath = Path.Combine(baseDirectory, excelTemplate, templateFile);
+
+            byte[] fileBytes = await System.IO.File.ReadAllBytesAsync(templateFilePath);
+            string base64String = Convert.ToBase64String(fileBytes);
+
+            return base64String;
+
+        }
         #endregion
 
         #region Generate Ringi
@@ -2464,21 +2479,36 @@ namespace TDSGScrapManagement.Data.Repositories
                 int ringiId = 0;
                 int departmentId = ringiAdd.DepartmentId;
                 string generateRingiNumber = "";
-                string description = "";
+                string description1 = "";
+                string description2 = "";
+                int? ringiApprovalItemId = null;
                 int PlantId = 0;
                 string? categoryType = null;
 
                 List<string?> scrapTicketNos = new List<string?>();
                 List<int?> plantIds = new List<int?>();
+                List<DepartmentScrapData> ringiScrapTblView = new List<DepartmentScrapData>();
 
                 foreach (var srpId in ringiAdd.ScrapIds)
                 {
                     var getScrap = await _context.ScrapMaster.Where(c => c.ScrapId == srpId && c.IsDeleted == false).Select(c => new { c.ScrapTicketNo, c.PlantCodeId }).SingleOrDefaultAsync();
 
-                    if(getScrap != null)
+                    var getRingiScrapTblQtyview = await _context.RingiScrapTableQtyViews.FirstOrDefaultAsync(c => c.ScrapId == srpId);
+
+                    if (getScrap != null)
                     {
                         scrapTicketNos.Add(getScrap.ScrapTicketNo);
                         plantIds.Add(getScrap.PlantCodeId);
+                    }
+
+                    if (getRingiScrapTblQtyview != null)
+                    {
+                        ringiScrapTblView.Add(new DepartmentScrapData { 
+                            Category = getRingiScrapTblQtyview.CategoryName, 
+                            Department = getRingiScrapTblQtyview.DepartmentName,
+                            ScrapTicketNo = getRingiScrapTblQtyview.ScrapTicketNo, 
+                            SumQty = getRingiScrapTblQtyview.ScrapTotalQuantity
+                        });
                     }
                 }
 
@@ -2499,45 +2529,55 @@ namespace TDSGScrapManagement.Data.Repositories
                     }
                 }
 
-                description += "<table border='1'>";
-                description += "<tr><th>S#</th><th>Scrap Ticket No.</th></tr>"; // Table header
+                description1 = GenerateScrapReportTable(ringiScrapTblView);
+
+                #region Description 2
+
+                description2 += "<table border='1'>";
+                description2 += "<tr><th>S#</th><th>Scrap Ticket No.</th></tr>"; // Table header
 
                 int serialNumber = 1;
                 foreach (var srpTicket in scrapTicketNos)
                 {
-                    description += $"<tr><td>{serialNumber}</td><td>{srpTicket}</td></tr>";
+                    description2 += $"<tr><td>{serialNumber}</td><td>{srpTicket}</td></tr>";
                     serialNumber++;
                 }
 
-                description += "</table>";
+                description2 += "</table>";
 
-                
+                #endregion
 
-                var getDefaultCategoryType = await _context.MREF_RingiCategoryMasters.Where(c => c.CategoryType == "NON PROCUREMENT ITEM").FirstOrDefaultAsync();
+                var getDefaultCategoryType = await _context.MREF_RingiCategoryMasterViews.Where(c => c.CategoryType == "NON PROCUREMENT ITEM").FirstOrDefaultAsync();
 
                 if (getDefaultCategoryType != null) {
                     categoryType = getDefaultCategoryType.RingiCategoryId.ToString();
                 }
 
+                var getRingiApproveritem = await _context.MREF_RingiAprovalItemMasterViews.Where(c => c.ItemName == "Declaring the assets of the company as surplus, unserviceable, obsolete or scrap").FirstOrDefaultAsync();
+
+                if(getRingiApproveritem != null)
+                {
+                    ringiApprovalItemId = getRingiApproveritem.RingiApprovalItemId;
+                }
 
                 //Generate ringi number
                 var addRingiMaster = new RingiMaster
                 {
                     DepartmentId = departmentId,
-                    RingiApprovalItemId = null, //?
+                    RingiApprovalItemId = ringiApprovalItemId,
                     RingiNo = null,
                     Refer_RingiNo = "",
                     IsSubRingi = false,
                     TempRingiNo = "",
                     Purpose = ringiAdd.Purpose,
-                    PlantId = PlantId, //?
+                    PlantId = PlantId,
                     IsDeleted = false,
-                    CategoryType = categoryType, //?
-                    Amount = 0,//?
+                    CategoryType = categoryType,
+                    Amount = 0,
                     RingiLevel = "1",
                     PorOption = false,
                     Revise_No = null,
-                    Description = description,//?
+                    Description = description1 + "<br />" + description2,
                     Status = "Save",
                     SubmittedDate = System.DateTime.Now,
                     IsSubmitted = false,
@@ -2548,10 +2588,10 @@ namespace TDSGScrapManagement.Data.Repositories
                     Option2 = 0,
                     Optional3 = 0,
                     Optional4 = 0,
-                    isConfidenatialRingi = null,
+                    isConfidenatialRingi = false,
                     BaseCurrency = "INR",
-                    ConversionRate = 0,//?
-                    TotalAmount_INR = 0,//?
+                    ConversionRate = 0,
+                    TotalAmount_INR = 0,
                     CreatedDate = System.DateTime.Now
                 };
                 //Add record in to the ringi master table
@@ -2570,7 +2610,7 @@ namespace TDSGScrapManagement.Data.Repositories
                                                      ringiIdParam, departmentIdParam)
                                        .ToListAsync();
 
-                //var ringiNumberCall = await _masterContext.SPP_GenerateRingiNumber(ringiId, departmentId);
+                
                 generateRingiNumber = ringiNumberCall?.FirstOrDefault()?.RingiNo ?? "";
 
                 addRingiMaster.RingiNo = generateRingiNumber;
@@ -2596,6 +2636,82 @@ namespace TDSGScrapManagement.Data.Repositories
 
             return false;
         }
+
+        public string GenerateScrapReportTable(List<DepartmentScrapData> data)
+        {
+            StringBuilder table = new StringBuilder();
+            table.Append("<table style='width: 100%; border-collapse: collapse; border: 1px solid black;'><tbody>");
+
+            // Table Header
+            table.Append("<tr>");
+            string[] headers = { "Sr.No", "Department", "Scrap Ticket No.", "Category", "Sum of Qty", "Sum of Amt", "Amt. in Mn INR" };
+            foreach (var header in headers)
+            {
+                table.Append($"<th style='border: 1px solid black; padding: 5px; text-align: center;'>{header}</th>");
+            }
+            table.Append("</tr>");
+
+            int srNo = 1;
+            int grandTotalQty = 0;
+
+            foreach (var department in data.GroupBy(d => d.Department))
+            {
+                int departmentTotalQty = 0;
+                int rowSpan = department.Count();
+
+                bool isFirstRow = true;
+                foreach (var item in department)
+                {
+                    table.Append("<tr>");
+
+                    // First row contains Sr.No and Department with rowspan
+                    if (isFirstRow)
+                    {
+                        table.Append($"<td rowspan='{rowSpan}' style='border: 1px solid black; text-align: center;'>{srNo}</td>");
+                        table.Append($"<td rowspan='{rowSpan}' style='border: 1px solid black; text-align: center;'>{item.Department}</td>");
+                        isFirstRow = false;
+                    }
+
+                    table.Append($"<td style='border: 1px solid black; text-align: center;'>{item.ScrapTicketNo}</td>");
+                    table.Append($"<td style='border: 1px solid black; text-align: center;'>{item.Category}</td>");
+                    table.Append($"<td style='border: 1px solid black; text-align: center;'>-{item.SumQty}</td>");
+                    table.Append($"<td style='border: 1px solid black;'></td>");
+                    table.Append($"<td style='border: 1px solid black;'></td>");
+
+                    table.Append("</tr>");
+
+                    departmentTotalQty += Convert.ToInt32(item.SumQty);
+                }
+
+                // Department Total Row
+                table.Append("<tr>");
+                table.Append($"<td style='border: 1px solid black; font-weight: bold;'> {department.Key} Total</td>");
+                table.Append($"<td style='border: 1px solid black;'></td>");
+                table.Append($"<td style='border: 1px solid black;'></td>");
+                table.Append($"<td style='border: 1px solid black;'></td>");
+                table.Append($"<td style='border: 1px solid black; text-align: center; font-weight: bold;'>-{departmentTotalQty}</td>");
+                table.Append($"<td style='border: 1px solid black;'></td>");
+                table.Append("</tr>");
+
+                grandTotalQty += departmentTotalQty;
+                srNo++;
+            }
+
+            // Grand Total Row
+            table.Append("<tr>");
+            table.Append("<td style='border: 1px solid black; font-weight: bold;'>Grand Total</td>");
+            table.Append("<td style='border: 1px solid black;'></td>");
+            table.Append("<td style='border: 1px solid black;'></td>");
+            table.Append("<td style='border: 1px solid black;'></td>");
+            table.Append($"<td style='border: 1px solid black; text-align: center; font-weight: bold;'>-{grandTotalQty}</td>");
+            table.Append("<td style='border: 1px solid black;'></td>");
+            table.Append("<td style='border: 1px solid black;'></td>");
+            table.Append("</tr>");
+
+            table.Append("</tbody></table>");
+            return table.ToString();
+        }
+
         #endregion
 
         #region Call Exception

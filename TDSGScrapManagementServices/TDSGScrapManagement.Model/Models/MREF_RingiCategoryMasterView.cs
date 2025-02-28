@@ -8,8 +8,8 @@ using System.Threading.Tasks;
 
 namespace TDSGScrapManagement.Model.Models
 {
-    [Table("MREF_RingiCategoryMaster")]
-    public partial class MREF_RingiCategoryMaster
+    [Table("MREF_RingiCategoryMasterView")]
+    public partial class MREF_RingiCategoryMasterView
     {
         [Key]
         public int RingiCategoryId { get; set; }

@@ -39,7 +39,11 @@ import displayjsx from "../../../utils/displayjsx";
 import { useDeleteReUseScrapDetails } from "../../../api/command/deleteReUseScrapDetails";
 import DeleteFileModal from "../../common/deleteFileModal";
 import { WebPartContext } from "../../../context/webpartContext";
-import { getBase64 } from "../../../api/utility/utility";
+import {
+  downloadExcelFile,
+  generateShortFilename,
+  getBase64,
+} from "../../../api/utility/utility";
 import { useGetSerialNumByScrapDetailsId } from "../../../api/query/getSerialNumByScrapDetailsId";
 import {
   DeleteSerialFileModel,
@@ -48,6 +52,7 @@ import {
 } from "./ScrapMasterInterface";
 import { IGetCurrentApproverTask } from "../../../api/query/getCurrentApproverTask";
 import { validateSerialFile } from "../../common/serialFileHelper";
+import { useExportExcelSerialSample } from "../../../api/query/getExportExcelSerialSample";
 
 interface IScrapTicketFormProps {
   form: FormInstance<any>;
@@ -148,6 +153,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
 
   const useDeleteReUseScrapDetailsMutation = useDeleteReUseScrapDetails();
 
+  const useExportExcelSerialSampleMutation = useExportExcelSerialSample();
+
   const handleView = async (record: any) => {
     try {
       setLoading(true);
@@ -161,6 +168,21 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleExportExcelSerialSample = (): void => {
+    setLoading(true);
+    useExportExcelSerialSampleMutation
+      .mutateAsync()
+      .then((data) => {
+        setLoading(false);
+        const fileName = generateShortFilename();
+        downloadExcelFile(data.Data, fileName);
+        void displayjsx.showSuccess("File downloaded successfully.");
+      })
+      .catch((err) => {
+        setLoading(false);
+      });
   };
 
   //#region Form Category And Handle Changes
@@ -811,14 +833,14 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     {
       title: (
         <span>
-        Serial Numbers{" "}
-        <Tooltip title="Download Sample File">
-          <FileTextOutlined
-            style={{ cursor: "pointer", marginLeft: 8 }}
-            //onClick={handleDownloadSample}
-          />
-        </Tooltip>
-      </span>
+          Serial Numbers{" "}
+          <Tooltip title="Download Sample File">
+            <FileTextOutlined
+              style={{ cursor: "pointer", marginLeft: 8 }}
+              onClick={handleExportExcelSerialSample}
+            />
+          </Tooltip>
+        </span>
       ),
       render: (text: string, record: any) => (
         <>

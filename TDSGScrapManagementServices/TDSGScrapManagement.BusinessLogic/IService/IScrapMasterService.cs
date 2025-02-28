@@ -72,5 +72,7 @@ namespace TDSGScrapManagement.BusinessLogic.IService
 
         Task<bool> GenerateRingi(GenerateRingiAdd ringiAdd);
 
+        Task<string> ExportExcelSerialSample();
+
     }
 }
