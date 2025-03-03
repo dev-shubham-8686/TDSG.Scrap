@@ -21,15 +21,17 @@ namespace TDSGScrapManagement.Data.Repositories
         private readonly TDSGMasterDbContext _masterContext;
         private readonly string _connectionString;
         private readonly IConfiguration _configuration;
+        private readonly IExceptionRepository _exceptionRepository;
         #endregion
 
         #region Constructor
-        public NotificationHelperRepository(TDSGScrapManagementDbContext context, TDSGMasterDbContext masterContext, IConfiguration configuration)
+        public NotificationHelperRepository(TDSGScrapManagementDbContext context, TDSGMasterDbContext masterContext, IConfiguration configuration, IExceptionRepository exceptionRepository)
         {
             _context = context;
             _masterContext = masterContext;
             _connectionString = configuration.GetConnectionString("DefaultConnection");
             _configuration = configuration;
+            _exceptionRepository = exceptionRepository;
         }
         #endregion
 
@@ -509,14 +511,7 @@ namespace TDSGScrapManagement.Data.Repositories
 
         private void CallException(Exception ex, string methodName, int userId = 0)
         {
-            string? StackTrace = "";
-            string message = "";
-
-            message = ex.Message + " Inner Exception: = " + ex.InnerException?.Message;
-            StackTrace = ex.StackTrace + " Inner Exception Trace: = " + ex.InnerException?.StackTrace ?? null;
-            StackTrace += " || Exception object: ";
-
-            _context.ExceptionLog(message, "", StackTrace, methodName, userId);
+            _exceptionRepository.CallException(ex, methodName, userId);
         }
 
         private void CallException(string message)

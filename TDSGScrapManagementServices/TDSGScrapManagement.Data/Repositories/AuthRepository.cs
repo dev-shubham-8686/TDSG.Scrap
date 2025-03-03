@@ -16,15 +16,17 @@ namespace TDSGScrapManagement.Data.Repositories
     public class AuthRepository: IAuthRepository
     {
         #region Properties
-        private readonly TDSGScrapManagementDbContext _sprocRepository;
+        private readonly TDSGScrapManagementDbContext _context;
         private readonly IConfiguration _configuration;
+        private readonly IExceptionRepository _exceptionRepository;
         #endregion
 
         #region Constructor
-        public AuthRepository(TDSGScrapManagementDbContext context, IConfiguration configuration)
+        public AuthRepository(TDSGScrapManagementDbContext context, IConfiguration configuration, IExceptionRepository exceptionRepository)
         {
-            _sprocRepository = context;
+            _context = context;
             _configuration = configuration;
+            _exceptionRepository = exceptionRepository;
         }
         #endregion
 
@@ -33,15 +35,42 @@ namespace TDSGScrapManagement.Data.Repositories
         {
             try
             {
-                var employee = _sprocRepository.EmployeeViews.Where(x => x.Email == email).FirstOrDefault();
+                var employee = _context.EmployeeViews.Where(x => x.Email == email).FirstOrDefault();
                 if (employee == null)
                 {
                     return null;
                 }
 
+                // User is exist so pass other wise add
+                int roleId = 0;
+
+                var chkUserEntry = _context.UserRoleMasters.Where(c => c.EmployeeId == employee.EmployeeID).FirstOrDefault();
+
+                var getRole = _context.RoleMasters.Where(c => c.RoleCode == "user").FirstOrDefault();
+
+                if(getRole == null)
+                {
+                    var addRole = new RoleMaster { RoleCode = "user", RoleName = "User" };
+
+                    _context.RoleMasters.Add(addRole);
+                    _context.SaveChanges();
+
+                    roleId = addRole.RoleId;
+                }
+                else
+                {
+                    roleId = getRole.RoleId;
+                }
+
+                if(chkUserEntry == null)
+                {
+                    _context.UserRoleMasters.Add(new UserRoleMaster { EmployeeId = employee.EmployeeID, RoleId = roleId });
+                    _context.SaveChanges();
+                }
+
                 // Retrieve the role using LINQ to join tables
-                var role = (from userRoleMaster in _sprocRepository.UserRoleMasters
-                            join roleMaster in _sprocRepository.RoleMasters on userRoleMaster.RoleId equals roleMaster.RoleId
+                var role = (from userRoleMaster in _context.UserRoleMasters
+                            join roleMaster in _context.RoleMasters on userRoleMaster.RoleId equals roleMaster.RoleId
                             where userRoleMaster.EmployeeId == employee.EmployeeID
                             select new
                             {
@@ -55,7 +84,9 @@ namespace TDSGScrapManagement.Data.Repositories
                     return null;
                 }
 
-                var memberOfIG = _sprocRepository.IgMemberMasters.Where(c => c.UserId == employee.EmployeeID && c.IsActive == true).FirstOrDefault();
+                var memberOfIG = _context.IgMemberMasters.Where(c => c.UserId == employee.EmployeeID && c.IsActive == true).FirstOrDefault();
+
+                
 
                 var key = _configuration.GetValue<string>("JwtConfig:Key");
                 var keyBytes = Encoding.UTF8.GetBytes(key);
@@ -94,6 +125,7 @@ namespace TDSGScrapManagement.Data.Repositories
             }
             catch(Exception ex)
             {
+                _exceptionRepository.CallException(ex, "Login", 0);
                 return null;
             }
         }
