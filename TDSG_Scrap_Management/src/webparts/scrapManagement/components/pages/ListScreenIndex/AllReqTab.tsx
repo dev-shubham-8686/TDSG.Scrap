@@ -101,7 +101,7 @@ const AllReqTab: React.FC = () => {
       title: "Movement Type",
       dataIndex: "MovementTypeName",
       key: "MovementTypeName",
-      width: "10%",
+      width: "15%",
       sorter: true,
       filterDropdown: ColumnFilter,
       filterIcon: (filtered: boolean) => (
@@ -123,7 +123,7 @@ const AllReqTab: React.FC = () => {
       title: "Sub Category",
       dataIndex: "SubCategoryName",
       key: "SubCategoryName",
-      width: "10%",
+      width: "15%",
       sorter: true,
       filterDropdown: ColumnFilter,
       filterIcon: (filtered: boolean) => (
@@ -156,7 +156,7 @@ const AllReqTab: React.FC = () => {
       key: "action",
       className: "text-center",
       sorter: false,
-      width: "20%",
+      width: "10%",
       render: (_, record) => (
         <span className="action-cell">
           {

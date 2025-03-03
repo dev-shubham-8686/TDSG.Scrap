@@ -270,7 +270,7 @@ const MovementTypeMasterPage: React.FC = () => {
               form={form}
               layout="vertical"
               onFinish={handleSave}
-              initialValues={{ MovementTypeName: "", IsActive: false }}
+              initialValues={{ MovementTypeName: "", IsActive: true }}
             >
               <Form.Item
                 name="MovementTypeName"

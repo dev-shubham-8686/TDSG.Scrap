@@ -107,6 +107,12 @@ public partial class TDSGScrapManagementDbContext : DbContext
 
     public virtual DbSet<MREF_RingiAprovalItemMasterView> MREF_RingiAprovalItemMasterViews { get; set; }
 
+    public virtual DbSet<EmployeeView> EmployeeViews { get; set; }
+
+    public virtual DbSet<EmailLogMaster> EmailLogMasters { get; set; }
+
+    public virtual DbSet<AllEmployeeView> AllEmployeeViews { get; set; }
+
     public async Task CallScrapApproverMatrix(int userId, int scrapId, int? selectedUserId, bool? IsNa)
     {
         var userIdParam = new Microsoft.Data.SqlClient.SqlParameter("@UserId", userId);

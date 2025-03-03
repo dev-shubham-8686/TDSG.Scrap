@@ -30,17 +30,5 @@ public partial class TDSGMasterDbContext : DbContext
 
     public virtual DbSet<RingiMaster> RingiMasters { get; set; }
 
-    //public async Task<List<SPP_GenerateRingiNumber_Result>> SPP_GenerateRingiNumber(int ringiId, int departmentId)
-    //{
-    //    var ringiIdParam = new Microsoft.Data.SqlClient.SqlParameter("@RingiNo", ringiId);
-
-    //    var departmentIdParam = new Microsoft.Data.SqlClient.SqlParameter("@DepartmentId", departmentId);
-
-    //    var result = await this.Set<SPP_GenerateRingiNumber_Result>()
-    //    .FromSqlRaw("EXEC SPP_GenerateRingiNumber @RingiNo, @DepartmentId", ringiIdParam, departmentIdParam)
-    //    .ToListAsync();
-    //    return result;
-    //}
-
 }
 

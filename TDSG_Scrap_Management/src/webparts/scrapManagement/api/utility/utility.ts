@@ -1,5 +1,5 @@
 import { saveAs } from "file-saver";
-import { REQUEST_STATUS } from "../../GLOBAL_CONSTANT";
+import { DOCUMENT_LIBRARIES, REQUEST_STATUS } from "../../GLOBAL_CONSTANT";
 import { showInfo } from "./displayjsx";
 import { SPHttpClient } from "@microsoft/sp-http";
 
@@ -201,7 +201,7 @@ export const renameFolder = async (
           "IF-MATCH": "*",
         },
         body: JSON.stringify({
-          __metadata: { type: "SP.Data.ScrapDocsItem" },
+          __metadata: { type: "SP.Data." + DOCUMENT_LIBRARIES.Scrap_Doc_Dir + "Item" },
           Title: newFolderName,
           FileLeafRef: newFolderName,
         }),

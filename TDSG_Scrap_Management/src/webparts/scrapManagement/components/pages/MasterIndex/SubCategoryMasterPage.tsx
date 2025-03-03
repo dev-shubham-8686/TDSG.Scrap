@@ -303,7 +303,7 @@ const SubCategoryMasterPage: React.FC = () => {
               initialValues={{
                 SubCategoryName: "",
                 CategoryId: "",
-                IsActive: false,
+                IsActive: true,
               }}
             >
               <Form.Item

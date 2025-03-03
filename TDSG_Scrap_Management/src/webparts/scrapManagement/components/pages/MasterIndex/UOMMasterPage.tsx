@@ -113,7 +113,7 @@ const UOMMasterPage: React.FC = () => {
             IsDeleted: values.IsDeleted,
             UserId: user?.employeeId,
             IsActive: values.IsActive,
-            MaterialTypeMasterAddDto: {
+            UOMMasterAddDto: {
               UOMId: 0,
               UOMName: values.UOMName,
             },
@@ -270,7 +270,7 @@ const UOMMasterPage: React.FC = () => {
               form={form}
               layout="vertical"
               onFinish={handleSave}
-              initialValues={{ UOMName: "", IsActive: false }}
+              initialValues={{ UOMName: "", IsActive: true }}
             >
               <Form.Item
                 name="UOMName"

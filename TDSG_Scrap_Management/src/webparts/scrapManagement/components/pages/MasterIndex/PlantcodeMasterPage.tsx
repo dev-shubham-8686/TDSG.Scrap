@@ -283,7 +283,7 @@ const PlantcodeMasterPage: React.FC = () => {
               initialValues={{
                 PlantCodeName: "",
                 PlantCode: "",
-                IsActive: false,
+                IsActive: true,
               }}
             >
               <Form.Item

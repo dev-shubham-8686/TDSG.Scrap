@@ -282,7 +282,7 @@ const ProductLineMasterPage: React.FC = () => {
               initialValues={{
                 ProductLineName: "",
                 ProductLineCode: "",
-                IsActive: false,
+                IsActive: true,
               }}
             >
               <Form.Item

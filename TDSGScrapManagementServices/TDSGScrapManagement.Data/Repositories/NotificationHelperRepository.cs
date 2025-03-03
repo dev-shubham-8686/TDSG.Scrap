@@ -1,0 +1,529 @@
+﻿using Microsoft.Extensions.Configuration;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Mail;
+using System.Net;
+using System.Text;
+using System.Threading.Tasks;
+using TDSGScrapManagement.Model;
+using TDSGScrapManagement.Model.Common;
+using Microsoft.EntityFrameworkCore;
+using TDSGScrapManagement.Model.Models;
+using TDSGScrapManagement.Data.IRepositories;
+
+namespace TDSGScrapManagement.Data.Repositories
+{
+    public class NotificationHelperRepository: INotificationHelperRepository
+    {
+        #region Properties
+        private readonly TDSGScrapManagementDbContext _context;
+        private readonly TDSGMasterDbContext _masterContext;
+        private readonly string _connectionString;
+        private readonly IConfiguration _configuration;
+        #endregion
+
+        #region Constructor
+        public NotificationHelperRepository(TDSGScrapManagementDbContext context, TDSGMasterDbContext masterContext, IConfiguration configuration)
+        {
+            _context = context;
+            _masterContext = masterContext;
+            _connectionString = configuration.GetConnectionString("DefaultConnection");
+            _configuration = configuration;
+        }
+        #endregion
+
+        private bool SendEmailNotification(List<string> toAddressIds, List<string> ccAddress, StringBuilder emailBody, string emailSubject)
+        {
+            bool emailSent = false;
+            string? smtpUserName = _configuration["SMTPUserName"];
+            string? smtpPassword = _configuration["SMTPPassword"];
+
+            try
+            {
+                if (toAddressIds?.Count > 0 && emailBody?.Length > 0)
+                {
+                    string? IsDevelopmentStage = _configuration["IsDevelopmentStage"]?.ToUpper();
+                    if (IsDevelopmentStage == "NO")
+                    {
+                        List<string> ccAddressIds = new List<string>();
+
+                        if (ccAddress?.Count > 0)
+                        {
+                            foreach (var ccAddressObj in ccAddress)
+                            {
+                                ccAddressIds.Add(ccAddressObj);
+                            }
+                        }
+                        emailSent = SendEmailBySharePoint(toAddressIds, ccAddressIds, emailSubject, emailBody);
+                        return emailSent;
+                    }
+                    else
+                    {
+                        string? emailFromAddress = _configuration["MailSettings:From"];
+                        string? host = _configuration["MailSettings:Host"];
+
+                        using (MailMessage mailMessage = new MailMessage())
+                        {
+                            mailMessage.From = new MailAddress(emailFromAddress);
+                            if (toAddressIds?.Count > 0)
+                            {
+                                foreach (var toAddress in toAddressIds)
+                                {
+                                    mailMessage.To.Add(toAddress);
+                                }
+                            }
+                            mailMessage.Subject = emailSubject;
+                            mailMessage.Body = emailBody?.ToString();
+                            mailMessage.IsBodyHtml = true;
+
+                            if (ccAddress?.Count > 0)
+                            {
+                                foreach (var ccAddressObj in ccAddress)
+                                {
+                                    mailMessage.CC.Add(ccAddressObj);
+                                }
+                            }
+
+                            using (SmtpClient smtpClient = new SmtpClient(host))
+                            {
+                                smtpClient.Send(mailMessage);
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                CallException(ex, "SendEmailNotification");
+                return false;
+            }
+
+            return emailSent;
+        }
+
+        private bool SendEmailBySharePoint(List<string> toAddress, List<string> ccAddress, string subject, StringBuilder body)
+        {
+            bool emailSent = false;
+            try
+            {
+                string IsMailSendBySMTPSP = _configuration["IsMailSendBySMTPSP"].ToUpper();
+                if (IsMailSendBySMTPSP == "YES")
+                {
+                    string smtpUserName = _configuration["SMTPUserName"];
+                    string smtpPassword = _configuration["SMTPPassword"];
+
+                    using (MailMessage mm = new MailMessage())
+                    {
+                        mm.Subject = subject;
+                        mm.Body = body.ToString();
+                        mm.From = new MailAddress(smtpUserName, _configuration["SmtpSettings:From"]);
+
+                        if (toAddress?.Count > 0)
+                        {
+                            foreach (var toId in toAddress)
+                            {
+                                mm.To.Add(toId);
+                            }
+                        }
+
+                        if (ccAddress?.Count > 0)
+                        {
+                            foreach (var ccId in ccAddress)
+                            {
+                                // Ensure ccId is not null or empty before adding
+                                if (!string.IsNullOrEmpty(ccId))
+                                {
+                                    mm.CC.Add(ccId);
+                                }
+                            }
+                        }
+
+                        mm.IsBodyHtml = true;
+                        
+                        using (SmtpClient smtp = new SmtpClient(_configuration["MailSettings:Host"]))
+                        {
+                            smtp.EnableSsl = Convert.ToBoolean(_configuration["MailSettings:EnableSsl"]);
+                            smtp.UseDefaultCredentials = false;
+                            smtp.Credentials = new NetworkCredential(smtpUserName, smtpPassword);
+                            smtp.Port = Convert.ToInt32(_configuration["MailSettings:Port"]);
+                            smtp.Send(mm);
+                            emailSent = true;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                CallException(ex, "SendEmailBySharePoint");
+                return false;
+            }
+
+            return emailSent;
+        }
+
+        public async Task<bool> SendScrapEmail(int requestId, EmailNotificationAction emailNotification, string comment = null, int nextApproverTaskId = 0, int reOpenDeleateUserId = 0)
+        {
+            bool emailSent = false;
+            try
+            {
+                StringBuilder emailBody = new StringBuilder();
+
+                string? templateDirectory = _configuration["TemplateSettings:Normal_Mail"];
+
+                List<string?> emailToAddressList = new List<string?>();
+
+                List<string?> emailCCAddressList = new List<string?>();
+
+                bool isApprovedtask = false;
+                bool isInReviewTask = false;
+                bool isIsAmendTask = false;
+                bool approvelink = false;
+                bool userEditLinkFromEmail = false;
+
+                bool isRequestorinToEmail = false;
+                bool isRequestorinCCEmail = false;
+
+                bool allPersonInCc = false;
+
+                string? requesterUserName = null;
+                string? requesterUserEmail = null;
+
+                string? emailSubject = null;
+                string? templateFile = null;
+                string? templateFilePath = null;
+                string? adminEmailNotification = _configuration["AdminEmailNotification"];
+                string? documentLink = _configuration["SPSiteUrl"] + _configuration["SCRAPURL"];
+
+                if (requestId > 0)
+                {
+                    var _getScrap = await _context.ScrapMaster.FindAsync(requestId);
+
+                    if (_getScrap == null)
+                    {
+                        return false;
+                    }
+
+                    var _userDetails = await _context.AllEmployeeViews.Where(c => c.EmployeeID == _getScrap.CreatedBy).SingleOrDefaultAsync();
+
+                    if (_userDetails != null)
+                    {
+                        requesterUserName = _userDetails.EmployeeName;
+                        requesterUserEmail = _userDetails.Email;
+                    }
+
+                    var _approverData = await _context.GetScrapWorkFlowData(requestId);
+
+                    switch (emailNotification)
+                    {
+                        case EmailNotificationAction.Submitted:
+                            templateFile = "Scrap_Submitted.html";
+                            emailSubject = string.Format("[Action required!] SCRAP_{0} has been Submitted for Approval", _getScrap.ScrapTicketNo);
+                            isInReviewTask = true;
+                            approvelink = true;
+                            isRequestorinCCEmail = true;
+                            break;
+
+                        case EmailNotificationAction.ReSubmitted:
+                            templateFile = "Scrap_ReSubmitted.html";
+                            emailSubject = string.Format("[Action required!] SCRAP_{0} has been amended", _getScrap.ScrapTicketNo);
+                            isInReviewTask = true;
+                            approvelink = true;
+                            isRequestorinCCEmail = true;
+                            break;
+
+                        case EmailNotificationAction.Approved:
+                            templateFile = "Scrap_Approved.html";
+                            emailSubject = string.Format("[Action required!] SCRAP_{0} has been Submitted for Approval", _getScrap.ScrapTicketNo);
+                            isInReviewTask = true;
+                            isApprovedtask = true;
+                            approvelink = true;
+                            isRequestorinCCEmail = true;
+                            break;
+
+                        case EmailNotificationAction.ApproveInformed:
+                            templateFile = "Scrap_ApprovedInfo.html";
+                            emailSubject = string.Format("[Action taken!] SCRAP_{0} has been Approved", _getScrap.ScrapTicketNo);
+                            isRequestorinToEmail = true;
+                            break;
+
+                        case EmailNotificationAction.Amended:
+                            templateFile = "Scrap_AskForAmendment.html";
+                            emailSubject = string.Format("[Action taken!] SCRAP_{0} has been Asked for Amendment", _getScrap.ScrapTicketNo);
+                            isRequestorinToEmail = true;
+                            userEditLinkFromEmail = true;
+                            approvelink = true;
+                            break;
+
+                        case EmailNotificationAction.PullBack:
+                            templateFile = "Scrap_PullBack.html";
+                            emailSubject = string.Format("[Action taken!] SCRAP_{0} has been Pull Backed", _getScrap.ScrapTicketNo);
+                            isApprovedtask = true;
+                            isInReviewTask = true;
+                            isRequestorinCCEmail = true;
+                            break;
+
+                        case EmailNotificationAction.Completed:
+                            templateFile = "Scrap_Completed.html";
+                            emailSubject = string.Format("[Action required!]  SCRAP_{0} has been Approved and Submitted for close request", _getScrap.ScrapTicketNo);
+                            isRequestorinToEmail = true;
+                            allPersonInCc = true;
+                            break;
+                        default:
+                            break;
+                    }
+
+
+                    if (isRequestorinToEmail)
+                    {
+                        emailToAddressList.Add(requesterUserEmail);
+                        emailCCAddressList.Remove(requesterUserEmail);
+                    }
+
+                    if (isRequestorinCCEmail)
+                    {
+                        emailCCAddressList.Add(requesterUserEmail);
+                    }
+
+                    if (isInReviewTask)
+                    {
+                        if (nextApproverTaskId > 0)
+                        {
+                            foreach (var item in _approverData)
+                            {
+                                if (item.Status == ApprovalTaskStatus.InReview.ToString() && item.WorkflowId == nextApproverTaskId)
+                                {
+                                    emailToAddressList.Add(item.email);
+                                }
+                            }
+                        }
+                        else
+                        {
+                            foreach (var item in _approverData)
+                            {
+                                if (item.Status == ApprovalTaskStatus.InReview.ToString())
+                                {
+                                    emailToAddressList.Add(item.email);
+                                }
+                            }
+                        }
+                    }
+
+                    if (isApprovedtask)
+                    {
+                        if (nextApproverTaskId > 0)
+                        {
+                            foreach (var item in _approverData)
+                            {
+                                if (item.Status == ApprovalTaskStatus.Approved.ToString() && item.WorkflowId == nextApproverTaskId)
+                                {
+                                    emailCCAddressList.Add(item.email);
+                                }
+                            }
+                        }
+                        else
+                        {
+                            foreach (var item in _approverData)
+                            {
+                                if (item.Status == ApprovalTaskStatus.Approved.ToString())
+                                {
+                                    emailCCAddressList.Add(item.email);
+                                }
+                            }
+                        }
+                    }
+
+                    if (isIsAmendTask)
+                    {
+                        if (nextApproverTaskId > 0)
+                        {
+                            foreach (var item in _approverData)
+                            {
+                                if (item.Status == ApprovalTaskStatus.UnderAmendment.ToString() && item.WorkflowId == nextApproverTaskId)
+                                {
+                                    emailCCAddressList.Add(item.email);
+                                }
+                            }
+                        }
+                    }
+
+                    if (allPersonInCc)
+                    {
+                        foreach (var item in _approverData)
+                        {
+
+                            if (item.Status == ApprovalTaskStatus.Approved.ToString())
+                            {
+                                emailCCAddressList.Add(item.email);
+                            }
+                        }
+                    }
+
+                    if (!string.IsNullOrEmpty(templateFile))
+                    {
+                        string baseDirectory = AppContext.BaseDirectory;
+
+                        string docLink = documentLink + "form/view/" + requestId;
+
+                        templateFilePath = Path.Combine(baseDirectory, templateDirectory, templateFile);
+
+                        if (!string.IsNullOrEmpty(templateFilePath))
+                        {
+                            emailBody.Append(System.IO.File.ReadAllText(templateFilePath));
+                        }
+
+
+                        if (emailBody?.Length > 0)
+                        {
+                            if (userEditLinkFromEmail == true && approvelink == true)
+                            {
+                                docLink = documentLink + "form/edit/" + requestId;
+                            }
+                            else if (approvelink)
+                            {
+
+                                docLink = documentLink.Replace("#", "?action=approval#") + "form/view/" + requestId;
+                            }
+                            else
+                            {
+                                docLink = documentLink + "form/view/" + requestId;
+                            }
+
+                            emailBody = emailBody.Replace("#ScrapLink#", docLink);
+                            emailBody = emailBody.Replace("#RequestNumber#", _getScrap.ScrapTicketNo);
+                            emailBody = emailBody.Replace("#Requestor#", requesterUserName);
+                            emailBody = emailBody.Replace("#Comment#", comment);
+                            emailBody = emailBody.Replace("#AdminEmailID#", adminEmailNotification);
+                            emailSent = SendEmailNotification(emailToAddressList.Distinct().ToList(), emailCCAddressList.Distinct().ToList(), emailBody, emailSubject);
+
+                            var requestData = new EmailLogMaster()
+                            {
+                                FormId = requestId,
+                                EmailBody = emailBody.ToString(),
+                                EmailCC = string.Join(",", emailCCAddressList.Distinct().ToList()),
+                                EmailTo = string.Join(",", emailToAddressList.Distinct().ToList()),
+                                EmailSubject = emailSubject.ToString(),
+                                EmailSentTime = DateTime.Now,
+                                IsDeleted = false,
+                                IsEmailSent = emailSent
+                            };
+
+                            _context.EmailLogMasters.Add(requestData);
+                            await _context.SaveChangesAsync();
+                        }
+                    }
+                }
+
+            }
+            catch (Exception ex) {
+
+                CallException(ex, "SendScrapEmail");
+                return false;
+            }
+            emailSent = true;
+            return emailSent;
+        }
+
+        public async Task<bool> SendDelegateEmail(int formId, EmailNotificationAction emailNotificationAction, int? userId, int delegateId, int? assignedToUserId, string reportNo, string formType, string comment, int requestId)
+        {
+            bool emailSent = false;
+            try
+            {
+                string? templateDirectory = _configuration["TemplateSettings:Normal_Mail"];
+                string? adminEmailNotification = _configuration["AdminEmailNotification"];
+
+                List<string> emailToAddressList = new List<string>();
+                List<string> emailCCAddressList = new List<string>();
+
+                StringBuilder emailBody = new StringBuilder();
+
+                string? templateFile = null, templateFilePath = null;
+
+                string emailSubject = $"[{formType} Delegate Information!] " + reportNo;
+
+                string? baseUrl = _configuration["SPSiteUrl"];
+                string? documentationLink = null;
+
+                // Mapping formType to the appropriate URL
+                if (formType == FormType.ScrapMenagement.ToString())
+                {
+                    documentationLink = baseUrl + _configuration["SCRAPURL"];
+                }
+
+                if (formId > 0)
+                {
+                    var _employeeRequestUser = await _context.AllEmployeeViews.Where(x => x.EmployeeID == userId).FirstOrDefaultAsync();
+                    var _delegateUser = await _context.AllEmployeeViews.Where(x => x.EmployeeID == delegateId).FirstOrDefaultAsync();
+                    var _approverUser = await _context.AllEmployeeViews.Where(x => x.EmployeeID == assignedToUserId).FirstOrDefaultAsync();
+
+                    templateFile = "EmailTemplate_Delegate.html";
+
+                    if (!string.IsNullOrEmpty(templateFile))
+                    {
+                        string baseDirectory = AppContext.BaseDirectory;
+
+                        templateFilePath = Path.Combine(baseDirectory, templateDirectory, templateFile);
+
+                        if (!string.IsNullOrEmpty(templateFilePath))
+                        {
+                            emailBody.Append(System.IO.File.ReadAllText(templateFilePath));
+                        }
+
+                        if (emailBody?.Length > 0)
+                        {
+                            string docLink = "";
+
+                            if (formType == FormType.ScrapMenagement.ToString())
+                            {
+                                docLink = documentationLink.Replace("#", "?action=approval#") + "form/view/" + requestId;
+                            }
+
+                            emailBody = emailBody.Replace("#ControlNo#", reportNo);
+                            emailBody = emailBody.Replace("#Comment#", comment);
+                            emailBody = emailBody.Replace("#ApprovedBy#", _approverUser.EmployeeName);
+                            emailBody = emailBody.Replace("#AdminUserName#", _employeeRequestUser.EmployeeName);
+                            emailBody = emailBody.Replace("#AdminEmailID#", adminEmailNotification);
+                            emailBody = emailBody.Replace("#FormName#", formType);
+                            emailBody = emailBody.Replace("#DocumentationLink#", docLink);
+
+                            emailToAddressList.Add(_delegateUser.Email);
+                            emailCCAddressList.Add(_employeeRequestUser.Email);
+                            emailCCAddressList.Add(_approverUser.Email);
+
+                            emailSent = SendEmailNotification(emailToAddressList.Distinct().ToList(), emailCCAddressList.Distinct().ToList(), emailBody, emailSubject);
+                        }
+
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                CallException(ex, "SendDelegateEmail");
+                return false;
+            }
+            emailSent = true;
+            return emailSent;
+        }
+
+        #region Call Exception
+
+        private void CallException(Exception ex, string methodName, int userId = 0)
+        {
+            string? StackTrace = "";
+            string message = "";
+
+            message = ex.Message + " Inner Exception: = " + ex.InnerException?.Message;
+            StackTrace = ex.StackTrace + " Inner Exception Trace: = " + ex.InnerException?.StackTrace ?? null;
+            StackTrace += " || Exception object: ";
+
+            _context.ExceptionLog(message, "", StackTrace, methodName, userId);
+        }
+
+        private void CallException(string message)
+        {
+            throw new Exception(message);
+        }
+
+        #endregion
+    }
+}

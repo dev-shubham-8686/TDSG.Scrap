@@ -268,7 +268,7 @@ const CategoryMasterPage: React.FC = () => {
               form={form}
               layout="vertical"
               onFinish={handleSave}
-              initialValues={{ CategoryName: "", IsActive: false }}
+              initialValues={{ CategoryName: "", IsActive: true }}
             >
               <Form.Item
                 name="CategoryName"

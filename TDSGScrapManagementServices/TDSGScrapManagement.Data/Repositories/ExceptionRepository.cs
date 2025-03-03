@@ -28,7 +28,14 @@ namespace TDSGScrapManagement.Data.Repositories
 
         public void CallException(Exception ex, string methodName, int userId = 0)
         {
-            _context.ExceptionLog(ex.Message, "", ex?.StackTrace + ex?.InnerException, methodName ?? "", userId);
+            string? StackTrace = "";
+            string message = "";
+
+            message = ex.Message + " Inner Exception: = " + ex.InnerException?.Message;
+            StackTrace = ex.StackTrace + " Inner Exception Trace: = " + ex.InnerException?.StackTrace ?? null;
+            StackTrace += " || Exception object: ";
+
+            _context.ExceptionLog(message, "", StackTrace, methodName, userId);
         }
     }
 }

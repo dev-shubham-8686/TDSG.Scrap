@@ -34,6 +34,9 @@ builder.Services.AddScoped<IScrapMasterService, ScrapMasterService>();
 builder.Services.AddScoped<IExceptionService, ExceptionService>();
 builder.Services.AddScoped<IExceptionRepository, ExceptionRepository>();
 
+builder.Services.AddScoped<INotificationHelperService, NotificationHelperService>();
+builder.Services.AddScoped<INotificationHelperRepository, NotificationHelperRepository>();
+
 
 builder.Services.AddDbContext<TDSGScrapManagementDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");

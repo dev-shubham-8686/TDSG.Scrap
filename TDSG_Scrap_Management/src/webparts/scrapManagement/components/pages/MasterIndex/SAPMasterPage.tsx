@@ -278,7 +278,7 @@ const SAPMasterPage: React.FC = () => {
               form={form}
               layout="vertical"
               onFinish={handleSave}
-              initialValues={{ SAPName: "", IsActive: false }}
+              initialValues={{ SAPName: "", IsActive: true }}
             >
               <Form.Item
                 name="SAPName"

@@ -270,7 +270,7 @@ const MaterialTypeMasterPage: React.FC = () => {
               form={form}
               layout="vertical"
               onFinish={handleSave}
-              initialValues={{ MaterialTypeName: "", IsActive: false }}
+              initialValues={{ MaterialTypeName: "", IsActive: true }}
             >
               <Form.Item
                 name="MaterialTypeName"
