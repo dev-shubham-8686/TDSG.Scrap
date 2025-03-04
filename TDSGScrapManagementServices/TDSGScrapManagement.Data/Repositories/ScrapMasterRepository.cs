@@ -1896,7 +1896,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 actionType = x.ActionType,
                 role = x.Role,
                 comment = x.Comments,
-                actionTakenBy = _masterContext.EmployeeMasters
+                actionTakenBy = _context.AllEmployeeViews
                                   .Where(emp => emp.EmployeeID == x.CreatedBy)
                                   .Select(emp => emp.EmployeeName)
                                   .FirstOrDefault() ?? "Unknown"

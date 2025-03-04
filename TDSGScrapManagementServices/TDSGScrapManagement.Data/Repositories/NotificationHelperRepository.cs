@@ -267,7 +267,7 @@ namespace TDSGScrapManagement.Data.Repositories
 
                         case EmailNotificationAction.Completed:
                             templateFile = "Scrap_Completed.html";
-                            emailSubject = string.Format("[Action required!]  SCRAP_{0} has been Approved and Submitted for close request", _getScrap.ScrapTicketNo);
+                            emailSubject = string.Format("[Action required!]  SCRAP_{0} has been Approved", _getScrap.ScrapTicketNo);
                             isRequestorinToEmail = true;
                             allPersonInCc = true;
                             break;
@@ -295,7 +295,31 @@ namespace TDSGScrapManagement.Data.Repositories
                             {
                                 if (item.Status == ApprovalTaskStatus.InReview.ToString() && item.WorkflowId == nextApproverTaskId)
                                 {
-                                    emailToAddressList.Add(item.email);
+                                    if (!string.IsNullOrEmpty(item.email))
+                                    {
+                                        emailToAddressList.Add(item.email);
+                                    }
+                                    else
+                                    {
+                                        if (item.SequenceNo == 2 || item.SequenceNo == 5)
+                                        {
+                                            if (string.IsNullOrEmpty(item.email))
+                                            {
+                                                var getIgTeam = await _context.IgMemberMasterViews.Where(c => c.IsActive == true).ToListAsync();
+
+                                                if (getIgTeam != null && getIgTeam.Count > 0) {
+
+                                                   foreach(var ig in getIgTeam)
+                                                    {
+                                                        if (!string.IsNullOrEmpty(ig.Email))
+                                                        {
+                                                            emailToAddressList.Add(ig.Email);
+                                                        }
+                                                   }
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -305,7 +329,32 @@ namespace TDSGScrapManagement.Data.Repositories
                             {
                                 if (item.Status == ApprovalTaskStatus.InReview.ToString())
                                 {
-                                    emailToAddressList.Add(item.email);
+                                    if (!string.IsNullOrEmpty(item.email))
+                                    {
+                                        emailToAddressList.Add(item.email);
+                                    }
+                                    else
+                                    {
+                                        if (item.SequenceNo == 2 || item.SequenceNo == 5)
+                                        {
+                                            if (string.IsNullOrEmpty(item.email))
+                                            {
+                                                var getIgTeam = await _context.IgMemberMasterViews.Where(c => c.IsActive == true).ToListAsync();
+
+                                                if (getIgTeam != null && getIgTeam.Count > 0)
+                                                {
+
+                                                    foreach (var ig in getIgTeam)
+                                                    {
+                                                        if (!string.IsNullOrEmpty(ig.Email))
+                                                        {
+                                                            emailToAddressList.Add(ig.Email);
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -319,7 +368,32 @@ namespace TDSGScrapManagement.Data.Repositories
                             {
                                 if (item.Status == ApprovalTaskStatus.Approved.ToString() && item.WorkflowId == nextApproverTaskId)
                                 {
-                                    emailCCAddressList.Add(item.email);
+                                    if (!string.IsNullOrEmpty(item.email))
+                                    {
+                                        emailToAddressList.Add(item.email);
+                                    }
+                                    else
+                                    {
+                                        if (item.SequenceNo == 2 || item.SequenceNo == 5)
+                                        {
+                                            if (string.IsNullOrEmpty(item.email))
+                                            {
+                                                var getIgTeam = await _context.IgMemberMasterViews.Where(c => c.IsActive == true).ToListAsync();
+
+                                                if (getIgTeam != null && getIgTeam.Count > 0)
+                                                {
+
+                                                    foreach (var ig in getIgTeam)
+                                                    {
+                                                        if (!string.IsNullOrEmpty(ig.Email))
+                                                        {
+                                                            emailToAddressList.Add(ig.Email);
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -329,7 +403,32 @@ namespace TDSGScrapManagement.Data.Repositories
                             {
                                 if (item.Status == ApprovalTaskStatus.Approved.ToString())
                                 {
-                                    emailCCAddressList.Add(item.email);
+                                    if (!string.IsNullOrEmpty(item.email))
+                                    {
+                                        emailToAddressList.Add(item.email);
+                                    }
+                                    else
+                                    {
+                                        if (item.SequenceNo == 2 || item.SequenceNo == 5)
+                                        {
+                                            if (string.IsNullOrEmpty(item.email))
+                                            {
+                                                var getIgTeam = await _context.IgMemberMasterViews.Where(c => c.IsActive == true).ToListAsync();
+
+                                                if (getIgTeam != null && getIgTeam.Count > 0)
+                                                {
+
+                                                    foreach (var ig in getIgTeam)
+                                                    {
+                                                        if (!string.IsNullOrEmpty(ig.Email))
+                                                        {
+                                                            emailToAddressList.Add(ig.Email);
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -343,7 +442,10 @@ namespace TDSGScrapManagement.Data.Repositories
                             {
                                 if (item.Status == ApprovalTaskStatus.UnderAmendment.ToString() && item.WorkflowId == nextApproverTaskId)
                                 {
-                                    emailCCAddressList.Add(item.email);
+                                    if (!string.IsNullOrEmpty(item.email))
+                                    {
+                                        emailToAddressList.Add(item.email);
+                                    }
                                 }
                             }
                         }
@@ -356,7 +458,10 @@ namespace TDSGScrapManagement.Data.Repositories
 
                             if (item.Status == ApprovalTaskStatus.Approved.ToString())
                             {
-                                emailCCAddressList.Add(item.email);
+                                if (!string.IsNullOrEmpty(item.email))
+                                {
+                                    emailToAddressList.Add(item.email);
+                                }
                             }
                         }
                     }
@@ -371,7 +476,7 @@ namespace TDSGScrapManagement.Data.Repositories
 
                         if (!string.IsNullOrEmpty(templateFilePath))
                         {
-                            emailBody.Append(System.IO.File.ReadAllText(templateFilePath));
+                            emailBody.Append(File.ReadAllText(templateFilePath));
                         }
 
 

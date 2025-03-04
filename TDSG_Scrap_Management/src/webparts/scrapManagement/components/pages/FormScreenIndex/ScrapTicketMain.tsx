@@ -1049,7 +1049,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
     },
     {
       key: "2",
-      label: "Histroy",
+      label: "History",
       children: <HistoryTab ScrapId={id?.toString() ?? "0"} />,
     },
     {
