@@ -212,6 +212,12 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   //#region Form Submit
 
   const handleOpenModal = async () => {
+    // Get values from the form
+    const { IsQcApproval, PlantNameId } = form.getFieldsValue([
+      "IsQcApproval",
+      "PlantNameId",
+    ]);
+
     setSelectedEmployee(null);
     setSelectedPlant(null);
     setEmployees([]);
@@ -223,6 +229,27 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       if (res.Data) {
         setEmployees(res.Data.QcMemberMasterViews);
         setPlantCodes(res.Data.PlantCodes);
+
+        // Determine plant selection logic
+        let finalSelectedPlant = PlantNameId; // Default to selected ID
+
+        const selectedPlantData = res.Data.PlantCodes?.find(
+          (plant) => plant.PlantCodeId === PlantNameId
+        );
+
+        const selectedPlantCode = selectedPlantData?.PlantCode || "";
+
+        if (!IsQcApproval) {
+          finalSelectedPlant = -1; // NA if IsQcApproval is OFF
+        } else if (
+          IsQcApproval &&
+          selectedPlantCode !== "GJAA" &&
+          selectedPlantCode !== "GJAM"
+        ) {
+          finalSelectedPlant = -1; // NA if IsQcApproval is ON but plant is not allowed
+        }
+
+        setSelectedPlant(finalSelectedPlant);
       }
     } catch (err) {
       console.log(err);
@@ -291,7 +318,8 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
             IsSubmit: true,
             IsAmendReSubmitTask: true,
           });
-          await handleOpenModal();
+          //await handleOpenModal();
+          form.submit();
         }
       })
       .catch((err) => {
@@ -321,6 +349,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           .map((row) => ({
             ScrapDetailsId: 0,
             ScrapId: 0,
+            MaterialId: row.MaterialId,
             Description: row.Description,
             MaterialCode: row.MaterialCode,
             Quantity: row.Quantity,
@@ -349,6 +378,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           .map((row) => ({
             ScrapDetailsId: row.ScrapDetailsId,
             ScrapId: row.ScrapId,
+            MaterialId: row.MaterialId,
             Description: row.Description,
             MaterialCode: row.MaterialCode,
             Quantity: row.Quantity,
@@ -375,6 +405,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           .map((row) => ({
             ReUseScrapDetailsId: 0,
             ScrapId: 0,
+            MaterialId: row.MaterialId,
             Description: row.Description,
             MaterialCode: row.MaterialCode,
             Quantity: row.Quantity,
@@ -389,6 +420,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           .map((row) => ({
             ReUseScrapDetailsId: row.ReUseScrapDetailsId,
             ScrapId: row.ScrapId,
+            MaterialId: row.MaterialId,
             Description: row.Description,
             MaterialCode: row.MaterialCode,
             Quantity: row.Quantity,
@@ -448,6 +480,8 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           SeqNumber: submitFormState.SeqNumber,
           SelectedUserId: submitFormState.SelectedUserId,
           IsNa: submitFormState.IsNa,
+          IsQcApproval: values.IsQcApproval,
+          MovementTypeMaster_Other: values.MovementTypeMaster_Other,
         };
 
         useScrapMasterAddOrUpdateMutation
@@ -706,6 +740,8 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
               : null,
             DocNumOne: returnValue.DocNumOne,
             DocNumTwo: returnValue.DocNumTwo,
+            MovementTypeMaster_Other: returnValue.MovementTypeMaster_Other,
+            IsQcApproval: returnValue.IsQcApproval,
           });
 
           setDocValues({
@@ -881,17 +917,20 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   const handleIGAction = async (action: string): Promise<void> => {
     if (action === "save") {
       try {
-        await form.validateFields(["DocNumOne"]); // Validate only DocNumOne field
-        await form.validateFields(["DocNumTwo"]);
-
+        await form.validateFields(["DocNumOne", "DocNumTwo", "MovementTypeId", "MovementTypeMaster_Other"]); // Validate only DocNumOne field
+        
         const docNumOneValue = form.getFieldValue("DocNumOne") ?? null;
         const docNumTwoValue = form.getFieldValue("DocNumTwo") ?? null;
+        const movementTypeId = form.getFieldValue("MovementTypeId") ?? null;
+        const movementTypeMasterOther = form.getFieldValue("MovementTypeMaster_Other") ?? null;
 
         const data = {
           WorkflowId: currentApproverTask?.workflowId.toString() ?? "0",
           ScrapId: existingScrapMaster.ScrapId,
           DocNumOne: docNumOneValue,
           DocNumTwo: docNumTwoValue,
+          MovementTypeId: movementTypeId,
+          MovementTypeMaster_Other: movementTypeMasterOther,
           Action: "save",
         };
         setLoading(true);
@@ -914,17 +953,20 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       } catch (error) {}
     } else if (action === "submit") {
       try {
-        await form.validateFields(["DocNumOne"]); // Validate only DocNumOne field
-        await form.validateFields(["DocNumTwo"]);
+        await form.validateFields(["DocNumOne", "DocNumTwo", "MovementTypeId", "MovementTypeMaster_Other"]); // Validate only DocNumOne field
 
         const docNumOneValue = form.getFieldValue("DocNumOne") ?? null;
         const docNumTwoValue = form.getFieldValue("DocNumTwo") ?? null;
+        const movementTypeId = form.getFieldValue("MovementTypeId") ?? null;
+        const movementTypeMasterOther = form.getFieldValue("MovementTypeMaster_Other") ?? null;
 
         const data = {
           WorkflowId: currentApproverTask?.workflowId.toString() ?? "0",
           ScrapId: existingScrapMaster.ScrapId,
           DocNumOne: docNumOneValue,
           DocNumTwo: docNumTwoValue,
+          MovementTypeId: movementTypeId,
+          MovementTypeMaster_Other: movementTypeMasterOther,
           Action: "submit",
         };
         setLoading(true);
@@ -957,6 +999,8 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   const handleTabChange = (key: string) => {
     setActiveKey(key);
   };
+
+  const IsReadAttachedDoc = form.getFieldValue("IsReadAttachedDoc");
 
   const operations = (
     <span>
@@ -1009,10 +1053,13 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           existingScrapMaster={existingScrapMaster}
           isFormModified={isEditMode ? true : false}
           isFromAllRequest={isFromAllRequest}
+          IsReadAttachedDoc={IsReadAttachedDoc ?? false}
         />
       )}
     </span>
   );
+
+  
 
   const items: TabsProps["items"] = [
     {
@@ -1129,7 +1176,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
 
       {/* Modal for Plant & Employee Selection */}
       <Modal
-        title="Select Plant & Employee"
+        // title="Select Plant & Employee"
         open={isModalVisible}
         onCancel={() => setIsModalVisible(false)}
         footer={[
@@ -1143,12 +1190,13 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       >
         {/* Plant Code Selection */}
         <div>
-          <label>Plant Code</label>
+          <label>Approval Selection</label>
           <Select
             style={{ width: "100%" }}
             placeholder="Select a Plant Code"
             value={selectedPlant}
             onChange={handlePlantSelect}
+            disabled={true}
           >
             {plantCodes.map((plant) => (
               <Option key={plant.PlantCodeId} value={plant.PlantCodeId}>

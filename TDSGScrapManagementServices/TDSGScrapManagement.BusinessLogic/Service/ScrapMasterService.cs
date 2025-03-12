@@ -176,5 +176,15 @@ namespace TDSGScrapManagement.BusinessLogic.Service
         {
             return await _scrapMasterRepository.ExportExcelSerialSample();
         }
+
+        public async Task<string> ExportToExcelOnScrapSelection(GenerateScrapExcelAdd generateScrapExcelAdd)
+        {
+            return await _scrapMasterRepository.ExportToExcelOnScrapSelection(generateScrapExcelAdd);
+        }
+
+        public async Task<List<SPP_Autocomplete_Material>> AutocompleteMaterial(string? materialCode, string? materialDescription)
+        {
+            return await _scrapMasterRepository.AutocompleteMaterial(materialCode, materialDescription);
+        }
     }
 }

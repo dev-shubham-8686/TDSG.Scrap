@@ -18,17 +18,15 @@ namespace TDSGScrapManagement.Data.Repositories
     {
         #region Properties
         private readonly TDSGScrapManagementDbContext _context;
-        private readonly TDSGMasterDbContext _masterContext;
         private readonly string _connectionString;
         private readonly IConfiguration _configuration;
         private readonly IExceptionRepository _exceptionRepository;
         #endregion
 
         #region Constructor
-        public NotificationHelperRepository(TDSGScrapManagementDbContext context, TDSGMasterDbContext masterContext, IConfiguration configuration, IExceptionRepository exceptionRepository)
+        public NotificationHelperRepository(TDSGScrapManagementDbContext context, IConfiguration configuration, IExceptionRepository exceptionRepository)
         {
             _context = context;
-            _masterContext = masterContext;
             _connectionString = configuration.GetConnectionString("DefaultConnection");
             _configuration = configuration;
             _exceptionRepository = exceptionRepository;
@@ -167,6 +165,7 @@ namespace TDSGScrapManagement.Data.Repositories
         public async Task<bool> SendScrapEmail(int requestId, EmailNotificationAction emailNotification, string comment = null, int nextApproverTaskId = 0, int reOpenDeleateUserId = 0)
         {
             bool emailSent = false;
+
             try
             {
                 StringBuilder emailBody = new StringBuilder();

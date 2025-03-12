@@ -34,5 +34,7 @@ export const API_URL = {
   ExportToExcelWithDateRange: "/api/ScrapMaster/ExportToExcelWithDateRange",
   ExportToExcelSingle: "/api/ScrapMaster/ExportToExcelSingle",
   ExportToPdf: "/api/ScrapMaster/ExportToPdf",
-  ExportExcelSerialSample: "api/ScrapMaster/ExportExcelSerialSample"
+  ExportExcelSerialSample: "api/ScrapMaster/ExportExcelSerialSample",
+  ExportToExcelOnScrapSelection: "api/ScrapMaster/ExportToExcelOnScrapSelection",
+  AutocompleteMaterial: "api/ScrapMaster/AutocompleteMaterial"
 };

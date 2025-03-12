@@ -22,13 +22,11 @@ namespace TDSGScrapManagement.Data.Repositories
     public class AppMasterRepository: IAppMasterRepository
     {
         private readonly TDSGScrapManagementDbContext _context;
-        private readonly TDSGMasterDbContext _masterContext;
         private readonly string _connectionString;
 
-        public AppMasterRepository(TDSGScrapManagementDbContext context, TDSGMasterDbContext masterContext, IConfiguration configuration)
+        public AppMasterRepository(TDSGScrapManagementDbContext context, IConfiguration configuration)
         {
             _context = context;
-            _masterContext = masterContext;
             _connectionString = configuration.GetConnectionString("DefaultConnection");
         }
 

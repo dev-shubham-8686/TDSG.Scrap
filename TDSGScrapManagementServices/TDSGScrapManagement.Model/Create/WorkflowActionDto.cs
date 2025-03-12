@@ -22,6 +22,10 @@ namespace TDSGScrapManagement.Model.Create
 
         public string? DocNumTwo { get; set; }
 
+        public int? MovementTypeId { get; set; }
+
+        public string? MovementTypeMaster_Other { get; set; }
+
         public string? Action { get; set; }
     }
 

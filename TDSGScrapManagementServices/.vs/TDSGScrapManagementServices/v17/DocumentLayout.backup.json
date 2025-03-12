@@ -7,28 +7,8 @@
       "RelativeMoniker": "D:0:0:{C933F694-8646-4FB7-90E1-C0F65A29872D}|TDSGScrapManagement.Data\\TDSGScrapManagement.Data.csproj|solutionrelative:tdsgscrapmanagement.data\\repositories\\notificationhelperrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{2F269B10-51B4-45F6-9BFA-D76A6FD66FF8}|TDSGScrapManagement.Model\\TDSGScrapManagement.Model.csproj|d:\\onedrive - synoptek, inc\\projects\\tdsg_scrap_management_repo_solution\\tdsgscrapmanagementservices\\tdsgscrapmanagement.model\\models\\igmembermasterview.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{2F269B10-51B4-45F6-9BFA-D76A6FD66FF8}|TDSGScrapManagement.Model\\TDSGScrapManagement.Model.csproj|solutionrelative:tdsgscrapmanagement.model\\models\\igmembermasterview.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{C933F694-8646-4FB7-90E1-C0F65A29872D}|TDSGScrapManagement.Data\\TDSGScrapManagement.Data.csproj|d:\\onedrive - synoptek, inc\\projects\\tdsg_scrap_management_repo_solution\\tdsgscrapmanagementservices\\tdsgscrapmanagement.data\\repositories\\scrapmasterrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{C933F694-8646-4FB7-90E1-C0F65A29872D}|TDSGScrapManagement.Data\\TDSGScrapManagement.Data.csproj|solutionrelative:tdsgscrapmanagement.data\\repositories\\scrapmasterrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{2F269B10-51B4-45F6-9BFA-D76A6FD66FF8}|TDSGScrapManagement.Model\\TDSGScrapManagement.Model.csproj|d:\\onedrive - synoptek, inc\\projects\\tdsg_scrap_management_repo_solution\\tdsgscrapmanagementservices\\tdsgscrapmanagement.model\\tdsgmasterdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{2F269B10-51B4-45F6-9BFA-D76A6FD66FF8}|TDSGScrapManagement.Model\\TDSGScrapManagement.Model.csproj|solutionrelative:tdsgscrapmanagement.model\\tdsgmasterdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{F203B7AA-6803-4340-8DAA-9A580238F1D8}|TDSGScrapManagementServices\\TDSGScrapManagementServices.csproj|d:\\onedrive - synoptek, inc\\projects\\tdsg_scrap_management_repo_solution\\tdsgscrapmanagementservices\\tdsgscrapmanagementservices\\controllers\\scrapmastercontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{F203B7AA-6803-4340-8DAA-9A580238F1D8}|TDSGScrapManagementServices\\TDSGScrapManagementServices.csproj|solutionrelative:tdsgscrapmanagementservices\\controllers\\scrapmastercontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{2F269B10-51B4-45F6-9BFA-D76A6FD66FF8}|TDSGScrapManagement.Model\\TDSGScrapManagement.Model.csproj|d:\\onedrive - synoptek, inc\\projects\\tdsg_scrap_management_repo_solution\\tdsgscrapmanagementservices\\tdsgscrapmanagement.model\\common\\responsemodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{2F269B10-51B4-45F6-9BFA-D76A6FD66FF8}|TDSGScrapManagement.Model\\TDSGScrapManagement.Model.csproj|solutionrelative:tdsgscrapmanagement.model\\common\\responsemodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{2F269B10-51B4-45F6-9BFA-D76A6FD66FF8}|TDSGScrapManagement.Model\\TDSGScrapManagement.Model.csproj|d:\\onedrive - synoptek, inc\\projects\\tdsg_scrap_management_repo_solution\\tdsgscrapmanagementservices\\tdsgscrapmanagement.model\\common\\commonstatus.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{2F269B10-51B4-45F6-9BFA-D76A6FD66FF8}|TDSGScrapManagement.Model\\TDSGScrapManagement.Model.csproj|solutionrelative:tdsgscrapmanagement.model\\common\\commonstatus.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -38,7 +18,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 135,
-          "SelectedChildIndex": 7,
+          "SelectedChildIndex": 6,
           "Children": [
             {
               "$type": "Bookmark",
@@ -66,91 +46,28 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "IgMemberMasterView.cs",
-              "DocumentMoniker": "D:\\OneDrive - Synoptek, Inc\\Projects\\TDSG_Scrap_Management_Repo_Solution\\TDSGScrapManagementServices\\TDSGScrapManagement.Model\\Models\\IgMemberMasterView.cs",
-              "RelativeDocumentMoniker": "TDSGScrapManagement.Model\\Models\\IgMemberMasterView.cs",
-              "ToolTip": "D:\\OneDrive - Synoptek, Inc\\Projects\\TDSG_Scrap_Management_Repo_Solution\\TDSGScrapManagementServices\\TDSGScrapManagement.Model\\Models\\IgMemberMasterView.cs",
-              "RelativeToolTip": "TDSGScrapManagement.Model\\Models\\IgMemberMasterView.cs",
-              "ViewState": "AgIAAAEAAAAAAAAAAAAnwAsAAAASAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-03-04T06:20:16.593Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
               "DocumentIndex": 0,
               "Title": "NotificationHelperRepository.cs",
               "DocumentMoniker": "D:\\OneDrive - Synoptek, Inc\\Projects\\TDSG_Scrap_Management_Repo_Solution\\TDSGScrapManagementServices\\TDSGScrapManagement.Data\\Repositories\\NotificationHelperRepository.cs",
               "RelativeDocumentMoniker": "TDSGScrapManagement.Data\\Repositories\\NotificationHelperRepository.cs",
               "ToolTip": "D:\\OneDrive - Synoptek, Inc\\Projects\\TDSG_Scrap_Management_Repo_Solution\\TDSGScrapManagementServices\\TDSGScrapManagement.Data\\Repositories\\NotificationHelperRepository.cs",
               "RelativeToolTip": "TDSGScrapManagement.Data\\Repositories\\NotificationHelperRepository.cs",
-              "ViewState": "AgIAAAECAAAAAAAAAAAIwOEBAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAOEAAAAAAAAAAAAAAOwAAABBAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-03-04T05:31:55.238Z",
+              "WhenOpened": "2025-03-11T13:23:24.11Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
-              "Title": "ScrapMasterController.cs",
-              "DocumentMoniker": "D:\\OneDrive - Synoptek, Inc\\Projects\\TDSG_Scrap_Management_Repo_Solution\\TDSGScrapManagementServices\\TDSGScrapManagementServices\\Controllers\\ScrapMasterController.cs",
-              "RelativeDocumentMoniker": "TDSGScrapManagementServices\\Controllers\\ScrapMasterController.cs",
-              "ToolTip": "D:\\OneDrive - Synoptek, Inc\\Projects\\TDSG_Scrap_Management_Repo_Solution\\TDSGScrapManagementServices\\TDSGScrapManagementServices\\Controllers\\ScrapMasterController.cs",
-              "RelativeToolTip": "TDSGScrapManagementServices\\Controllers\\ScrapMasterController.cs",
-              "ViewState": "AgIAAFoAAAAAAAAAAAAAAEgBAACNAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-03-03T11:46:27.945Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 5,
-              "Title": "ResponseModel.cs",
-              "DocumentMoniker": "D:\\OneDrive - Synoptek, Inc\\Projects\\TDSG_Scrap_Management_Repo_Solution\\TDSGScrapManagementServices\\TDSGScrapManagement.Model\\Common\\ResponseModel.cs",
-              "RelativeDocumentMoniker": "TDSGScrapManagement.Model\\Common\\ResponseModel.cs",
-              "ToolTip": "D:\\OneDrive - Synoptek, Inc\\Projects\\TDSG_Scrap_Management_Repo_Solution\\TDSGScrapManagementServices\\TDSGScrapManagement.Model\\Common\\ResponseModel.cs",
-              "RelativeToolTip": "TDSGScrapManagement.Model\\Common\\ResponseModel.cs",
-              "ViewState": "AgIAAA4AAAAAAAAAAAAUwCIAAAAFAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-03-03T13:38:57.523Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 6,
-              "Title": "CommonStatus.cs",
-              "DocumentMoniker": "D:\\OneDrive - Synoptek, Inc\\Projects\\TDSG_Scrap_Management_Repo_Solution\\TDSGScrapManagementServices\\TDSGScrapManagement.Model\\Common\\CommonStatus.cs",
-              "RelativeDocumentMoniker": "TDSGScrapManagement.Model\\Common\\CommonStatus.cs",
-              "ToolTip": "D:\\OneDrive - Synoptek, Inc\\Projects\\TDSG_Scrap_Management_Repo_Solution\\TDSGScrapManagementServices\\TDSGScrapManagement.Model\\Common\\CommonStatus.cs",
-              "RelativeToolTip": "TDSGScrapManagement.Model\\Common\\CommonStatus.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-03-03T13:38:54.738Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 1,
               "Title": "ScrapMasterRepository.cs",
               "DocumentMoniker": "D:\\OneDrive - Synoptek, Inc\\Projects\\TDSG_Scrap_Management_Repo_Solution\\TDSGScrapManagementServices\\TDSGScrapManagement.Data\\Repositories\\ScrapMasterRepository.cs",
               "RelativeDocumentMoniker": "TDSGScrapManagement.Data\\Repositories\\ScrapMasterRepository.cs",
               "ToolTip": "D:\\OneDrive - Synoptek, Inc\\Projects\\TDSG_Scrap_Management_Repo_Solution\\TDSGScrapManagementServices\\TDSGScrapManagement.Data\\Repositories\\ScrapMasterRepository.cs",
               "RelativeToolTip": "TDSGScrapManagement.Data\\Repositories\\ScrapMasterRepository.cs",
-              "ViewState": "AgIAANgFAAAAAAAAAAAkwPkFAABmAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAKIKAAAIAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-03-03T11:53:00.245Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "TDSGMasterDbContext.cs",
-              "DocumentMoniker": "D:\\OneDrive - Synoptek, Inc\\Projects\\TDSG_Scrap_Management_Repo_Solution\\TDSGScrapManagementServices\\TDSGScrapManagement.Model\\TDSGMasterDbContext.cs",
-              "RelativeDocumentMoniker": "TDSGScrapManagement.Model\\TDSGMasterDbContext.cs",
-              "ToolTip": "D:\\OneDrive - Synoptek, Inc\\Projects\\TDSG_Scrap_Management_Repo_Solution\\TDSGScrapManagementServices\\TDSGScrapManagement.Model\\TDSGMasterDbContext.cs",
-              "RelativeToolTip": "TDSGScrapManagement.Model\\TDSGMasterDbContext.cs",
-              "ViewState": "AgIAAA0AAAAAAAAAAAAkwBYAAAAFAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-03-03T11:52:23.109Z",
+              "WhenOpened": "2025-03-10T18:28:42.98Z",
               "EditorCaption": ""
             }
           ]

@@ -14,6 +14,7 @@ import {
   Modal,
   FormInstance,
   Tooltip,
+  AutoComplete,
 } from "antd";
 import { FileTextOutlined, UploadOutlined } from "@ant-design/icons";
 const { Option } = Select;
@@ -53,6 +54,7 @@ import {
 import { IGetCurrentApproverTask } from "../../../api/query/getCurrentApproverTask";
 import { validateSerialFile } from "../../common/serialFileHelper";
 import { useExportExcelSerialSample } from "../../../api/query/getExportExcelSerialSample";
+import { useGetAutocompleteMaterial } from "../../../api/query/getAutocompleteMaterial";
 
 interface IScrapTicketFormProps {
   form: FormInstance<any>;
@@ -135,6 +137,29 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     useState<boolean>(false);
   const [selectedRecord, setSelectedRecord] = useState<any>(null);
   const isReUseMaterial = Form.useWatch("IsReUseMaterial", form);
+  const [showOtherMovement, setShowOtherMovement] = useState(false);
+
+  // React.useEffect(() => {
+  //   // Check initial value in edit mode
+  //   const selectedMovementTypeId = form.getFieldValue("MovementTypeId");
+  //   setShowOtherMovement(selectedMovementTypeId === -1);
+  // }, [form, masters]);
+
+  React.useEffect(() => {
+    // Ensure the state updates when form data is set
+    const selectedMovementTypeId = form.getFieldValue("MovementTypeId");
+
+    if (selectedMovementTypeId !== undefined) {
+      setShowOtherMovement(selectedMovementTypeId === -1);
+    }
+  }, [form.getFieldValue("MovementTypeId")]); // Depend directly on the form field
+
+  const handleMovementTypeChange = (value: any) => {
+    setShowOtherMovement(value === -1);
+    if (value !== -1) {
+      form.setFieldsValue({ MovementTypeMaster_Other: null }); // Reset field if not "Other"
+    }
+  };
 
   const handleUploadModalOpen = (record: any) => {
     setSelectedRecord(record);
@@ -242,13 +267,14 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
 
   //#region ScrapDetails Handlers
 
-  const [numRows, setNumRows] = useState<number>(0);
+  const [numRows, setNumRows] = useState<number>(1);
 
   const handleAddRow = () => {
     const rowsToAdd = numRows > 0 ? numRows : 0; // Ensure at least one row is added
     const newRows = Array.from({ length: rowsToAdd }, (_, index) => ({
       ScrapDetailsId: uuidv4(),
       ScrapId: 0,
+      MaterialId: null,
       Description: null,
       MaterialCode: null,
       Quantity: null,
@@ -262,7 +288,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       IsSerialAdd: null,
     }));
     setScrapDetails([...scrapDetails, ...newRows]);
-    setNumRows(0);
+    setNumRows(1);
   };
 
   const handleDelete = (id: string): void => {
@@ -511,13 +537,14 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
 
   //#region ReUseScrap Handlers
 
-  const [numReuseScrapRows, setNumReuseScrapRows] = useState<number>(0);
+  const [numReuseScrapRows, setNumReuseScrapRows] = useState<number>(1);
 
   const handleAddReUseScrapRow = () => {
     const rowsToAdd = numReuseScrapRows > 0 ? numReuseScrapRows : 0; // Ensure at least one row is added
     const newRows = Array.from({ length: rowsToAdd }, (_, index) => ({
       ReUseScrapDetailsId: uuidv4(),
       ScrapId: 0,
+      MaterialId: null,
       Description: null,
       MaterialCode: null,
       Quantity: null,
@@ -528,7 +555,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       IsNew: true,
     }));
     setReUseScrapDetail([...reUseScrapDetail, ...newRows]);
-    setNumReuseScrapRows(0);
+    setNumReuseScrapRows(1);
   };
 
   const handleReUseScrapDelete = (id: string): void => {
@@ -698,40 +725,192 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
 
   //#region Table columns for Scrap Details
 
+  const mutationOfUseGetAutocompleteMaterial = useGetAutocompleteMaterial();
+
+  const [options, setOptions] = useState<Record<number, any[]>>({}); // Store autocomplete options per row
+
+  const [reUseOptions, setReUseOptions] = useState<Record<number, any[]>>({});
+
+  const handleSearch = async (value: any, field: string, id: number) => {
+    if (!value) return;
+
+    setLoading(true);
+    try {
+      const params =
+        field === "MaterialCode"
+          ? { materialCode: value, materialDescription: null }
+          : { materialCode: null, materialDescription: value };
+
+      const response = await mutationOfUseGetAutocompleteMaterial.mutateAsync(
+        params
+      );
+
+      setOptions((prev) => ({
+        ...prev,
+        [id]: response.Data.map((item: any) => ({
+          value: item.MaterialId, // Store MaterialId as the value (FK)
+          label: field === "MaterialCode" ? item.MaterialCode : item.MaterialDescription, // Display the name/description
+          item,
+        })),
+      }));
+    } catch (error) {
+      console.error("Autocomplete fetch error:", error);
+    }
+    setLoading(false);
+  };
+
+  const handleReuseSearch = async (value: any, field: string, id: number) => {
+    if (!value) return;
+
+    setLoading(true);
+    try {
+      const params =
+        field === "MaterialCode"
+          ? { materialCode: value, materialDescription: null }
+          : { materialCode: null, materialDescription: value };
+
+      const response = await mutationOfUseGetAutocompleteMaterial.mutateAsync(
+        params
+      );
+
+      setReUseOptions((prev) => ({
+        ...prev,
+        [id]: response.Data.map((item: any) => ({
+          value: item.MaterialId, // Store MaterialId as the value (FK)
+          label: field === "MaterialCode"? item.MaterialCode : item.MaterialDescription, // Display the name/description
+          item,
+        })),
+      }));
+    } catch (error) {
+      console.error("Autocomplete fetch error:", error);
+    }
+    setLoading(false);
+  };
+
+  const handleSelect = (MaterialId: any, field: string, id: number) => {
+    const selectedItem = options[id]?.find(
+      (opt) => opt.value === MaterialId
+    )?.item;
+
+    if (selectedItem) {
+      debugger;
+      setScrapDetails(
+        scrapDetails.map((row: any) =>
+          row.ScrapDetailsId === id
+            ? {
+                ...row,
+                MaterialId: selectedItem.MaterialId, // Store FK in state
+                MaterialCode: selectedItem.MaterialCode,
+                Description: selectedItem.MaterialDescription,
+              }
+            : row
+        )
+      );
+    }
+  };
+
+  const handleReuseSelect = (MaterialId: any, field: string, id: number) => {
+    const selectedItem = reUseOptions[id]?.find(
+      (opt) => opt.value === MaterialId
+    )?.item;
+
+    if (selectedItem) {
+      setReUseScrapDetail(
+        reUseScrapDetail.map((row: any) =>
+          row.ReUseScrapDetailsId === id
+            ? {
+                ...row,
+                MaterialId: selectedItem.MaterialId, // Store FK in state
+                MaterialCode: selectedItem.MaterialCode,
+                Description: selectedItem.MaterialDescription,
+              }
+            : row
+        )
+      );
+    }
+  };
+
+  const handleClear = (id: any) => {
+    setScrapDetails(
+      scrapDetails.map((row: any) =>
+        row.ScrapDetailsId === id
+          ? { ...row, MaterialId: null, MaterialCode: "", Description: "" }
+          : row
+      )
+    );
+  };
+
+  const handleReuseClear = (id: any) => {
+    setReUseScrapDetail(
+      reUseScrapDetail.map((row: any) =>
+        row.ReUseScrapDetailsId === id
+          ? { ...row, MaterialId: null, MaterialCode: "", Description: "" }
+          : row
+      )
+    );
+  };
+
   const columns = [
     {
       title: "Description",
       dataIndex: "Description",
       render: (Description: string, record: any) => (
-        <Input
-          value={Description}
-          maxLength={100}
-          onChange={(e) =>
-            handleInputChange(
-              e.target.value,
-              "Description",
-              record.ScrapDetailsId
-            )
+        <AutoComplete
+          options={options[record.ScrapDetailsId] || []}
+          onSearch={(value) =>
+            handleSearch(value, "Description", record.ScrapDetailsId)
           }
+          onSelect={(value) =>
+            handleSelect(value, "Description", record.ScrapDetailsId)
+          }
+          value={Description}
           disabled={isViewMode}
-        />
+          allowClear
+          onClear={() => handleClear(record.ScrapDetailsId)}
+        >
+          <Input
+            placeholder="Enter Description"
+            value={Description}
+            onChange={(e) =>
+              handleInputChange(
+                e.target.value,
+                "Description",
+                record.ScrapDetailsId
+              )
+            }
+          />
+        </AutoComplete>
       ),
     },
     {
       title: "Material Code",
       dataIndex: "MaterialCode",
       render: (MaterialCode: string, record: any) => (
-        <Input
-          value={MaterialCode}
-          onChange={(e) =>
-            handleInputChange(
-              e.target.value,
-              "MaterialCode",
-              record.ScrapDetailsId
-            )
+        <AutoComplete
+          options={options[record.ScrapDetailsId] || []}
+          onSearch={(value) =>
+            handleSearch(value, "MaterialCode", record.ScrapDetailsId)
           }
+          onSelect={(value) =>
+            handleSelect(value, "MaterialCode", record.ScrapDetailsId)
+          }
+          value={MaterialCode}
           disabled={isViewMode}
-        />
+        >
+          <Input
+            placeholder="Enter Material Code"
+            value={MaterialCode}
+            onChange={(e) =>
+              handleInputChange(
+                e.target.value,
+                "MaterialCode",
+                record.ScrapDetailsId
+              )
+            }
+            allowClear
+            onClear={() => handleClear(record.ScrapDetailsId)}
+          />
+        </AutoComplete>
       ),
     },
     {
@@ -902,36 +1081,62 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       title: "Description",
       dataIndex: "Description",
       render: (Description: string, record: any) => (
-        <Input
-          value={Description}
-          maxLength={100}
-          onChange={(e) =>
-            handleReUseScrapInputChange(
-              e.target.value,
-              "Description",
-              record.ReUseScrapDetailsId
-            )
+        <AutoComplete
+          options={reUseOptions[record.ReUseScrapDetailsId] || []}
+          onSearch={(value) =>
+            handleReuseSearch(value, "Description", record.ReUseScrapDetailsId)
           }
+          onSelect={(value) =>
+            handleReuseSelect(value, "Description", record.ReUseScrapDetailsId)
+          }
+          value={Description}
           disabled={isViewMode}
-        />
+          allowClear
+          onClear={() => handleReuseClear(record.ReUseScrapDetailsId)}
+        >
+          <Input
+            placeholder="Enter Description"
+            value={Description}
+            onChange={(e) =>
+              handleReUseScrapInputChange(
+                e.target.value,
+                "Description",
+                record.ReUseScrapDetailsId
+              )
+            }
+          />
+        </AutoComplete>
       ),
     },
     {
       title: "Material Code",
       dataIndex: "MaterialCode",
       render: (MaterialCode: string, record: any) => (
-        <Input
-          value={MaterialCode}
-          maxLength={100}
-          onChange={(e) =>
-            handleReUseScrapInputChange(
-              e.target.value,
-              "MaterialCode",
-              record.ReUseScrapDetailsId
-            )
+        <AutoComplete
+          options={reUseOptions[record.ReUseScrapDetailsId] || []}
+          onSearch={(value) =>
+            handleReuseSearch(value, "MaterialCode", record.ReUseScrapDetailsId)
           }
+          onSelect={(value) =>
+            handleReuseSelect(value, "MaterialCode", record.ReUseScrapDetailsId)
+          }
+          value={MaterialCode}
           disabled={isViewMode}
-        />
+        >
+          <Input
+            placeholder="Enter Material Code"
+            value={MaterialCode}
+            onChange={(e) =>
+              handleReUseScrapInputChange(
+                e.target.value,
+                "MaterialCode",
+                record.ReUseScrapDetailsId
+              )
+            }
+            allowClear
+            onClear={() => handleClear(record.ReUseScrapDetailsId)}
+          />
+        </AutoComplete>
       ),
     },
     {
@@ -1081,6 +1286,12 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
         layout="vertical"
         onFinish={onFinish}
         initialValues={data}
+        // onValuesChange={(changedValues) => {
+        //   debugger;
+        //   if ("MovementTypeId" in changedValues) {
+        //     setShowOtherMovement(changedValues.MovementTypeId == -1);
+        //   }
+        // }}
       >
         <Form.Item
           label="DeletedSerialNumList"
@@ -1144,7 +1355,18 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
               <Select
                 style={{ width: "95%" }}
                 placeholder="Select Movement Type"
-                disabled={isViewMode}
+                disabled={
+                  existingScrapMaster &&
+                  (existingScrapMaster.SeqNumber ===
+                    WORKFLOW_STEPS.First_QCNA ||
+                    existingScrapMaster.SeqNumber ===
+                      WORKFLOW_STEPS.Fourth_DHEAD) &&
+                  user?.isFromIGTeam &&
+                  isApproverRequest
+                    ? false
+                    : isViewMode
+                }
+                onChange={handleMovementTypeChange}
               >
                 {masters?.MovementTypeMasterSelView.map((item) => (
                   <Option key={item.MovementTypeId} value={item.MovementTypeId}>
@@ -1153,6 +1375,34 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 ))}
               </Select>
             </Form.Item>
+            {showOtherMovement && (
+              <Form.Item
+                label="Other Movement Type"
+                name="MovementTypeMaster_Other"
+                rules={[
+                  {
+                    required: true,
+                    message: "Other Movement Type is a required field.",
+                  },
+                ]}
+              >
+                <Input
+                  placeholder="Enter Other Movement Type"
+                  disabled={
+                    //isViewMode
+                    existingScrapMaster &&
+                    (existingScrapMaster.SeqNumber ===
+                      WORKFLOW_STEPS.First_QCNA ||
+                      existingScrapMaster.SeqNumber ===
+                        WORKFLOW_STEPS.Fourth_DHEAD) &&
+                    user?.isFromIGTeam &&
+                    isApproverRequest
+                      ? false
+                      : isViewMode
+                  }
+                />
+              </Form.Item>
+            )}
           </Col>
           <Col span={6}>
             <Form.Item
@@ -1315,28 +1565,61 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
               />
             </Form.Item>
           </Col>
-          <Col span={6}>
-            <Form.Item
-              label="ReUse Material"
-              name="IsReUseMaterial"
-              valuePropName="checked"
-            >
-              <Switch disabled={isViewMode} />
-            </Form.Item>
-          </Col>
-          <Col span={6}>
-            <Form.Item
-              label="Read Attached Document"
-              name="IsReadAttachedDoc"
-              valuePropName="checked"
-            >
-              <Switch disabled={isViewMode} />
-            </Form.Item>
+          <Col span={12}>
+            <Row gutter={[16, 16]} justify="space-between">
+              <Col span={8}>
+                <Form.Item
+                  label="ReUse Material"
+                  name="IsReUseMaterial"
+                  valuePropName="checked"
+                >
+                  <Switch disabled={isViewMode} />
+                </Form.Item>
+              </Col>
+              <Col span={8}>
+                <Form.Item
+                  label="Is Qc Approval"
+                  name="IsQcApproval"
+                  valuePropName="checked"
+                >
+                  <Switch disabled={isViewMode} />
+                </Form.Item>
+              </Col>
+              <Col span={8}>
+                <Form.Item
+                  label="Read Attached Document"
+                  name="IsReadAttachedDoc"
+                  valuePropName="checked"
+                >
+                  <Switch disabled={isViewMode} />
+                </Form.Item>
+              </Col>
+            </Row>
           </Col>
         </Row>
         <Row gutter={16}>
           <Col span={6}>
-            <Form.Item label="Attachments" name="ScrapMasterAttachmentAdds">
+            <Form.Item
+              label="Attachments"
+              name="ScrapMasterAttachmentAdds"
+              rules={[
+                ({ getFieldValue }) => ({
+                  validator(_, value) {
+                    if (
+                      getFieldValue("IsReadAttachedDoc") &&
+                      fileList.length === 0
+                    ) {
+                      return Promise.reject(
+                        new Error(
+                          "Attachments are required when 'Read Attached Document' is enabled."
+                        )
+                      );
+                    }
+                    return Promise.resolve();
+                  },
+                }),
+              ]}
+            >
               <Upload
                 style={{ width: "95%" }}
                 multiple

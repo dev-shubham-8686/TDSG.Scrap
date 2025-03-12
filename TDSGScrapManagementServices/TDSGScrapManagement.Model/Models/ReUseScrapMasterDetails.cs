@@ -16,6 +16,8 @@ namespace TDSGScrapManagement.Model.Models
 
         public int? ScrapId { get; set; }
 
+        public int? MaterialId { get; set; }
+
         public string? Description { get; set; }
 
         public string? MaterialCode { get; set; }

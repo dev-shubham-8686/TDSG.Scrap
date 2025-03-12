@@ -23,8 +23,12 @@ import { downloadPDF } from "../../../api/utility/utility";
 import displayjsx from "../../../utils/displayjsx";
 import { useGetExportToPdf } from "../../../api/query/getExportToPdf";
 import { UserContext } from "../../../context/userContext";
+// Define props type
+interface AllReqTabProps {
 
-const AllReqTab: React.FC = () => {
+}
+
+const AllReqTab: React.FC<AllReqTabProps> = () => {
   const navigate = useNavigate();
   const user = React.useContext(UserContext);
   const [loading, setLoading] = React.useState<boolean>(false);
@@ -205,8 +209,10 @@ const AllReqTab: React.FC = () => {
         excelType={EXCEL_EXPORT_TYPES.Third_AllRequests}
         rowKey="ScrapId"
         onRowSelectionChange={
-          user?.isFromIGTeam ? handleSelectionChange : undefined
+           handleSelectionChange ?? undefined
         }
+        showRingi={true}
+        isFromIGTeam={user?.isFromIGTeam ?? false}
       />
 
       <Spin spinning={loading} fullscreen />

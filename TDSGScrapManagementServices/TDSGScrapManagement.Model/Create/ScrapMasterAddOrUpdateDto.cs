@@ -69,6 +69,10 @@ namespace TDSGScrapManagement.Model.Create
         public bool? IsNa {  get; set; }    
 
         public string? WorkflowComments { get; set; }
+
+        public bool? IsQcApproval { get; set; } 
+
+        public string? MovementTypeMaster_Other { get; set; }   
     }
 
 
@@ -88,6 +92,8 @@ namespace TDSGScrapManagement.Model.Create
         public int ScrapDetailsId { get; set; }
 
         public int? ScrapId { get; set; }
+
+        public int? MaterialId { get; set; }
 
         public string? Description { get; set; }
 
@@ -113,6 +119,8 @@ namespace TDSGScrapManagement.Model.Create
         public int ReUseScrapDetailsId { get; set; }
 
         public int? ScrapId { get; set; }
+
+        public int? MaterialId { get; set; }
 
         public string? Description { get; set; }
 
@@ -192,5 +200,11 @@ namespace TDSGScrapManagement.Model.Create
         public int UserId { get; set; }
 
         public int DepartmentId { get; set; }
+    }
+
+
+    public class GenerateScrapExcelAdd
+    {
+        public List<int> ScrapIds { get; set; } = new();
     }
 }

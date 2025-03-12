@@ -42,9 +42,6 @@ builder.Services.AddDbContext<TDSGScrapManagementDbContext>(options => options.U
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddTransient(_ => new TDSGScrapManagementDbContext(connectionString));
 
-builder.Services.AddDbContext<TDSGMasterDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("MasterConnection")));
-var masterConnectionString = builder.Configuration.GetConnectionString("MasterConnection");
-builder.Services.AddTransient(_ => new TDSGMasterDbContext(masterConnectionString));
 
 builder.Services.AddAuthentication(option =>
 {

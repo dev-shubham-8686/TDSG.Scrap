@@ -41,6 +41,8 @@ public partial class TDSGScrapManagementDbContext : DbContext
 
         modelBuilder.Entity<ExportExcelSingleViewModel>().HasNoKey();
 
+        modelBuilder.Entity<ExportExcelMultipleViewModel>().HasNoKey();
+
         modelBuilder.Entity<ExportExcelDateRangeViewModel>().HasNoKey();
 
         modelBuilder.Entity<SPP_ExportToScrapPdfViewModel>().HasNoKey();
@@ -51,9 +53,13 @@ public partial class TDSGScrapManagementDbContext : DbContext
 
         modelBuilder.Entity<SPP_ExportReUseScrapDetailsPdfDataViewModel>().HasNoKey();
 
+        modelBuilder.Entity<SPP_Autocomplete_Material>().HasNoKey();
+
     }
 
     public virtual DbSet<GeneratScrapMaster_ScrapTicketNo_Result> GeneratScrapMaster_ScrapTicketNo_Results { get; set; }
+
+    public virtual DbSet<SPP_GenerateRingiNumber_Result> SPP_GenerateRingiNumber_Results { get; set; }
 
     public virtual DbSet<RoleMaster> RoleMasters { get; set; }
 
@@ -114,6 +120,14 @@ public partial class TDSGScrapManagementDbContext : DbContext
     public virtual DbSet<AllEmployeeView> AllEmployeeViews { get; set; }
 
     public virtual DbSet<IgMemberMasterView> IgMemberMasterViews { get; set; }
+    public virtual DbSet<DepartmentMaster> MREF_DepartmentMasterViews { get; set; }
+    public virtual DbSet<DivisionMaster> MREF_DivisionMasterViews { get; set; }
+
+    public virtual DbSet<ScrapMasterDetailsDbView> ScrapMasterDetailsDbViews { get; set; }
+
+    public virtual DbSet<ReUseScrapMasterDetailsDbView> ReUseScrapMasterDetailsDbViews { get; set; }
+
+    public virtual DbSet<MaterialMaster> MaterialMasters { get; set; }
 
     public async Task CallScrapApproverMatrix(int userId, int scrapId, int? selectedUserId, bool? IsNa)
     {
@@ -167,6 +181,18 @@ public partial class TDSGScrapManagementDbContext : DbContext
         
     }
 
+    public async Task<List<ExportExcelMultipleViewModel>> ExportToScrapExcelMultiple(string scrapIds)
+    {
+
+        var scrapIdsParam = new Microsoft.Data.SqlClient.SqlParameter("@ScrapIds", scrapIds);
+
+        var result = await this.Set<ExportExcelMultipleViewModel>()
+        .FromSqlRaw("EXEC SPP_ExportToScrapExcel_Multiple @ScrapIds", scrapIdsParam)
+        .ToListAsync();
+        return result;
+
+    }
+
     public async Task<List<SPP_ExportToScrapPdfViewModel>> ExportToScrapPdf(int scrapId)
     {
         var scrapIdParam = new Microsoft.Data.SqlClient.SqlParameter("@ScrapId", scrapId);
@@ -203,6 +229,36 @@ public partial class TDSGScrapManagementDbContext : DbContext
 
         var result = await this.Set<SPP_ExportReUseScrapDetailsPdfDataViewModel>()
         .FromSqlRaw("EXEC SPP_ExportReUseScrapDetailsPdfData @ScrapId", scrapIdParam)
+        .ToListAsync();
+        return result;
+    }
+
+    public async Task<int> InsertRingiApprovalItemAsync(RingiApprovalItem item)
+    {
+        var result = await Database.ExecuteSqlRawAsync(
+            "EXEC SPP_InsertRingiApprovalItemMaster @p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8",
+            item.SPID,
+            item.DepartmentId,
+            item.RingiCategoryType,
+            item.ItemName,
+            item.IsPORRequired,
+            item.IsFirstLevelRequired,
+            item.IsSecondLevelRequired,
+            item.ValidateAmount,
+            item.IsActive
+        );
+
+        return result;
+    }
+
+    public async Task<List<SPP_Autocomplete_Material>> SPP_Autocomplete_Material(string? materialCode, string? materialDescription)
+    {
+        var materialCodeParam = new Microsoft.Data.SqlClient.SqlParameter("@MaterialCode", materialCode ?? (object)DBNull.Value);
+
+        var materialDescriptionParam = new Microsoft.Data.SqlClient.SqlParameter("@MaterialDescription", materialDescription ?? (object)DBNull.Value);
+
+        var result = await this.Set<SPP_Autocomplete_Material>()
+        .FromSqlRaw("EXEC SPP_Autocomplete_Material @MaterialCode, @MaterialDescription", materialCodeParam, materialDescriptionParam)
         .ToListAsync();
         return result;
     }

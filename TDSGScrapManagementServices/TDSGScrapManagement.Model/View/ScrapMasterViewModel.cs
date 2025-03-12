@@ -68,6 +68,10 @@ namespace TDSGScrapManagement.Model.View
         public string? DocNumOne { get; set; }
 
         public string? DocNumTwo { get; set; }
+
+        public bool? IsQcApproval { get; set; }
+
+        public string? MovementTypeMaster_Other { get; set; }
     }
 
     public class ScrapMasterAttachmentView
@@ -84,6 +88,8 @@ namespace TDSGScrapManagement.Model.View
     public class ScrapMasterDetailsView
     {
         public int ScrapDetailsId { get; set; }
+
+        public int? MaterialId { get; set; }
 
         public int? ScrapId { get; set; }
 
@@ -134,6 +140,8 @@ namespace TDSGScrapManagement.Model.View
         public int ReUseScrapDetailsId { get; set; }
 
         public int? ScrapId { get; set; }
+
+        public int? MaterialId { get; set; }
 
         public string? Description { get; set; }
 
@@ -252,5 +260,7 @@ namespace TDSGScrapManagement.Model.View
         public string? ScrapTicketNo { get; set; }
         public string? Category { get; set; }
         public double? SumQty { get; set; }
+        public string? Category2 { get; set; }
+        public double? MinusQty { get; set; }
     }
 }

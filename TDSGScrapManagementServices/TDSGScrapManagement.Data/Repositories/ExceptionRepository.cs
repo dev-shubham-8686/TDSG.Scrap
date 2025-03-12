@@ -13,15 +13,13 @@ namespace TDSGScrapManagement.Data.Repositories
     {
         #region Properties
         private readonly TDSGScrapManagementDbContext _context;
-        private readonly TDSGMasterDbContext _masterContext;
         private readonly string _connectionString;
         #endregion
 
         #region Constructor
-        public ExceptionRepository(TDSGScrapManagementDbContext context, TDSGMasterDbContext masterContext, IConfiguration configuration)
+        public ExceptionRepository(TDSGScrapManagementDbContext context, IConfiguration configuration)
         {
             _context = context;
-            _masterContext = masterContext;
             _connectionString = configuration.GetConnectionString("DefaultConnection");
         }
         #endregion

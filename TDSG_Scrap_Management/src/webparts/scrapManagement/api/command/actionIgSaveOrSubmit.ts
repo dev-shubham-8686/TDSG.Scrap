@@ -7,6 +7,8 @@ export interface IReqActionIgSaveOrSubmit {
   ScrapId: string;
   DocNumOne?: string | null;
   DocNumTwo?: string | null;
+  MovementTypeId?: string | null;
+  MovementTypeMaster_Other?: string | null; 
   Action: string;
 }
 

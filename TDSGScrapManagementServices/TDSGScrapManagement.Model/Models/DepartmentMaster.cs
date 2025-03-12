@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace TDSGScrapManagement.Model.Models
 {
-    [Table("DepartmentMaster")]
+    [Table("MREF_DepartmentMasterView")]
     public partial class DepartmentMaster
     {
         [Key]

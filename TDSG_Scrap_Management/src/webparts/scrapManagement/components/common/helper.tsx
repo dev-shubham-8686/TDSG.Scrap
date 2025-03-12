@@ -9,6 +9,8 @@ export const validateScrapDetails = (
 
     if (!record.Description?.trim()) errorMessages.push("Description");
     if (!record.MaterialCode?.trim()) errorMessages.push("Material Code");
+    if (!record.MaterialId || record.MaterialId <= 0)
+      errorMessages.push("Material (Invalid Description Or Code)");
     if (
       record.Quantity == null ||
       record.Quantity === "" ||
@@ -48,6 +50,8 @@ export const validateReUseScrapDetails = (
 
     if (!record.Description?.trim()) errorMessages.push("Description");
     if (!record.MaterialCode?.trim()) errorMessages.push("Material Code");
+    if (!record.MaterialId || record.MaterialId <= 0)
+      errorMessages.push("Material (Invalid Description Or Code)");
     if (
       record.Quantity == null ||
       record.Quantity === "" ||

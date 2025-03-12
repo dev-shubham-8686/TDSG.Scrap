@@ -779,7 +779,6 @@ namespace TDSGScrapManagementServices.Controllers
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
         }
-
        
         [HttpGet("ExportExcelSerialSample")]
         public async Task<IActionResult> ExportExcelSerialSample()
@@ -799,6 +798,52 @@ namespace TDSGScrapManagementServices.Controllers
             catch (Exception ex)
             {
                 SaveException(ex, "ExportExcelSerialSample");
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+        }
+
+        [HttpPost("ExportToExcelOnScrapSelection")]
+        public async Task<IActionResult> ExportToExcelOnScrapSelection(GenerateScrapExcelAdd generateScrapExcelAdd)
+        {
+            try
+            {
+                var response = new ResponseModel();
+
+                var action = await _scrapMasterService.ExportToExcelOnScrapSelection(generateScrapExcelAdd);
+
+                response.Data = action;
+
+                response.Message = ApiMessages.FetchSuccess;
+
+                return Ok(response);
+
+            }
+            catch(Exception ex)
+            {
+                SaveException(ex, "ExportToExcelOnScrapSelection");
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+        }
+
+
+        [HttpGet("AutocompleteMaterial")]
+        public async Task<IActionResult> AutocompleteMaterial(string? materialCode, string? materialDescription)
+        {
+            try
+            {
+                var response = new ResponseModel();
+
+                var action = await _scrapMasterService.AutocompleteMaterial(materialCode, materialDescription);
+
+                response.Data = action;
+
+                response.Message = ApiMessages.FetchSuccess;
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                SaveException(ex, "AutocompleteMaterial");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
         }

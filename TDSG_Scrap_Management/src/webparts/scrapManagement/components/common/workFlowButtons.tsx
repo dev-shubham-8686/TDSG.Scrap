@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Button, Modal, Input, Form, Select } from "antd";
+import { Button, Modal, Input, Form, Select, Checkbox } from "antd";
 import { useLocation, useNavigate } from "react-router-dom";
 import { UserContext } from "../../context/userContext";
 import displayjsx from "../../utils/displayjsx";
@@ -23,6 +23,7 @@ interface WorkFlowButtonsProps {
   isFormModified: boolean;
   onDelegate: (userId: string, comment: string) => Promise<void>;
   isFromAllRequest?: boolean | null;
+  IsReadAttachedDoc?: boolean;
 }
 
 const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
@@ -35,6 +36,7 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
   isFormModified,
   onDelegate,
   isFromAllRequest,
+  IsReadAttachedDoc,
 }) => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -79,7 +81,7 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
       // Use `navigate` to replace the URL with the cleaned parameters, and set tab state
       navigate(location.pathname, {
         state: {
-          currentTabState: "isApproverRequest",
+          isApproverRequest: true,
         },
         replace: true, // Replace history to avoid re-adding these parameters on back navigation
       });
@@ -301,15 +303,31 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
               </Select>
             </Form.Item>
           )}
+          {/* Checkbox for document confirmation */}
+
+          {(IsReadAttachedDoc && actionType === "approve") && (
+            <Form.Item
+              name="confirmRead"
+              valuePropName="checked"
+              rules={[
+                {
+                  required: true,
+                  message: "You must confirm reading the attached documents!",
+                },
+              ]}
+            >
+              <Checkbox>
+                I have read all the attached documents carefully
+              </Checkbox>
+            </Form.Item>
+          )}
 
           <Form.Item
             label="Comments"
             name="comment"
             rules={[{ required: true, max: 500 }]} // Validation rule
           >
-            <Input.TextArea
-              rows={4}
-            />
+            <Input.TextArea rows={4} />
           </Form.Item>
         </Form>
       </Modal>

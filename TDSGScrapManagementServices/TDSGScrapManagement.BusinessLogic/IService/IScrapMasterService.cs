@@ -74,5 +74,9 @@ namespace TDSGScrapManagement.BusinessLogic.IService
 
         Task<string> ExportExcelSerialSample();
 
+        Task<string> ExportToExcelOnScrapSelection(GenerateScrapExcelAdd generateScrapExcelAdd);
+
+        Task<List<SPP_Autocomplete_Material>> AutocompleteMaterial(string? materialCode, string? materialDescription);
+
     }
 }

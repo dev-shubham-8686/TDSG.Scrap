@@ -1,6 +1,7 @@
 export interface ScrapMasterDetailsModel {
   ScrapDetailsId: number;
   ScrapId?: number | null;
+  MaterialId?: number | null;
   Description?: string | null;
   MaterialCode?: string | null;
   Quantity?: string | null;
@@ -31,6 +32,7 @@ export interface ScrapMasterAttachmentModel {
 export interface ReUseScrapMasterDetailsModel {
   ReUseScrapDetailsId: number;
   ScrapId?: number | null;
+  MaterialId?: number | null;
   Description?: string | null;
   MaterialCode?: string | null;
   Quantity?: string | null;

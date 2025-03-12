@@ -1,6 +1,14 @@
 import * as React from "react";
 import { useState, useEffect, useCallback } from "react";
-import { Table as AntdTable, Button, Input, Modal, Select, Spin } from "antd";
+import {
+  Table as AntdTable,
+  Button,
+  Input,
+  Modal,
+  Select,
+  Spin,
+  Switch,
+} from "antd";
 import { SearchOutlined } from "@ant-design/icons";
 import { ColumnsType, TablePaginationConfig } from "antd/es/table";
 import { AnyObject } from "antd/es/_util/type";
@@ -20,6 +28,8 @@ import { REQUEST_STATUS } from "../../GLOBAL_CONSTANT";
 import displayjsx from "../../utils/displayjsx";
 import { useActionGenerateRingi } from "../../api/command/actionGenerateRingi";
 import ExportToExcel from "../common/exportToExcel";
+import { useActionExportToExcelOnScrapSelection } from "../../api/command/actionExportToExcelOnScrapSelection";
+import { downloadExcelFile } from "../../api/utility/utility";
 
 interface ITable {
   className?: string;
@@ -32,6 +42,9 @@ interface ITable {
   actions?: React.ReactNode;
   excelType: string;
   onCallBack?: (call: boolean) => Promise<void>;
+  switchTab?: (key: string) => void;
+  showRingi?: boolean;
+  isFromIGTeam?: boolean;
 }
 
 interface IColumnFilter {
@@ -58,6 +71,9 @@ const Table: React.FC<ITable> = ({
   actions,
   excelType,
   onCallBack,
+  switchTab,
+  showRingi,
+  isFromIGTeam,
 }) => {
   const { isLoading, data, mutate } = useTable();
   const [currentPage, setCurrentPage] = useState(1);
@@ -77,6 +93,10 @@ const Table: React.FC<ITable> = ({
   const [visible, setVisible] = React.useState(false);
   const [comment, setComment] = React.useState("");
   const [ringiLoading, setRingiLoading] = React.useState(false);
+  const [excelLoading, setExcelLoading] = React.useState(false);
+  const [tableKey, setTableKey] = useState(0); // Force re-render key
+
+  //const navigate = useNavigate();
 
   const handleExportToExcel = (): void => {
     if (exportRef.current) {
@@ -86,6 +106,8 @@ const Table: React.FC<ITable> = ({
 
   const mutationOfUseGetDivision = useGetDivision();
   const mutationOfUseActionGenerateRingi = useActionGenerateRingi();
+  const mutationOfUseActionExportToExcelOnScrapSelection =
+    useActionExportToExcelOnScrapSelection();
 
   const fetchDivisions = async () => {
     try {
@@ -233,7 +255,6 @@ const Table: React.FC<ITable> = ({
   };
 
   const showModal = () => setVisible(true);
-
   // Get selected rows
   const handleGetSelectedRows = () => {
     if (selectedRowKeys.length === 0) {
@@ -258,15 +279,57 @@ const Table: React.FC<ITable> = ({
         ScrapIds: selectedRowKeys,
         Purpose: comment,
       });
-      void displayjsx.showSuccess("Revision added successfully.");
+      void displayjsx.showSuccess("Ringi added successfully.");
       // if(onCallBack){
       //   await onCallBack(true);
       // }
       window.location.reload(); // Reload the page after success
+      //setTableKey((prev) => prev + 1); // Change key to force re-render
     } catch (error) {
       setRingiLoading(false);
     } finally {
       setRingiLoading(false);
+      setVisible(false);
+    }
+  };
+
+  const [isRingiSelection, setIsRingiSelection] = useState(false);
+  const [selectedRowsForExcel, setSelectedRowsForExcel] = useState<any[]>([]);
+  console.log(selectedRowsForExcel);
+  const handleToggleChange = (checked: boolean) => {
+    setIsRingiSelection(checked);
+    setSelectedRowsForExcel([]);
+    setSelectedRowKeys([]);
+    setTableKey((prev) => prev + 1); // Change key to force re-render
+  };
+
+  const onExcelSelectionChange = (
+    selectedRowKeys: React.Key[],
+    selectedRows: any[]
+  ) => {
+    setSelectedRowsForExcel(selectedRowKeys as number[]);
+  };
+
+  const handleSelectionOfExportToExcel = async () => {
+    if (selectedRowsForExcel.length === 0) {
+      void displayjsx.showErrorMsg("No rows selected for scrap ticket.");
+      return;
+    }
+
+    try {
+      setExcelLoading(true);
+      const data =
+        await mutationOfUseActionExportToExcelOnScrapSelection.mutateAsync({
+          ScrapIds: selectedRowsForExcel,
+        });
+      downloadExcelFile(data.Data, "ScrapTickets");
+      void displayjsx.showSuccess("File downloaded successfully.");
+      setTableKey((prev) => prev + 1); // Change key to force re-render
+    } catch (error) {
+      setExcelLoading(false);
+    } finally {
+      setSelectedRowsForExcel([]);
+      setExcelLoading(false);
     }
   };
 
@@ -343,13 +406,31 @@ const Table: React.FC<ITable> = ({
         <div>{actions}</div>
 
         <div className="flex gap-3">
-          {onRowSelectionChange && (
-            <div>
-              <Button type="primary" onClick={handleGetSelectedRows}>
-                Generate Ringi
-              </Button>
-            </div>
+          {showRingi && isFromIGTeam && (
+            <>
+              <span>Enable Ringi Selection</span>
+              <Switch
+                checked={isRingiSelection}
+                onChange={handleToggleChange}
+              />
+            </>
           )}
+
+          {onRowSelectionChange &&
+            (isRingiSelection ? (
+              <div>
+                <Button type="primary" onClick={handleGetSelectedRows}>
+                  Generate Ringi
+                </Button>
+              </div>
+            ) : (
+              <div>
+                <Button type="primary" onClick={handleSelectionOfExportToExcel}>
+                  Export Selected Scrap Data to Excel
+                  {/* Generate Excel File for Scrap Selection */}
+                </Button>
+              </div>
+            ))}
           <div>
             {/* Export to Excel button */}
             <Button type="primary" onClick={handleExportToExcel}>
@@ -365,6 +446,7 @@ const Table: React.FC<ITable> = ({
         </div>
       </div>
       <AntdTable
+        key={tableKey} // Force re-render on key change
         className={className}
         columns={columns}
         dataSource={data?.data}
@@ -375,18 +457,27 @@ const Table: React.FC<ITable> = ({
         rowKey={rowKey}
         rowSelection={
           onRowSelectionChange
-            ? {
-                type: "checkbox",
-                onChange: onSelectionChange,
-                getCheckboxProps: (record) => ({
-                  disabled:
-                    (selectedPlantId !== null &&
-                      record.PlantId !== selectedPlantId) ||
-                    record.RingiId ||
-                    record.Status != REQUEST_STATUS.Completed,
-                }),
-                selections: false,
-              }
+            ? isRingiSelection
+              ? {
+                  type: "checkbox",
+                  onChange: onSelectionChange,
+                  getCheckboxProps: (record) => ({
+                    disabled:
+                      (selectedPlantId !== null &&
+                        record.PlantId !== selectedPlantId) ||
+                      record.RingiId ||
+                      record.Status != REQUEST_STATUS.Completed,
+                  }),
+                  selections: false,
+                }
+              : {
+                  type: "checkbox",
+                  onChange: onExcelSelectionChange,
+                  // getCheckboxProps: (record) => ({
+                  //   disabled: record.Status != REQUEST_STATUS.Completed,
+                  // }),
+                  selections: false,
+                }
             : undefined
         }
         pagination={{
@@ -441,7 +532,7 @@ const Table: React.FC<ITable> = ({
         </Modal>
       }
 
-      <Spin spinning={ringiLoading} fullscreen />
+      <Spin spinning={ringiLoading || excelLoading} fullscreen />
     </>
   );
 };

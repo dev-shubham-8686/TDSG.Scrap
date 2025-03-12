@@ -64,5 +64,9 @@ namespace TDSGScrapManagement.Model.Models
 
         public string? DocNumTwo { get; set; }
         public int? RingiId { get; set; }
+
+        public bool? IsQcApproval { get; set; }
+
+        public string? MovementTypeMaster_Other { get; set; }
     }
 }

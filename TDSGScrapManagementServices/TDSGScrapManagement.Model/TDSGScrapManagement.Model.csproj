@@ -10,6 +10,7 @@
     <Compile Remove="Models\AuthSession.cs" />
     <Compile Remove="Models\ModelMaster.cs" />
     <Compile Remove="Models\UserMaster.cs" />
+    <Compile Remove="TDSGMasterDbContext.cs" />
     <Compile Remove="View\ModelMasterModel.cs" />
   </ItemGroup>
 

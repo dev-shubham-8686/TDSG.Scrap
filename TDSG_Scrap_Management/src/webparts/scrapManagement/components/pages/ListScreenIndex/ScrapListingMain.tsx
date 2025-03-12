@@ -7,6 +7,7 @@ import PageLayout from "../../pageLayout/PageLayout";
 import MyReqTab from "./MyReqTab";
 import AllReqTab from "./AllReqTab";
 import MyApproveTab from "./MyApproveTab";
+import { UserContext } from "../../../context/userContext";
 
 const TAB_KEYS = {
   MY_REQUESTS_KEY: "1",
@@ -23,6 +24,7 @@ const TAB_NAME = {
 const ScrapListingMain: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const user = React.useContext(UserContext);
   const currentTabState =
     location.state?.currentTabState || TAB_NAME.MY_REQUESTS_TAB;
 
@@ -99,21 +101,25 @@ const ScrapListingMain: React.FC = () => {
 
   const items: TabsProps["items"] = [
     {
-      key: "1",
+      key: TAB_KEYS.MY_REQUESTS_KEY,
       label: "My Requests",
       children: <MyReqTab />,
     },
     {
-      key: "2",
-      label: "My Approved Approvals",
+      key: TAB_KEYS.APPROVED_REQUESTS_KEY,
+      label: "My Approvals",
       children: <MyApproveTab />,
-    },
-    {
-      key: "3",
+    }
+  ];
+
+  if(user?.isFromIGTeam){
+    items.push({
+      key: TAB_KEYS.ALL_REQUESTS_KEY,
       label: "All Requests",
       children: <AllReqTab />,
-    },
-  ];
+    });
+  }
+  
 
   return (
     <PageLayout title={"Scrap Management and Material Accounting"}>
@@ -124,6 +130,7 @@ const ScrapListingMain: React.FC = () => {
             items={items}
             onChange={handleTabChange}
             activeKey={getKeyFromTabState(currentTabState)}
+            destroyInactiveTabPane={true}
           />
         </div>
       </div>

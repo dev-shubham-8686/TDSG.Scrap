@@ -33,5 +33,9 @@ namespace TDSGScrapManagement.Model.Models
         public int? DepartmentHeadId { get; set; }
 
         public int? DivisionHeadId { get; set; }
+
+        public bool? IsActive { get; set; }
+
+        public bool? IsAdmin { get; set; }
     }
 }
