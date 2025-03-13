@@ -1358,9 +1358,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 disabled={
                   existingScrapMaster &&
                   (existingScrapMaster.SeqNumber ===
-                    WORKFLOW_STEPS.First_QCNA ||
-                    existingScrapMaster.SeqNumber ===
-                      WORKFLOW_STEPS.Fourth_DHEAD) &&
+                    WORKFLOW_STEPS.Third_DHEAD) &&
                   user?.isFromIGTeam &&
                   isApproverRequest
                     ? false
@@ -1392,9 +1390,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                     //isViewMode
                     existingScrapMaster &&
                     (existingScrapMaster.SeqNumber ===
-                      WORKFLOW_STEPS.First_QCNA ||
-                      existingScrapMaster.SeqNumber ===
-                        WORKFLOW_STEPS.Fourth_DHEAD) &&
+                      WORKFLOW_STEPS.Third_DHEAD) &&
                     user?.isFromIGTeam &&
                     isApproverRequest
                       ? false
@@ -1661,7 +1657,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
               </Upload>
             </Form.Item>
           </Col>
-          {existingScrapMaster && (
+          {/* {existingScrapMaster && (
             <>
               {existingScrapMaster.SeqNumber >= WORKFLOW_STEPS.First_QCNA && (
                 <Col span={6}>
@@ -1711,7 +1707,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 </Col>
               )}
             </>
-          )}
+          )} */}
         </Row>
         {/* Scrap Details Section */}
         <Row gutter={16}>

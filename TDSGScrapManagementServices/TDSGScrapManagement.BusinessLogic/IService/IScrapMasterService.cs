@@ -78,5 +78,6 @@ namespace TDSGScrapManagement.BusinessLogic.IService
 
         Task<List<SPP_Autocomplete_Material>> AutocompleteMaterial(string? materialCode, string? materialDescription);
 
+        Task<string> ExportToPdf_V2(int scrapId);
     }
 }

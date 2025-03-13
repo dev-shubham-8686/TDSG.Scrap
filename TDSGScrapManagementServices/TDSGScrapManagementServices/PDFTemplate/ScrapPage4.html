@@ -1,0 +1,261 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title></title>
+    <style>
+        th,
+        td {
+            padding: 8px !important;
+            border: 2px solid #777 !important;
+        }
+
+        table {
+            border-color: #777 !important;
+            border-collapse: collapse !important;
+            font-size: 16px !important;
+            text-align: left !important;
+            width: 100% !important;
+            border: 1px solid #777 !important;
+        }
+    </style>
+</head>
+<body style="
+      font-family: Arial, sans-serif;
+      font-weight: 600;
+      min-width: 500px;
+      font-size: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 12px;
+    ">
+
+    <!--<table style="
+      border: none;
+      border-collapse: collapse;
+      empty-cells: show;
+      max-width: 100%;
+      color: #202122;
+      font-family: sans-serif;
+      font-size: 14px;
+      font-style: normal;
+      font-variant-ligatures: normal;
+      font-variant-caps: normal;
+      font-weight: 400;
+      letter-spacing: normal;
+      orphans: 2;
+      text-align: left;
+      text-transform: none;
+      widows: 2;
+      word-spacing: 0px;
+      white-space: normal;
+      text-decoration-thickness: initial;
+      text-decoration-style: initial;
+      text-decoration-color: initial;
+      --tw-border-spacing-x: 0;
+      background-color: #FFFFFF;
+      width: 917.263px;
+    ">
+            <tbody>
+                <tr>
+                    <td colspan="8" style="width: 100%; text-align: center;">
+                        <strong><span style="font-size: 24px;">SCRAP TICKET</span></strong>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="8" style="width: 99.8457%; text-align: center;">
+                        <strong>APPROVAL FLOW</strong>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="2" style="width: 18.0652%; text-align: center; background-color: rgb(197, 198, 208);">
+                        <strong>REQUESTOR</strong>
+                    </td>
+                    <td colspan="2" style="width: 22.9099%; text-align: center; background-color: rgb(197, 198, 208);">
+                        <strong>IF APPLICABLE</strong>
+                    </td>
+                    <td colspan="2" style="width: 21.7766%; text-align: center; background-color: rgb(197, 198, 208);">
+                        <strong>APPROVER</strong>
+                    </td>
+                    <td style="width: 18.8329%; text-align: center; background-color: rgb(197, 198, 208);">
+                        &nbsp;
+                        <strong>APPROVER</strong>
+                    </td>
+                    <td style="width: 18.4356%; text-align: center; background-color: rgb(197, 198, 208);">
+                        <strong>SCRAP POST IN SAP (IG)</strong>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="2" style="width: 18.0652%; text-align: left;">
+                        <br>Requestor Name: #ReqName#
+                        <br>
+                        <br>Date: #date# &nbsp; &nbsp; Time: #time#
+                        <br>
+                        <br>Status: #scrap_status#
+                        <br>
+                    </td>
+                    <td colspan="2" style="width: 22.9099%; text-align: left;">
+                        <br id="isPasted">QC Name: #QcName#
+                        <br>
+                        <br>Date: #qc_date# &nbsp; &nbsp; Time: #qc_time#
+                        <br>
+                        <br>Approver Status: #qc_status#
+                        <br>
+                    </td>
+                    <td colspan="2" style="width: 21.7766%; text-align: left;">
+                        <br id="isPasted">Requestor HOD: #HodName#
+                        <br>
+                        <br>Date: #hod_date# &nbsp; &nbsp; Time: #hod_time#
+                        <br>
+                        <br>Approver Status: #hod_status#
+                        <br>
+                    </td>
+                    <td style="width: 18.8417%; text-align: left;">
+                        <br id="isPasted">Requestor Division: #DivName#
+                        <br>
+                        <br>Date: #div_date# &nbsp; &nbsp; Time: #div_time#
+                        <br>
+                        <br>Approver Status: #div_status#
+                        <br>
+                    </td>
+                    <td style="width: 18.4556%; text-align: left;">
+                        <br id="isPasted">Approval Name: #IgName#
+                        <br>
+                        <br>Date: #ig_date# &nbsp; &nbsp; Time: #ig_time#
+                        <br>
+                        <br>Approver Status: #ig_status#
+                        <br>
+                    </td>
+                </tr>
+            </tbody>
+        </table>-->
+
+
+    <table style="
+  border: none;
+  border-collapse: collapse;
+  empty-cells: show;
+  max-width: 100%;
+  color: #202122;
+  font-family: sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-variant-ligatures: normal;
+  font-variant-caps: normal;
+  font-weight: 400;
+  letter-spacing: normal;
+  orphans: 2;
+  text-align: left;
+  text-transform: none;
+  widows: 2;
+  word-spacing: 0px;
+  white-space: normal;
+  text-decoration-thickness: initial;
+  text-decoration-style: initial;
+  text-decoration-color: initial;
+  --tw-border-spacing-x: 0;
+  background-color: #FFFFFF;
+  width: 917.263px;
+">
+        <tbody>
+            <tr>
+                <td colspan="8" style="width: 100%; text-align: center;">
+                    <strong><span style="font-size: 24px;">SCRAP TICKET</span></strong>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="8" style="width: 99.8457%; text-align: center;">
+                    <strong>APPROVAL FLOW</strong>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" style="width: 18.0555%; text-align: center; background-color: rgb(197, 198, 208);">
+                    <strong>REQUESTOR</strong>
+                </td>
+                <td colspan="2" style="width: 22.9167%; text-align: center; background-color: rgb(197, 198, 208);">
+                    <strong>IF APPLICABLE</strong>
+                </td>
+                <td colspan="2" style="width: 21.7766%; text-align: center; background-color: rgb(197, 198, 208);">
+                    <strong>APPROVER</strong>
+                </td>
+                <td style="width: 18.8329%; text-align: center; background-color: rgb(197, 198, 208);">
+                    &nbsp;
+                    <strong>APPROVER</strong>
+                </td>
+                <td style="width: 18.4356%; text-align: center; background-color: rgb(197, 198, 208);">
+                    <strong>SCRAP POST IN SAP (IG)</strong>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" style="width: 18.0555%; text-align: left;">
+                    Requestor Name: #ReqName#
+                    <br>
+                </td>
+                <td colspan="2" style="width: 22.9167%; text-align: left;">
+                    QC Name: #QcName#
+                    <br>
+                </td>
+                <td colspan="2" style="width: 21.7766%; text-align: left;">
+                    Requestor HOD: #HodName#
+                    <br>
+                </td>
+                <td style="width: 18.8417%; text-align: left;">
+                    Requestor Division: #DivName#
+                    <br>
+                </td>
+                <td style="width: 18.4556%; text-align: left;">
+                    Approval Name: #IgName#
+                    <br>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" style="width: 18.0555%; text-align: left;">
+                    Date: #date# &nbsp;Time: #time#
+                    <br>
+                </td>
+                <td colspan="2" style="width: 22.9167%; text-align: left;">
+                    Date: #qc_date# &nbsp;Time: #qc_time#
+                    <br>
+                </td>
+                <td colspan="2" style="width: 21.7766%; text-align: left;">
+                    Date: #hod_date# &nbsp;Time: #hod_time#
+                    <br>
+                </td>
+                <td style="width: 18.8417%; text-align: left;">
+                    Date: #div_date# &nbsp;Time: #div_time#
+                    <br>
+                </td>
+                <td style="width: 18.4556%; text-align: left;">
+                    Date: #ig_date# &nbsp;Time: #ig_time#
+                    <br>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" style="width: 18.0555%; text-align: left;">
+                    Status: #scrap_status#
+                    <br>
+                </td>
+                <td colspan="2" style="width: 22.9167%; text-align: left;">
+                    Approver Status: #qc_status#
+                    <br>
+                </td>
+                <td colspan="2" style="width: 21.7766%; text-align: left;">
+                    Approver Status: #hod_status#
+                    <br>
+                </td>
+                <td style="width: 18.8417%; text-align: left;">
+                    Approver Status: #div_status#
+                    <br>
+                </td>
+                <td style="width: 18.4556%; text-align: left;">
+                    Approver Status: #ig_status#
+                    <br>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+
+</body>
+</html>

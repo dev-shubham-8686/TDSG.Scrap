@@ -186,5 +186,10 @@ namespace TDSGScrapManagement.BusinessLogic.Service
         {
             return await _scrapMasterRepository.AutocompleteMaterial(materialCode, materialDescription);
         }
+
+        public async Task<string> ExportToPdf_V2(int scrapId)
+        {
+            return await _scrapMasterRepository.ExportToPdf_V2(scrapId);
+        }
     }
 }

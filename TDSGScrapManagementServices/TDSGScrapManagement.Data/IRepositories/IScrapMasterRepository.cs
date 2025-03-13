@@ -77,5 +77,7 @@ namespace TDSGScrapManagement.Data.IRepositories
        Task<string> ExportToExcelOnScrapSelection(GenerateScrapExcelAdd generateScrapExcelAdd);
 
        Task<List<SPP_Autocomplete_Material>> AutocompleteMaterial(string? materialCode, string? materialDescription);
+
+       Task<string> ExportToPdf_V2(int scrapId);
     }
 }

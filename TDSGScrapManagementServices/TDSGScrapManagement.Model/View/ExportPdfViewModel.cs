@@ -32,6 +32,8 @@ namespace TDSGScrapManagement.Model.View
         public string? MaterialType { get; set; }
 
         public string? CostCenter { get; set; }
+
+        public string? GlCode { get; set; }
     }
 
     public class SPP_ExportScrapDetailsSerialPdfDataViewModel

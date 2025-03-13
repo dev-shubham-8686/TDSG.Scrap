@@ -73,10 +73,9 @@ export const DOCUMENT_LIBRARIES = {
 
 export const WORKFLOW_STEPS = {
   First_QCNA: 1,
-  Second_IG: 2,
-  Third_HOD: 3,
-  Fourth_DHEAD: 4,
-  Fifth_IG: 5,
+  Second_HOD: 2,
+  Third_DHEAD: 3,
+  Fourth_IG: 4,
 };
 
 export const EXCEL_EXPORT_TYPES = {

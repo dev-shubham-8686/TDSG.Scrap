@@ -1882,7 +1882,7 @@ namespace TDSGScrapManagement.Data.Repositories
                     requestTaskData.UpdatedAt = DateTime.Now;
                     requestTaskData.Comments = comment;
 
-                    if (requestTaskData.SequenceNo == 2 || requestTaskData.SequenceNo == 5)
+                    if (requestTaskData.SequenceNo == 4)
                     {
                         requestTaskData.AssignedToUserId = userId;
                     }
@@ -2092,9 +2092,9 @@ namespace TDSGScrapManagement.Data.Repositories
 
             if (scrapApprovers != null && scrapApprovers.Count > 0)
             {
-                var chkIsNa = scrapApprovers.FirstOrDefault(c => c.SequenceNo == 2 || c.SequenceNo == 5);
+                var chkIsNa = scrapApprovers.FirstOrDefault(c => c.SequenceNo == 4);
 
-                var chkUserInIgMember = await _context.IgMemberMasters.Where(c => c.UserId == userId).FirstOrDefaultAsync();
+                var chkUserInIgMember = await _context.IgMemberMasters.Where(c => c.UserId == userId && c.IsActive == true).FirstOrDefaultAsync();
 
                 if (chkIsNa != null && chkUserInIgMember != null)
                 {
@@ -2772,6 +2772,414 @@ namespace TDSGScrapManagement.Data.Repositories
                     File.Delete(tempPath);
 
                     string base64StringPDF = Convert.ToBase64String(PDFBytes);
+
+                    return base64StringPDF;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                CallException(ex, "ExportToPdf");
+            }
+
+            return null;
+        }
+
+        public async Task<string> ScrapPage1(int scrapId)
+        {
+            var scrapView = await _context.ExportToScrapPdf(scrapId);
+            var scrapDetailsView = await _context.ExportScrapDetailsPdfData(scrapId);
+
+            StringBuilder sb = new StringBuilder();
+            string? htmlTemplatePath = "PDFTemplate";
+            string baseDirectory = AppContext.BaseDirectory;
+            DirectoryInfo? directoryInfo = new DirectoryInfo(baseDirectory);
+            string templateFile = "ScrapPage1.html";
+            string templateFilePath = Path.Combine(baseDirectory, htmlTemplatePath, templateFile);
+            string? htmlTemplate = System.IO.File.ReadAllText(templateFilePath);
+            sb.Append(htmlTemplate);
+
+            sb.Replace("#RequestDate#", scrapView?.FirstOrDefault()?.RequestDate ?? "");
+            sb.Replace("#RequestorNumber#", scrapView?.FirstOrDefault()?.RequestNumber ?? "");
+            sb.Replace("#RequestDivision#", scrapView?.FirstOrDefault()?.RequestorDivision ?? "");
+            sb.Replace("#RequestDepartment#", scrapView?.FirstOrDefault()?.RequestorDepartment ?? "");
+            sb.Replace("#RequestorName#", scrapView?.FirstOrDefault()?.RequestorName ?? "");
+            sb.Replace("#RequestStatus#", scrapView?.FirstOrDefault()?.RequestStatus ?? "");
+            sb.Replace("#Plant#", scrapView?.FirstOrDefault()?.PlantCode ?? "");
+            sb.Replace("#MaterialType#", scrapView?.FirstOrDefault()?.MaterialType ?? "");
+            sb.Replace("#Category#", scrapView?.FirstOrDefault()?.Category ?? "");
+            sb.Replace("#MovementType#", scrapView?.FirstOrDefault()?.Category ?? "");
+            sb.Replace("#CostCenter#", scrapView?.FirstOrDefault()?.CostCenter ?? "");
+            sb.Replace("#Glcode#", scrapView?.FirstOrDefault()?.GlCode ?? "");
+
+            string strScrapDetailsSection = "";
+            double totalQuantity = 0; // Variable to store total quantity
+
+            if (scrapDetailsView != null && scrapDetailsView.Count > 0)
+            {
+                int srIndex = 1; // Serial Number
+                foreach (var sd in scrapDetailsView)
+                {
+                    totalQuantity += sd?.Quantity ?? 0; // Add quantity for total calculation
+
+                    strScrapDetailsSection += "<tr>";
+                    strScrapDetailsSection += $"<td style='width: 8.417%; text-align: center;'>{srIndex}</td>"; // Sr. No
+                    strScrapDetailsSection += $"<td style='width: 18.1067%; text-align: center;'>{sd?.MaterialCode}</td>";
+                    strScrapDetailsSection += $"<td style='width: 19.9074%; text-align: center;'>{sd?.Description}</td>";
+                    strScrapDetailsSection += $"<td style='width: 8.5648%; text-align: center;' colspan='2'>{sd?.UOMName}</td>";
+                    strScrapDetailsSection += $"<td style='width: 10.9838%; text-align: center;'>{sd?.Quantity}</td>";
+                    strScrapDetailsSection += $"<td style='width: 12.9629%; text-align: center;' colspan='2'>{sd?.Value}</td>";
+                    strScrapDetailsSection += $"<td style='width: 21.2346%; text-align: center;'>{sd?.SAPName}</td>";
+                    strScrapDetailsSection += "</tr>";
+
+                    srIndex++;
+                }
+            }
+            //else
+            //{
+            //    // Display an empty row when no data is available
+            //    strScrapDetailsSection += "<tr>";
+            //    for (int i = 0; i < 9; i++) // Adjusted for correct colspan
+            //    {
+            //        strScrapDetailsSection += "<td style='width: 12.5000%; text-align: center;'>&nbsp;</td>";
+            //    }
+            //    strScrapDetailsSection += "</tr>";
+            //}
+
+            // Append Total Row with Total Quantity
+            strScrapDetailsSection += "<tr>";
+            strScrapDetailsSection += "<td style='width: 8.417%; text-align: center;'><strong>Total</strong></td>";
+            strScrapDetailsSection += "<td style='width: 18.1067%;'></td>";
+            strScrapDetailsSection += "<td style='width: 19.9074%;'></td>";
+            strScrapDetailsSection += "<td style='width: 8.5648%;' colspan='2'></td>";
+            strScrapDetailsSection += $"<td style='width: 10.9838%; text-align: center;'><strong>{totalQuantity}</strong></td>"; // Total Quantity
+            strScrapDetailsSection += "<td style='width: 12.9629%;' colspan='2'></td>";
+            strScrapDetailsSection += "<td style='width: 21.2346%;'></td>";
+            strScrapDetailsSection += "</tr>";
+
+
+            sb.Replace("<!--#ScrapDetailsSection#-->", strScrapDetailsSection ?? "");
+
+            return sb.ToString();
+        }
+
+        public async Task<string> ScrapPage2(int scrapId)
+        {
+            var scrapSerialTextView = await _context.ExportScrapDetailsSerialPdfData(scrapId);
+
+            StringBuilder sb = new StringBuilder();
+            string? htmlTemplatePath = "PDFTemplate";
+            string baseDirectory = AppContext.BaseDirectory;
+            DirectoryInfo? directoryInfo = new DirectoryInfo(baseDirectory);
+            string templateFile = "ScrapPage2.html";
+            string templateFilePath = Path.Combine(baseDirectory, htmlTemplatePath, templateFile);
+            string? htmlTemplate = System.IO.File.ReadAllText(templateFilePath);
+            sb.Append(htmlTemplate);
+
+            //string strScrapSerialSection = "";
+            //if (scrapSerialTextView != null && scrapSerialTextView.Count > 0)
+            //{
+            //    int count = 0;
+
+            //    foreach (var sr in scrapSerialTextView)
+            //    {
+            //        // Start a new row every 4 items
+            //        if (count % 4 == 0)
+            //        {
+            //            if (count > 0) strScrapSerialSection += "</tr>"; // Close the previous row if it's not the first
+            //            strScrapSerialSection += "<tr>"; // Open a new row
+            //        }
+
+            //        // Add serial index and serial number
+            //        strScrapSerialSection += $"<td style='width: 6.332%; text-align: center;'><strong>{count + 1}</strong></td>";
+            //        strScrapSerialSection += $"<td style='width: 18.6873%; text-align: center;'>{sr.SerialNumText}</td>";
+
+            //        count++;
+            //    }
+
+            //    //// Fill remaining empty `<td>` to ensure 4 columns in the last row
+            //    //int remainingCells = (4 - (count % 4)) % 4; // Ensure last row has 4 columns
+            //    //for (int i = 0; i < remainingCells; i++)
+            //    //{
+            //    //    strScrapSerialSection += "<td style='width: 25%;'></td>";
+            //    //}
+
+            //    //strScrapSerialSection += "</tr>"; // Close last row
+            //}
+            //else
+            //{
+            //    // If there are no serial numbers, create an empty row with 4 cells
+            //    strScrapSerialSection += "<tr>";
+            //    strScrapSerialSection += "<td style='width: 5.3282%; text-align: center;'></td>";
+            //    strScrapSerialSection += "<td style='width: 19.6911%; text-align: center;'>";
+            //    strScrapSerialSection += "<br>";
+            //    strScrapSerialSection += "</td>";
+            //    strScrapSerialSection += "<td style='width: 6.332%; text-align: center;'></td>";
+            //    strScrapSerialSection += "<td style='width: 18.6873%; text-align: center;'>";
+            //    strScrapSerialSection += "<br>";
+            //    strScrapSerialSection += "</td>";
+            //    strScrapSerialSection += "<td style='width: 6.4093%; text-align: center;'></td>";
+            //    strScrapSerialSection += "<td style='width: 18.61%; text-align: center;'>";
+            //    strScrapSerialSection += "<br>";
+            //    strScrapSerialSection += "</td>";
+            //    strScrapSerialSection += "<td style='width: 6.2548%; text-align: center;'>8</td>";
+            //    strScrapSerialSection += "<td style='width: 18.6873%; text-align: center;'>";
+            //    strScrapSerialSection += "<br>";
+            //    strScrapSerialSection += "</td>"; 
+            //    strScrapSerialSection += "</tr>";
+            //}
+
+
+            string strScrapSerialSection = "";
+            if (scrapSerialTextView != null && scrapSerialTextView.Count > 0)
+            {
+                int totalItems = scrapSerialTextView.Count;
+                int totalCols = 4; // Number of columns
+                int totalRows = (int)Math.Ceiling(totalItems / (double)totalCols); // Calculate number of rows needed
+
+                for (int i = 0; i < totalRows; i++) // Iterate over rows
+                {
+                    strScrapSerialSection += "<tr>"; // Start a new row
+
+                    for (int j = 0; j < totalCols; j++) // Iterate over columns
+                    {
+                        int index = i + (j * totalRows); // Calculate vertical index
+
+                        if (index < totalItems)
+                        {
+                            // Add Sr. No and Serial Number, keeping original widths
+                            strScrapSerialSection += $"<td style='width: 6.332%; text-align: center;'><strong>{index + 1}</strong></td>";
+                            strScrapSerialSection += $"<td style='width: 18.6873%; text-align: center;'>{scrapSerialTextView[index].SerialNumText}</td>";
+                        }
+                        else
+                        {
+                            // Fill empty columns if no data available
+                            strScrapSerialSection += "<td style='width: 6.332%;'></td><td style='width: 18.6873%;'></td>";
+                        }
+                    }
+
+                    strScrapSerialSection += "</tr>"; // Close the row
+                }
+            }
+            else
+            {
+                // If there are no serial numbers, create an empty row with 4 columns
+                strScrapSerialSection += "<tr>";
+                for (int i = 0; i < 4; i++)
+                {
+                    strScrapSerialSection += "<td style='width: 6.332%;'></td><td style='width: 18.6873%;'></td>";
+                }
+                strScrapSerialSection += "</tr>";
+            }
+
+            sb.Replace("<!--#ScrapDetailsSerialSection#-->", strScrapSerialSection ?? "");
+
+            return sb.ToString();
+
+        }
+
+        public async Task<string> ScrapPage3(int scrapId)
+        {
+            var scrapReuseDetailsView = await _context.ExportReUseScrapDetailsPdfData(scrapId);
+            
+            StringBuilder sb = new StringBuilder();
+            string? htmlTemplatePath = "PDFTemplate";
+            string baseDirectory = AppContext.BaseDirectory;
+            DirectoryInfo? directoryInfo = new DirectoryInfo(baseDirectory);
+            string templateFile = "ScrapPage3.html";
+            string templateFilePath = Path.Combine(baseDirectory, htmlTemplatePath, templateFile);
+            string? htmlTemplate = System.IO.File.ReadAllText(templateFilePath);
+            sb.Append(htmlTemplate);
+
+            string strReUseScrapSection = "";
+            double totalQuantity = 0; // Variable to store total quantity
+
+            if (scrapReuseDetailsView != null && scrapReuseDetailsView.Count > 0)
+            {
+                int srIndex = 1; // Serial Number
+                foreach (var sd in scrapReuseDetailsView)
+                {
+                    totalQuantity += sd?.Quantity ?? 0; // Add quantity for total calculation
+
+                    strReUseScrapSection += "<tr>";
+                    strReUseScrapSection += $"<td style='width: 8.417%; text-align: center;'>{srIndex}</td>"; // Sr. No
+                    strReUseScrapSection += $"<td style='width: 18.1067%; text-align: center;'>{sd?.MaterialCode}</td>";
+                    strReUseScrapSection += $"<td style='width: 19.9074%; text-align: center;'>{sd?.Description}</td>";
+                    strReUseScrapSection += $"<td style='width: 8.5648%; text-align: center;' colspan='2'>{sd?.UOMName}</td>";
+                    strReUseScrapSection += $"<td style='width: 10.9838%; text-align: center;'>{sd?.Quantity}</td>";
+                    strReUseScrapSection += $"<td style='width: 12.9629%; text-align: center;' colspan='2'>{sd?.Value}</td>";
+                    strReUseScrapSection += $"<td style='width: 21.2346%; text-align: center;'>{sd?.SAPName}</td>";
+                    strReUseScrapSection += "</tr>";
+
+                    srIndex++;
+                }
+            }
+            else
+            {
+                //// Display an empty row when no data is available
+                //strReUseScrapSection += "<tr>";
+                //for (int i = 0; i < 9; i++) // Adjusted for correct colspan
+                //{
+                //    strReUseScrapSection += "<td style='width: 12.5000%; text-align: center;'>&nbsp;</td>";
+                //}
+                //strReUseScrapSection += "</tr>";
+            }
+
+            // Append Total Row with Total Quantity
+            strReUseScrapSection += "<tr>";
+            strReUseScrapSection += "<td style='width: 8.417%; text-align: center;'><strong>Total</strong></td>";
+            strReUseScrapSection += "<td style='width: 18.1067%;'></td>";
+            strReUseScrapSection += "<td style='width: 19.9074%;'></td>";
+            strReUseScrapSection += "<td style='width: 8.5648%;' colspan='2'></td>";
+            strReUseScrapSection += $"<td style='width: 10.9838%; text-align: center;'><strong>{totalQuantity}</strong></td>"; // Total Quantity
+            strReUseScrapSection += "<td style='width: 12.9629%;' colspan='2'></td>";
+            strReUseScrapSection += "<td style='width: 21.2346%;'></td>";
+            strReUseScrapSection += "</tr>";
+
+
+            sb.Replace("<!--#ReUseScrapDetailsSection#-->", strReUseScrapSection ?? "");
+
+            return sb.ToString();
+
+        }
+
+        public async Task<string> ScrapPage4(int scrapId)
+        {
+            var scrapView = await _context.ExportToScrapPdf(scrapId);
+            var scrapWorkflowView = await _context.GetScrapWorkFlowData(scrapId);
+
+            StringBuilder sb = new StringBuilder();
+            string? htmlTemplatePath = "PDFTemplate";
+            string baseDirectory = AppContext.BaseDirectory;
+            DirectoryInfo? directoryInfo = new DirectoryInfo(baseDirectory);
+            string templateFile = "ScrapPage4.html";
+            string templateFilePath = Path.Combine(baseDirectory, htmlTemplatePath, templateFile);
+            string? htmlTemplate = System.IO.File.ReadAllText(templateFilePath);
+            sb.Append(htmlTemplate);
+
+            var dtime = await _context.ScrapMaster.Where(c => c.ScrapId == scrapId).Select(c => c.CreatedAt).SingleOrDefaultAsync();
+            var approve_qc = scrapWorkflowView.FirstOrDefault(c => c.SequenceNo == 1);
+            var approve_hod = scrapWorkflowView.FirstOrDefault(c => c.SequenceNo == 2);
+            var approve_div = scrapWorkflowView.FirstOrDefault(c => c.SequenceNo == 3);
+            var approve_ig = scrapWorkflowView.FirstOrDefault(c => c.SequenceNo == 4);
+
+            var reqOfname = scrapView?.FirstOrDefault()?.RequestorName ?? "";
+            var reqOfDate = scrapView?.FirstOrDefault()?.RequestDate ?? "";
+            var reqOfTime = dtime?.ToString("HH:mm:ss") ?? "";
+            var reqOfStatus = scrapView?.FirstOrDefault()?.RequestStatus ?? "";
+
+            var nameOfQc = approve_qc?.employeeNameWithoutCode ?? "NA";
+            var actionDateOfQc = approve_qc?.ActionTakenOn?.ToString("dd-MM-yyyy") ?? "";
+            var actionTimeOfQc = approve_qc?.ActionTakenOn?.ToString("HH:mm:ss") ?? "";
+            var statusOfqc = approve_qc?.Status;
+
+            var nameOfHod = approve_hod?.employeeNameWithoutCode ?? "NA";
+            var actionDateOfHod = approve_hod?.ActionTakenOn?.ToString("dd-MM-yyyy") ?? "";
+            var actiontimeOfHod = approve_hod?.ActionTakenOn?.ToString("HH:mm:ss") ?? "";
+            var statusOfHod = approve_hod?.Status;
+
+            var nameOfDiv = approve_div?.employeeNameWithoutCode ?? "NA";
+            var actionDateOfDiv = approve_div?.ActionTakenOn?.ToString("dd-MM-yyyy") ?? "";
+            var actiontimeOfDiv = approve_div?.ActionTakenOn?.ToString("HH:mm:ss") ?? "";
+            var statusOfDiv = approve_div?.Status;
+
+            var nameOfIg = approve_ig?.employeeNameWithoutCode ?? "NA";
+            var actionDateOfIg = approve_ig?.ActionTakenOn?.ToString("dd-MM-yyyy") ?? "";
+            var actiontimeOfIg = approve_ig?.ActionTakenOn?.ToString("HH:mm:ss") ?? "";
+            var statusOfIg = approve_ig?.Status;
+
+            sb.Replace("#ReqName#", reqOfname);
+            sb.Replace("#date#", reqOfDate);
+            sb.Replace("#time#", reqOfTime);
+            sb.Replace("#scrap_status#", reqOfStatus);
+
+            sb.Replace("#QcName#", nameOfQc);
+            sb.Replace("#qc_date#", actionDateOfQc);
+            sb.Replace("#qc_time#", actionTimeOfQc);
+            sb.Replace("#qc_status#", statusOfqc);
+
+            sb.Replace("#HodName#", nameOfHod);
+            sb.Replace("#hod_date#", actionDateOfHod);
+            sb.Replace("#hod_time#", actiontimeOfHod);
+            sb.Replace("#hod_status#", statusOfHod);
+
+            sb.Replace("#DivName#", nameOfDiv);
+            sb.Replace("#div_date#", actionDateOfDiv);
+            sb.Replace("#div_time#", actiontimeOfDiv);
+            sb.Replace("#div_status#", statusOfDiv);
+
+            sb.Replace("#IgName#", nameOfIg);
+            sb.Replace("#ig_date#", actionDateOfIg);
+            sb.Replace("#ig_time#", actiontimeOfIg);
+            sb.Replace("#ig_status#", statusOfIg);
+
+            return sb.ToString();
+        }
+
+        public async Task<string> ExportToPdf_V2(int scrapId)
+        {
+            try
+            {
+                var getScrap = await _context.ScrapMaster.Where(c => c.ScrapId == scrapId && c.IsDeleted == false).SingleOrDefaultAsync();
+
+                if (getScrap != null)
+                {
+                    var page1 = await ScrapPage1(scrapId);
+
+                    var page2 = await ScrapPage2(scrapId);
+
+                    var page3 = await ScrapPage3(scrapId);
+
+                    var page4 = await ScrapPage4(scrapId);
+
+                    var renderer = new HtmlToPdf(new PdfPrintOptions()
+                    {
+                        PaperSize = PdfPrintOptions.PdfPaperSize.A4,  // Set A4 standard size
+                        MarginTop = 20,    // Standard margin in millimeters
+                        MarginBottom = 20,
+                        MarginLeft = 15,
+                        MarginRight = 15,
+                        DPI = 300,         // High-resolution output
+                        EnableJavaScript = true, // Allow JS execution if needed
+                        RenderDelay = 500, // Add delay to allow rendering (useful for complex layouts)
+                        CssMediaType = PdfPrintOptions.PdfCssMediaType.Print, // Use Print CSS if available
+                        FitToPaperWidth = true // Scale to fit page width
+                    });
+
+                    IronPdf.License.LicenseKey = "IRONPDF-BOARD4ALL.BIZ-451230-29D9D2-4EFD099A3F-9D9E70DC-NEx-4IZ";
+
+                    // List of HTML strings for each page
+                    List<string> htmlPages = new List<string>
+                    {
+                        page1,
+                        page2,
+                        page3,
+                        page4
+                    };
+
+                    // List to store individual PDF pages
+                    List<PdfDocument> pdfPages = new List<PdfDocument>();
+
+                    // Render each page separately and store the PDF
+                    foreach (var html in htmlPages)
+                    {
+                        PdfDocument pdfPage = renderer.RenderHtmlAsPdf(html);
+                        pdfPages.Add(pdfPage);
+                    }
+
+                    // Merge PDFs into one
+                    PdfDocument mergedPdf = PdfDocument.Merge(pdfPages.ToArray());
+
+                    // Save to temporary file
+                    string tempPath = Path.GetTempFileName();
+                    mergedPdf.SaveAs(tempPath);
+
+                    // Convert to Base64
+                    byte[] pdfBytes = File.ReadAllBytes(tempPath);
+                    string base64StringPDF = Convert.ToBase64String(pdfBytes);
+
+                    // Clean up the temporary file
+                    File.Delete(tempPath);
 
                     return base64StringPDF;
                 }

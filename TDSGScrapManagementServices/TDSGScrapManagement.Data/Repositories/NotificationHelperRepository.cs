@@ -165,7 +165,7 @@ namespace TDSGScrapManagement.Data.Repositories
         public async Task<bool> SendScrapEmail(int requestId, EmailNotificationAction emailNotification, string comment = null, int nextApproverTaskId = 0, int reOpenDeleateUserId = 0)
         {
             bool emailSent = false;
-
+            return emailSent;
             try
             {
                 StringBuilder emailBody = new StringBuilder();

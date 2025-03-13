@@ -737,7 +737,7 @@ namespace TDSGScrapManagementServices.Controllers
             {
                 var response = new ResponseModel();
 
-                var action = await _scrapMasterService.ExportToPdf(scrapId);
+                var action = await _scrapMasterService.ExportToPdf_V2(scrapId);
 
                 response.Data = action;
 
