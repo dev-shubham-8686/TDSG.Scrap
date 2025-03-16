@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Button, Modal, Input, Form, Select, Checkbox } from "antd";
+import { Button, Modal, Input, Form, Select, Checkbox, Radio } from "antd";
 import { useLocation, useNavigate } from "react-router-dom";
 import { UserContext } from "../../context/userContext";
 import displayjsx from "../../utils/displayjsx";
@@ -14,7 +14,7 @@ const { Option } = Select;
 
 interface WorkFlowButtonsProps {
   onApprove: (comment: string) => Promise<void>;
-  onAskToAmend: (comment: string) => Promise<void>;
+  onAskToAmend: (comment: string, IsSapReversal: boolean) => Promise<void>;
   onPullBack: (comment: string) => Promise<void>;
   onIGAction: (action: string) => Promise<void>;
   currentApproverTask?: IGetCurrentApproverTask | null;
@@ -23,6 +23,7 @@ interface WorkFlowButtonsProps {
   onDelegate: (userId: string, comment: string) => Promise<void>;
   isFromAllRequest?: boolean | null;
   IsReadAttachedDoc?: boolean;
+  onReject: (comment: string) => Promise<void>;
 }
 
 const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
@@ -36,6 +37,7 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
   onDelegate,
   isFromAllRequest,
   IsReadAttachedDoc,
+  onReject
 }) => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -127,17 +129,20 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
 
     const values = await form.validateFields(); // Validate form fields
     const comment = values.comment; // Get the validated comment
+    const IsSapReversal = values.IsSapReversal === "yes" ? true : false;
 
     try {
       setLoading(true);
       if (actionType === "approve") {
         await onApprove(comment);
       } else if (actionType === "amend") {
-        await onAskToAmend(comment);
+        await onAskToAmend(comment, IsSapReversal);
       } else if (actionType === "pullback") {
         await onPullBack(comment);
       } else if (actionType === "delegate") {
         await onDelegate(selectedOwner?.toString() ?? "", comment);
+      }else if (actionType === "reject") {
+        await  onReject(comment);
       }
     } catch (errorInfo) {
       console.log("Validation Failed:", errorInfo); // Handle validation failure
@@ -154,6 +159,7 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
     if (actionType === "amend") return "Ask to Amend";
     if (actionType === "pullback") return "Pull Back";
     if (actionType === "delegate") return "Delegate";
+    if (actionType === "reject") return "Reject";
     return "Submit"; // Fallback
   };
 
@@ -192,11 +198,9 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
           </Button>
         )}
       {/* Action Buttons */}
-      {showWorkflowBtns &&
-      approverRequest 
-      //&& currentApproverTask?.seqNumber != WORKFLOW_STEPS.Second_IG &&
-      //currentApproverTask?.seqNumber != WORKFLOW_STEPS.Fifth_IG 
-      ? (
+      {showWorkflowBtns && approverRequest ? (
+        //&& currentApproverTask?.seqNumber != WORKFLOW_STEPS.Second_IG &&
+        //currentApproverTask?.seqNumber != WORKFLOW_STEPS.Fifth_IG
         <>
           <Button
             color="primary"
@@ -218,6 +222,17 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
             style={{ marginRight: "10px" }}
           >
             Ask to Amend
+          </Button>
+
+          <Button
+            color="primary"
+            variant="solid"
+            onClick={() => {
+              isFormModified && handleClick("reject");
+            }}
+            style={{ marginRight: "10px" }}
+          >
+            Reject
           </Button>
         </>
       ) : null}
@@ -255,6 +270,7 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
       existingScrapMaster?.Status !== "Closed" &&
       existingScrapMaster?.Status !== "Completed" &&
       existingScrapMaster?.Status !== "Approved" &&
+      existingScrapMaster?.Status !== "Rejected" &&
       user?.employeeId === existingScrapMaster?.UserId &&
       existingScrapMaster?.SeqNumber < WORKFLOW_STEPS.Fourth_IG &&
       !isApproverRequest ? (
@@ -305,7 +321,7 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
           )}
           {/* Checkbox for document confirmation */}
 
-          {(IsReadAttachedDoc && actionType === "approve") && (
+          {IsReadAttachedDoc && actionType === "approve" && (
             <Form.Item
               name="confirmRead"
               valuePropName="checked"
@@ -319,6 +335,20 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
               <Checkbox>
                 I have read all the attached documents carefully
               </Checkbox>
+            </Form.Item>
+          )}
+
+          {/* SAP Quantity Reversal (Only for Amend action) */}
+          {actionType === "amend" && (
+            <Form.Item
+              label="SAP Quantity should be reversed or not?"
+              name="IsSapReversal"
+              rules={[{ required: true, message: "Please select an option!" }]} // Mandatory validation
+            >
+              <Radio.Group>
+                <Radio value="yes">Yes</Radio>
+                <Radio value="no">No</Radio>
+              </Radio.Group>
             </Form.Item>
           )}
 

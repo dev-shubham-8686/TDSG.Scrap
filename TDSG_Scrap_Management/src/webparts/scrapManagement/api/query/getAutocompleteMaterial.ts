@@ -5,6 +5,7 @@ import { API_URL } from "../URLS";
 export interface IGetAutocompleteMaterial {
   materialDescription?: string | null;
   materialCode?: string | null;
+  plantCodeId?: string | null;
 }
 
 export interface IResGetAutocompleteMaterial {
@@ -21,7 +22,7 @@ export interface IGetAutocompleteMaterialDto{
 export const getAutocompleteMaterial = (data: IGetAutocompleteMaterial) => {
   return http
     .get(`${API_URL.AutocompleteMaterial}`, {
-      params: { materialCode: data.materialCode, materialDescription: data.materialDescription },
+      params: { materialCode: data.materialCode, materialDescription: data.materialDescription, plantCodeId: data.plantCodeId },
     })
     .then((response) => {
       return response.data;

@@ -251,14 +251,16 @@ public partial class TDSGScrapManagementDbContext : DbContext
         return result;
     }
 
-    public async Task<List<SPP_Autocomplete_Material>> SPP_Autocomplete_Material(string? materialCode, string? materialDescription)
+    public async Task<List<SPP_Autocomplete_Material>> SPP_Autocomplete_Material(string? materialCode, string? materialDescription, int? plantCodeId)
     {
         var materialCodeParam = new Microsoft.Data.SqlClient.SqlParameter("@MaterialCode", materialCode ?? (object)DBNull.Value);
 
         var materialDescriptionParam = new Microsoft.Data.SqlClient.SqlParameter("@MaterialDescription", materialDescription ?? (object)DBNull.Value);
 
+        var plantCodeIdParam = new Microsoft.Data.SqlClient.SqlParameter("@PlantCodeId", plantCodeId ?? (object)DBNull.Value);
+
         var result = await this.Set<SPP_Autocomplete_Material>()
-        .FromSqlRaw("EXEC SPP_Autocomplete_Material @MaterialCode, @MaterialDescription", materialCodeParam, materialDescriptionParam)
+        .FromSqlRaw("EXEC SPP_Autocomplete_Material @MaterialCode, @MaterialDescription, @PlantCodeId", materialCodeParam, materialDescriptionParam, plantCodeIdParam)
         .ToListAsync();
         return result;
     }

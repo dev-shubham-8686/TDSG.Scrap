@@ -59,6 +59,7 @@ import {
   validateScrapSerialDetails,
   validateUploadFile,
 } from "../../common/helper";
+import { useActionScrapDataChangeTrigger } from "../../../api/command/actionScrapDataChangeTrigger";
 
 const { Option } = Select;
 
@@ -93,7 +94,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   const [currentApproverTask, setcurrentApproverTask] =
     React.useState<IGetCurrentApproverTask | null>(null);
   const [submitted, setsubmitted] = React.useState<boolean | null>(false);
-  const [underAmmendment, setunderAmmendment] = React.useState(false);
+  const [underAmmendment, setunderAmmendment] = React.useState<boolean>(false);
   const [submitFormState, setSubmitFormState] =
     React.useState<ISubmitFormState>({
       IsSubmit: false,
@@ -113,6 +114,8 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   const [selectedPlant, setSelectedPlant] = useState<number | null>(null);
   const [selectedEmployee, setSelectedEmployee] = useState<number | null>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [IsSapReversal, setIsSapReversal] = useState<boolean | null>(null);
+  const [IsAnyQtyAddOrUpdate, setIsAnyQtyAddOrUpdate] = useState<boolean | null>(null);
 
   const useGetScrapWorkFlowMutation = useGetScrapWorkFlow();
   const useGetCurrentApproverTaskMutation = useGetCurrentApproverTask();
@@ -125,6 +128,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   const useActionInsertDelegateMutation = useActionInsertDelegate();
   const useDeleteScrapMasterAttchmentMutation = useDeleteScrapMasterAttchment();
   const useAddScrapMasterAttachmentMutation = useAddScrapMasterAttachment();
+  const useActionScrapDataChangeTriggerMutation = useActionScrapDataChangeTrigger();
 
   //#region SerailNumState
   const [serialNumList, setSerialNumList] = React.useState<
@@ -312,14 +316,74 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
         );
 
         if (confirm) {
+          setIsAnyQtyAddOrUpdate(null);
           setIsSaveClick(false);
           setSubmitFormState({
             ...submitFormState,
             IsSubmit: true,
             IsAmendReSubmitTask: true,
           });
-          //await handleOpenModal();
-          form.submit();
+          
+  
+          const newScrapDetailsRecords = scrapDetails
+            .filter((row) => row.IsNew)
+            .map((row) => ({
+              ScrapDetailsId: 0,
+              ScrapId: 0,
+              Quantity: row.Quantity,
+            }));
+  
+          const existingScrapDetailsRecords = scrapDetails
+            .filter((row) => !row.IsNew)
+            .map((row) => ({
+              ScrapDetailsId: row.ScrapDetailsId,
+              ScrapId: row.ScrapId,
+              Quantity: row.Quantity,
+            }));
+  
+          const newReUseScrapDetailsRecords = reUseScrapDetail
+            .filter((row) => row.IsNew)
+            .map((row) => ({
+              ReUseScrapDetailsId: 0,
+              ScrapId: 0,
+              Quantity: row.Quantity,
+            }));
+  
+          const existingReUseScrapDetailsRecords = reUseScrapDetail
+            .filter((row) => !row.IsNew)
+            .map((row) => ({
+              ReUseScrapDetailsId: row.ReUseScrapDetailsId,
+              ScrapId: row.ScrapId,
+              Quantity: row.Quantity
+            }));
+  
+          const allScrapDetailsRecords = [
+            ...newScrapDetailsRecords,
+            ...existingScrapDetailsRecords,
+          ];
+  
+          const allReUseScrapDetailsRecords = [
+            ...newReUseScrapDetailsRecords,
+            ...existingReUseScrapDetailsRecords,
+          ];
+  
+          const data = {
+            ScrapId: id ? parseInt(id, 10) : 0,
+            IsReUseMaterial: form.getFieldValue("IsReUseMaterial") ?? null,
+            ScrapMasterDetailsDataChangeDtos: allScrapDetailsRecords ?? [],
+            ReUseScrapMasterDetailsDataChangeDtos: allReUseScrapDetailsRecords ?? [],
+          };
+
+          const mutationOfScrapDataChangeTriggerMutation =
+          await useActionScrapDataChangeTriggerMutation.mutateAsync(data);
+
+          if(mutationOfScrapDataChangeTriggerMutation.Data.Result === true){
+            setIsAnyQtyAddOrUpdate(true);
+            await handleOpenModal();
+          }else{
+            setIsAnyQtyAddOrUpdate(false);
+            form.submit();
+          }
         }
       })
       .catch((err) => {
@@ -482,6 +546,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           IsNa: submitFormState.IsNa,
           IsQcApproval: values.IsQcApproval,
           MovementTypeMaster_Other: values.MovementTypeMaster_Other,
+          IsAnyQtyAddOrUpdate: IsAnyQtyAddOrUpdate
         };
 
         useScrapMasterAddOrUpdateMutation
@@ -791,6 +856,8 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           ) {
             setunderAmmendment(true);
           }
+
+          setIsSapReversal(returnValue.IsSapReversal === false ? false : true);
         })
         .catch((error) => {
           setLoading(false);
@@ -850,13 +917,17 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       });
   };
 
-  const handleAskToAmend = async (comment: string): Promise<void> => {
+  const handleAskToAmend = async (
+    comment: string,
+    IsSapReversal: boolean
+  ): Promise<void> => {
     const AskToAmendNum = "3";
     const data = {
       workflowId: currentApproverTask?.workflowId.toString() ?? "0",
       type: AskToAmendNum, //AskToAmend
       comment: comment,
       scrapId: existingScrapMaster.ScrapId,
+      isSapReversal: IsSapReversal ? "true" : "false",
     };
     setLoading(true);
     useUpdateApproveAskToAmendMutation
@@ -917,12 +988,18 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   const handleIGAction = async (action: string): Promise<void> => {
     if (action === "save") {
       try {
-        await form.validateFields(["DocNumOne", "DocNumTwo", "MovementTypeId", "MovementTypeMaster_Other"]); // Validate only DocNumOne field
-        
+        await form.validateFields([
+          "DocNumOne",
+          "DocNumTwo",
+          "MovementTypeId",
+          "MovementTypeMaster_Other",
+        ]); // Validate only DocNumOne field
+
         const docNumOneValue = form.getFieldValue("DocNumOne") ?? null;
         const docNumTwoValue = form.getFieldValue("DocNumTwo") ?? null;
         const movementTypeId = form.getFieldValue("MovementTypeId") ?? null;
-        const movementTypeMasterOther = form.getFieldValue("MovementTypeMaster_Other") ?? null;
+        const movementTypeMasterOther =
+          form.getFieldValue("MovementTypeMaster_Other") ?? null;
 
         const data = {
           WorkflowId: currentApproverTask?.workflowId.toString() ?? "0",
@@ -953,12 +1030,18 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       } catch (error) {}
     } else if (action === "submit") {
       try {
-        await form.validateFields(["DocNumOne", "DocNumTwo", "MovementTypeId", "MovementTypeMaster_Other"]); // Validate only DocNumOne field
+        await form.validateFields([
+          "DocNumOne",
+          "DocNumTwo",
+          "MovementTypeId",
+          "MovementTypeMaster_Other",
+        ]); // Validate only DocNumOne field
 
         const docNumOneValue = form.getFieldValue("DocNumOne") ?? null;
         const docNumTwoValue = form.getFieldValue("DocNumTwo") ?? null;
         const movementTypeId = form.getFieldValue("MovementTypeId") ?? null;
-        const movementTypeMasterOther = form.getFieldValue("MovementTypeMaster_Other") ?? null;
+        const movementTypeMasterOther =
+          form.getFieldValue("MovementTypeMaster_Other") ?? null;
 
         const data = {
           WorkflowId: currentApproverTask?.workflowId.toString() ?? "0",
@@ -991,6 +1074,28 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
         setLoading(false);
       }
     }
+  };
+
+  const handleReject = async (comment: string): Promise<void> => {
+    const RejectedNum = "2";
+
+    const data = {
+      workflowId: currentApproverTask?.workflowId.toString() ?? "0",
+      type: RejectedNum, //Rejected
+      comment: comment,
+      scrapId: existingScrapMaster.ScrapId,
+    };
+    setLoading(true);
+    useUpdateApproveAskToAmendMutation
+      .mutateAsync(data)
+      .then((c) => {
+        setLoading(false);
+        void displayjsx.showSuccess("Scrap Ticket has been rejected.");
+        navigateBasedOnRequest(navigate, isFromAllRequest, isApproverRequest);
+      })
+      .catch((c) => {
+        setLoading(false);
+      });
   };
   //#endregion
 
@@ -1049,6 +1154,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           onPullBack={handlePullBack}
           onDelegate={handleDelegate}
           onIGAction={handleIGAction}
+          onReject={handleReject}
           currentApproverTask={currentApproverTask}
           existingScrapMaster={existingScrapMaster}
           isFormModified={isEditMode ? true : false}
@@ -1058,8 +1164,6 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       )}
     </span>
   );
-
-  
 
   const items: TabsProps["items"] = [
     {
@@ -1091,6 +1195,8 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           existingScrapMaster={existingScrapMaster}
           isApproverRequest={isApproverRequest}
           docValues={docValues}
+          IsSapReversal={IsSapReversal}
+          underAmmendment={underAmmendment}
         />
       ),
     },

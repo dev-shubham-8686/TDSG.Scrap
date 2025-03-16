@@ -15,6 +15,7 @@ export const API_URL = {
   IgSaveOrSubmitAction: "/api/ScrapMaster/IgSaveOrSubmitAction",
   InsertDelegate: "/api/ScrapMaster/InsertDelegate",
   GenerateRingi: "/api/ScrapMaster/GenerateRingi",
+  ScrapDataChangeTrigger: "/api/ScrapMaster/ScrapDataChangeTrigger",
 
   AppMaster_Get: "/api/AppMaster/Get",
   GetDepartment: "/api/ScrapMaster/GetDepartment",

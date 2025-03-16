@@ -102,9 +102,9 @@ namespace TDSGScrapManagement.BusinessLogic.Service
             return await _scrapMasterRepository.GetDepartment();
         }
 
-        public async Task<bool> UpdateApproveAskToAmend(int workflowId, int userId, ApprovalStatus type, string comment, int scrapId)
+        public async Task<bool> UpdateApproveAskToAmend(int workflowId, int userId, ApprovalStatus type, string comment, int scrapId, bool? isSapReversal)
         {
-            return await _scrapMasterRepository.UpdateApproveAskToAmend(workflowId, userId, type, comment, scrapId);
+            return await _scrapMasterRepository.UpdateApproveAskToAmend(workflowId, userId, type, comment, scrapId, isSapReversal);
         }
 
         public async Task<bool> PullBackRequest(int scrapId, int userId, string comments)
@@ -182,14 +182,19 @@ namespace TDSGScrapManagement.BusinessLogic.Service
             return await _scrapMasterRepository.ExportToExcelOnScrapSelection(generateScrapExcelAdd);
         }
 
-        public async Task<List<SPP_Autocomplete_Material>> AutocompleteMaterial(string? materialCode, string? materialDescription)
+        public async Task<List<SPP_Autocomplete_Material>> AutocompleteMaterial(string? materialCode, string? materialDescription, int? plantCodeId)
         {
-            return await _scrapMasterRepository.AutocompleteMaterial(materialCode, materialDescription);
+            return await _scrapMasterRepository.AutocompleteMaterial(materialCode, materialDescription, plantCodeId);
         }
 
         public async Task<string> ExportToPdf_V2(int scrapId)
         {
             return await _scrapMasterRepository.ExportToPdf_V2(scrapId);
+        }
+
+        public async Task<ScrapDataChangeTriggerResDto> ScrapDataChangeTrigger(ScrapDataChangeTriggerReqDto scrapDataChangeTriggerReqDto)
+        {
+            return await _scrapMasterRepository.ScrapDataChangeTrigger(scrapDataChangeTriggerReqDto);
         }
     }
 }

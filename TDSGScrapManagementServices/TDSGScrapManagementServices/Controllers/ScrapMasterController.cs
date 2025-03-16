@@ -445,7 +445,7 @@ namespace TDSGScrapManagementServices.Controllers
         }
 
         [HttpPost("UpdateApproveAskToAmend")]
-        public async Task<IActionResult> UpdateApproveAskToAmend(int workflowId, ApprovalStatus type, string comment, int scrapId)
+        public async Task<IActionResult> UpdateApproveAskToAmend(int workflowId, ApprovalStatus type, string comment, int scrapId, bool? isSapReversal)
         {
             try
             {
@@ -453,7 +453,7 @@ namespace TDSGScrapManagementServices.Controllers
 
                 var response = new ResponseModel();
 
-                var workflowAction = await _scrapMasterService.UpdateApproveAskToAmend(workflowId, userId, type, comment, scrapId);
+                var workflowAction = await _scrapMasterService.UpdateApproveAskToAmend(workflowId, userId, type, comment, scrapId, isSapReversal);
 
                 response.Data = workflowAction;
 
@@ -827,13 +827,13 @@ namespace TDSGScrapManagementServices.Controllers
 
 
         [HttpGet("AutocompleteMaterial")]
-        public async Task<IActionResult> AutocompleteMaterial(string? materialCode, string? materialDescription)
+        public async Task<IActionResult> AutocompleteMaterial(string? materialCode, string? materialDescription, int? plantCodeId)
         {
             try
             {
                 var response = new ResponseModel();
 
-                var action = await _scrapMasterService.AutocompleteMaterial(materialCode, materialDescription);
+                var action = await _scrapMasterService.AutocompleteMaterial(materialCode, materialDescription, plantCodeId);
 
                 response.Data = action;
 
@@ -847,6 +847,29 @@ namespace TDSGScrapManagementServices.Controllers
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
         }
+
+        [HttpPost("ScrapDataChangeTrigger")]
+        public async Task<IActionResult> ScrapDataChangeTrigger(ScrapDataChangeTriggerReqDto scrapDataChangeTriggerReqDto)
+        {
+            try
+            {
+                var response = new ResponseModel();
+
+                var action = await _scrapMasterService.ScrapDataChangeTrigger(scrapDataChangeTriggerReqDto);
+
+                response.Data = action;
+
+                response.Message = ApiMessages.FetchSuccess;
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                SaveException(ex, "ScrapDataChangeTrigger");
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+        }
+
 
         private int GetUserId()
         {

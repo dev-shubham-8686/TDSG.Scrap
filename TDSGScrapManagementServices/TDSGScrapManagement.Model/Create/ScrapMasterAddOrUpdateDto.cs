@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -73,6 +74,8 @@ namespace TDSGScrapManagement.Model.Create
         public bool? IsQcApproval { get; set; } 
 
         public string? MovementTypeMaster_Other { get; set; }   
+
+        public bool? IsAnyQtyAddOrUpdate { get; set; }  
     }
 
 
@@ -104,7 +107,7 @@ namespace TDSGScrapManagement.Model.Create
         public int? UOMId { get; set; }
 
         public int? SAPAreaId { get; set; }
-
+        [NotMapped]
         public string? GlCode { get; set; }
         public string? Memo { get; set; }
         public List<ScrapMasterDetailsAttachmentAdd> ScrapMasterDetailsAttachmentAdds { get; set; } = new();
@@ -131,7 +134,7 @@ namespace TDSGScrapManagement.Model.Create
         public int? UOMId { get; set; }
 
         public int? SAPAreaId { get; set; }
-
+        [NotMapped]
         public string? GlCode { get; set; }
         public string? Memo { get; set; }
     }
@@ -149,10 +152,6 @@ namespace TDSGScrapManagement.Model.Create
         public string? FileBaseString { get; set; }
     }
 
-    //public class DeletedScrapMasterDetailsAttachment
-    //{
-        
-    //}
 
     public class GeneratScrapMaster_ScrapTicketNo_Result
     {
@@ -206,5 +205,43 @@ namespace TDSGScrapManagement.Model.Create
     public class GenerateScrapExcelAdd
     {
         public List<int> ScrapIds { get; set; } = new();
+    }
+
+    public class ScrapDataChangeTriggerResDto
+    {
+        public bool? Result { get; set; }
+
+        public string? ValidationMsg { get; set; }
+    }
+
+    public class ScrapDataChangeTriggerReqDto
+    {
+        public int ScrapId { get; set; }
+
+        public bool? IsReUseMaterial { get; set; }
+
+        public List<ScrapMasterDetailsDataChangeDto> ScrapMasterDetailsDataChangeDtos { get; set; } = new();
+
+        public List<ReUseScrapMasterDetailsDataChangeDto> ReUseScrapMasterDetailsDataChangeDtos { get; set; } = new();
+    }
+
+    public class ScrapMasterDetailsDataChangeDto
+    {
+        public int ScrapDetailsId { get; set; }
+
+        public int? ScrapId { get; set; }
+
+        public double? Quantity { get; set; }
+       
+    }
+
+    public class ReUseScrapMasterDetailsDataChangeDto
+    {
+        public int ReUseScrapDetailsId { get; set; }
+
+        public int? ScrapId { get; set; }
+
+        public double? Quantity { get; set; }
+
     }
 }

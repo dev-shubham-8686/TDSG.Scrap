@@ -42,6 +42,8 @@ const AllReqTab: React.FC<AllReqTabProps> = () => {
     });
   };
 
+
+
   const handlePdf = (id: string, no: string): void => {
     setLoading(true);
     useGetExportToPdfMutation

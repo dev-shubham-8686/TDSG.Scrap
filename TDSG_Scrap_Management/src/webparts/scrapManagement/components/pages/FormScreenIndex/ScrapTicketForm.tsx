@@ -85,6 +85,8 @@ interface IScrapTicketFormProps {
   existingScrapMaster: any;
   isApproverRequest: any;
   docValues: IDocValues;
+  IsSapReversal?: boolean | null;
+  underAmmendment?: boolean;
 }
 
 const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
@@ -112,6 +114,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
   existingScrapMaster,
   isApproverRequest,
   docValues,
+  IsSapReversal,
+  underAmmendment
 }) => {
   const { data: masters, isLoading: mastersIsLoading } =
     useScrapMasterSelection();
@@ -735,11 +739,12 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     if (!value) return;
 
     setLoading(true);
+    const plantCodeId = form.getFieldValue("PlantCodeId") ?? null;
     try {
       const params =
         field === "MaterialCode"
-          ? { materialCode: value, materialDescription: null }
-          : { materialCode: null, materialDescription: value };
+          ? { materialCode: value, materialDescription: null, plantCodeId }
+          : { materialCode: null, materialDescription: value, plantCodeId };
 
       const response = await mutationOfUseGetAutocompleteMaterial.mutateAsync(
         params
@@ -749,7 +754,10 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
         ...prev,
         [id]: response.Data.map((item: any) => ({
           value: item.MaterialId, // Store MaterialId as the value (FK)
-          label: field === "MaterialCode" ? item.MaterialCode : item.MaterialDescription, // Display the name/description
+          label:
+            field === "MaterialCode"
+              ? item.MaterialCode
+              : item.MaterialDescription, // Display the name/description
           item,
         })),
       }));
@@ -763,11 +771,12 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     if (!value) return;
 
     setLoading(true);
+    const plantCodeId = form.getFieldValue("PlantCodeId") ?? null;
     try {
       const params =
         field === "MaterialCode"
-          ? { materialCode: value, materialDescription: null }
-          : { materialCode: null, materialDescription: value };
+          ? { materialCode: value, materialDescription: null, plantCodeId }
+          : { materialCode: null, materialDescription: value, plantCodeId };
 
       const response = await mutationOfUseGetAutocompleteMaterial.mutateAsync(
         params
@@ -777,7 +786,10 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
         ...prev,
         [id]: response.Data.map((item: any) => ({
           value: item.MaterialId, // Store MaterialId as the value (FK)
-          label: field === "MaterialCode"? item.MaterialCode : item.MaterialDescription, // Display the name/description
+          label:
+            field === "MaterialCode"
+              ? item.MaterialCode
+              : item.MaterialDescription, // Display the name/description
           item,
         })),
       }));
@@ -856,6 +868,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       dataIndex: "Description",
       render: (Description: string, record: any) => (
         <AutoComplete
+          style={{ width: "95%" }}
           options={options[record.ScrapDetailsId] || []}
           onSearch={(value) =>
             handleSearch(value, "Description", record.ScrapDetailsId)
@@ -864,7 +877,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
             handleSelect(value, "Description", record.ScrapDetailsId)
           }
           value={Description}
-          disabled={isViewMode}
+          disabled={isViewMode || (underAmmendment && !IsSapReversal)}
           allowClear
           onClear={() => handleClear(record.ScrapDetailsId)}
         >
@@ -887,6 +900,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       dataIndex: "MaterialCode",
       render: (MaterialCode: string, record: any) => (
         <AutoComplete
+          style={{ width: "95%" }}
           options={options[record.ScrapDetailsId] || []}
           onSearch={(value) =>
             handleSearch(value, "MaterialCode", record.ScrapDetailsId)
@@ -895,7 +909,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
             handleSelect(value, "MaterialCode", record.ScrapDetailsId)
           }
           value={MaterialCode}
-          disabled={isViewMode}
+          disabled={isViewMode || (underAmmendment && !IsSapReversal)}
         >
           <Input
             placeholder="Enter Material Code"
@@ -918,9 +932,10 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       dataIndex: "Quantity",
       render: (Quantity: any, record: any) => (
         <InputNumber
+          style={{ width: "95%" }}
           precision={2}
           placeholder="Enter Quantity"
-          disabled={isViewMode}
+          disabled={isViewMode || (underAmmendment && !IsSapReversal)}
           controls={false} // Hide the up/down buttons
           value={Quantity}
           onBlur={(e) => {
@@ -948,7 +963,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           onChange={(value) =>
             handleInputChange(value, "UOMId", record.ScrapDetailsId)
           }
-          disabled={isViewMode}
+          disabled={isViewMode || (underAmmendment && !IsSapReversal)}
         >
           {masters?.UOMMasterSelView.map((item) => (
             <Option key={item.UOMId} value={item.UOMId}>
@@ -970,7 +985,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           onChange={(value) =>
             handleInputChange(value, "SAPAreaId", record.ScrapDetailsId)
           }
-          disabled={isViewMode}
+          disabled={isViewMode || (underAmmendment && !IsSapReversal)}
         >
           {masters?.SAPMasterSelView.map((item) => (
             <Option key={item.SAPId} value={item.SAPId}>
@@ -981,31 +996,32 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       ),
     },
 
-    {
-      title: "GL Code",
-      dataIndex: "GlCode",
-      render: (GlCode: any, record: any) => (
-        <Input
-          value={GlCode}
-          maxLength={100}
-          onChange={(e) =>
-            handleInputChange(e.target.value, "GlCode", record.ScrapDetailsId)
-          }
-          disabled={isViewMode}
-        />
-      ),
-    },
+    // {
+    //   title: "GL Code",
+    //   dataIndex: "GlCode",
+    //   render: (GlCode: any, record: any) => (
+    //     <Input
+    //       value={GlCode}
+    //       maxLength={100}
+    //       onChange={(e) =>
+    //         handleInputChange(e.target.value, "GlCode", record.ScrapDetailsId)
+    //       }
+    //       disabled={isViewMode}
+    //     />
+    //   ),
+    // },
     {
       title: "Memo",
       dataIndex: "Memo",
       render: (Memo: any, record: any) => (
         <Input
+          style={{ width: "95%" }}
           value={Memo}
           maxLength={100}
           onChange={(e) =>
             handleInputChange(e.target.value, "Memo", record.ScrapDetailsId)
           }
-          disabled={isViewMode}
+          disabled={isViewMode || (underAmmendment && !IsSapReversal)}
         />
       ),
     },
@@ -1030,7 +1046,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 className="action-btn"
                 icon={<FontAwesomeIcon title="Upload" icon={faFileUpload} />}
                 onClick={() => handleUploadModalOpen(record)}
-                disabled={isViewMode}
+                disabled={isViewMode || (underAmmendment && !IsSapReversal)}
               />
             ) : null}
 
@@ -1042,7 +1058,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 className="action-btn"
                 icon={<FontAwesomeIcon title="Add" icon={faPlusCircle} />}
                 onClick={() => handleSerialModelOpen(record)}
-                disabled={isViewMode}
+                disabled={isViewMode || (underAmmendment && !IsSapReversal)}
               />
             )}
 
@@ -1068,7 +1084,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           onClick={() =>
             handleDeleteRow(record.ScrapDetailsId, record.ScrapId, record.IsNew)
           }
-          disabled={isViewMode}
+          disabled={isViewMode || (underAmmendment && !IsSapReversal)}
         />
       ),
     },
@@ -1082,6 +1098,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       dataIndex: "Description",
       render: (Description: string, record: any) => (
         <AutoComplete
+          style={{ width: "95%" }}
           options={reUseOptions[record.ReUseScrapDetailsId] || []}
           onSearch={(value) =>
             handleReuseSearch(value, "Description", record.ReUseScrapDetailsId)
@@ -1090,7 +1107,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
             handleReuseSelect(value, "Description", record.ReUseScrapDetailsId)
           }
           value={Description}
-          disabled={isViewMode}
+          disabled={isViewMode || (underAmmendment && !IsSapReversal)}
           allowClear
           onClear={() => handleReuseClear(record.ReUseScrapDetailsId)}
         >
@@ -1113,6 +1130,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       dataIndex: "MaterialCode",
       render: (MaterialCode: string, record: any) => (
         <AutoComplete
+          style={{ width: "95%" }}
           options={reUseOptions[record.ReUseScrapDetailsId] || []}
           onSearch={(value) =>
             handleReuseSearch(value, "MaterialCode", record.ReUseScrapDetailsId)
@@ -1121,7 +1139,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
             handleReuseSelect(value, "MaterialCode", record.ReUseScrapDetailsId)
           }
           value={MaterialCode}
-          disabled={isViewMode}
+          disabled={isViewMode || (underAmmendment && !IsSapReversal)}
         >
           <Input
             placeholder="Enter Material Code"
@@ -1134,7 +1152,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
               )
             }
             allowClear
-            onClear={() => handleClear(record.ReUseScrapDetailsId)}
+            onClear={() => handleReuseClear(record.ReUseScrapDetailsId)}
           />
         </AutoComplete>
       ),
@@ -1144,9 +1162,10 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       dataIndex: "Quantity",
       render: (Quantity: any, record: any) => (
         <InputNumber
+          style={{ width: "95%" }}
           precision={2}
           placeholder="Enter Quantity"
-          disabled={isViewMode}
+          disabled={isViewMode || (underAmmendment && !IsSapReversal)}
           controls={false} // Hide the up/down buttons
           value={Quantity}
           onBlur={(e) => {
@@ -1186,7 +1205,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
               record.ReUseScrapDetailsId
             )
           }
-          disabled={isViewMode}
+          disabled={isViewMode || (underAmmendment && !IsSapReversal)}
         >
           {masters?.UOMMasterSelView.map((item) => (
             <Option key={item.UOMId} value={item.UOMId}>
@@ -1212,7 +1231,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
               record.ReUseScrapDetailsId
             )
           }
-          disabled={isViewMode}
+          disabled={isViewMode || (underAmmendment && !IsSapReversal)}
         >
           {masters?.SAPMasterSelView.map((item) => (
             <Option key={item.SAPId} value={item.SAPId}>
@@ -1222,29 +1241,30 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
         </Select>
       ),
     },
-    {
-      title: "GL Code",
-      dataIndex: "GlCode",
-      render: (GlCode: any, record: any) => (
-        <Input
-          value={GlCode}
-          maxLength={100}
-          onChange={(e) =>
-            handleReUseScrapInputChange(
-              e.target.value,
-              "GlCode",
-              record.ReUseScrapDetailsId
-            )
-          }
-          disabled={isViewMode}
-        />
-      ),
-    },
+    // {
+    //   title: "GL Code",
+    //   dataIndex: "GlCode",
+    //   render: (GlCode: any, record: any) => (
+    //     <Input
+    //       value={GlCode}
+    //       maxLength={100}
+    //       onChange={(e) =>
+    //         handleReUseScrapInputChange(
+    //           e.target.value,
+    //           "GlCode",
+    //           record.ReUseScrapDetailsId
+    //         )
+    //       }
+    //       disabled={isViewMode}
+    //     />
+    //   ),
+    // },
     {
       title: "Memo",
       dataIndex: "Memo",
       render: (Memo: any, record: any) => (
         <Input
+          style={{ width: "95%" }}
           value={Memo}
           maxLength={100}
           onChange={(e) =>
@@ -1254,7 +1274,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
               record.ReUseScrapDetailsId
             )
           }
-          disabled={isViewMode}
+          disabled={isViewMode || (underAmmendment && !IsSapReversal)}
         />
       ),
     },
@@ -1272,7 +1292,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
               record.IsNew
             )
           }
-          disabled={isViewMode}
+          disabled={isViewMode || (underAmmendment && !IsSapReversal)}
         />
       ),
     },
@@ -1357,12 +1377,12 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 placeholder="Select Movement Type"
                 disabled={
                   existingScrapMaster &&
-                  (existingScrapMaster.SeqNumber ===
-                    WORKFLOW_STEPS.Third_DHEAD) &&
+                  existingScrapMaster.SeqNumber ===
+                    WORKFLOW_STEPS.Third_DHEAD &&
                   user?.isFromIGTeam &&
                   isApproverRequest
                     ? false
-                    : isViewMode
+                    : isViewMode || (underAmmendment && !IsSapReversal)
                 }
                 onChange={handleMovementTypeChange}
               >
@@ -1389,12 +1409,12 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                   disabled={
                     //isViewMode
                     existingScrapMaster &&
-                    (existingScrapMaster.SeqNumber ===
-                      WORKFLOW_STEPS.Third_DHEAD) &&
+                    existingScrapMaster.SeqNumber ===
+                      WORKFLOW_STEPS.Third_DHEAD &&
                     user?.isFromIGTeam &&
                     isApproverRequest
                       ? false
-                      : isViewMode
+                      : isViewMode || (underAmmendment && !IsSapReversal)
                   }
                 />
               </Form.Item>
@@ -1450,7 +1470,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 onChange={handlePlantCodeChange}
                 style={{ width: "95%" }}
                 placeholder="Select Plant Code"
-                disabled={isViewMode}
+                disabled={isViewMode || (underAmmendment && !IsSapReversal)}
               >
                 {masters?.PlantCodeMasterSelView.map((item) => (
                   <Option key={item.PlantCodeId} value={item.PlantCodeId}>
@@ -1472,7 +1492,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 onChange={handlePlantNameChange}
                 style={{ width: "95%" }}
                 placeholder="Select Plant Name"
-                disabled={isViewMode}
+                disabled={isViewMode || (underAmmendment && !IsSapReversal)}
               >
                 {masters?.PlantCodeMasterSelView.map((item) => (
                   <Option key={item.PlantCodeId} value={item.PlantCodeId}>
@@ -1574,7 +1594,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
               </Col>
               <Col span={8}>
                 <Form.Item
-                  label="Is Qc Approval"
+                  label="QC Approval Required"
                   name="IsQcApproval"
                   valuePropName="checked"
                 >
@@ -1736,12 +1756,12 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                   value={numRows === 0 ? "" : numRows}
                   placeholder="Number of Rows"
                   style={{ width: "200px" }}
-                  disabled={isViewMode}
+                  disabled={isViewMode || (underAmmendment && !IsSapReversal)}
                 />
                 <Button
                   type="primary"
                   onClick={handleAddRow}
-                  disabled={isViewMode}
+                  disabled={isViewMode || (underAmmendment && !IsSapReversal)}
                 >
                   Add Rows
                 </Button>
@@ -1799,12 +1819,12 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                     value={numReuseScrapRows === 0 ? "" : numReuseScrapRows}
                     placeholder="Number of Rows"
                     style={{ width: "200px" }}
-                    disabled={isViewMode}
+                    disabled={isViewMode || (underAmmendment && !IsSapReversal)}
                   />
                   <Button
                     type="primary"
                     onClick={handleAddReUseScrapRow}
-                    disabled={isViewMode}
+                    disabled={isViewMode || (underAmmendment && !IsSapReversal)}
                   >
                     Add Rows
                   </Button>

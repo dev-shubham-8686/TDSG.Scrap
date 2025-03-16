@@ -19,7 +19,7 @@ export const validateScrapDetails = (
       errorMessages.push("Quantity (must be a positive number)");
     if (!record.UOMId) errorMessages.push("UOM");
     if (!record.SAPAreaId) errorMessages.push("SAP Area");
-    if (!record.GlCode?.trim()) errorMessages.push("GL Code");
+    //if (!record.GlCode?.trim()) errorMessages.push("GL Code");
     if (!record.Memo?.trim()) errorMessages.push("Memo");
 
     if (errorMessages.length > 0) {
@@ -60,7 +60,7 @@ export const validateReUseScrapDetails = (
       errorMessages.push("Quantity (must be a positive number)");
     if (!record.UOMId) errorMessages.push("UOM");
     if (!record.SAPAreaId) errorMessages.push("SAP Area");
-    if (!record.GlCode?.trim()) errorMessages.push("GL Code");
+    //if (!record.GlCode?.trim()) errorMessages.push("GL Code");
     if (!record.Memo?.trim()) errorMessages.push("Memo");
 
     if (errorMessages.length > 0) {

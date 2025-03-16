@@ -165,7 +165,7 @@ namespace TDSGScrapManagement.Data.Repositories
         public async Task<bool> SendScrapEmail(int requestId, EmailNotificationAction emailNotification, string comment = null, int nextApproverTaskId = 0, int reOpenDeleateUserId = 0)
         {
             bool emailSent = false;
-            return emailSent;
+            
             try
             {
                 StringBuilder emailBody = new StringBuilder();
@@ -196,6 +196,10 @@ namespace TDSGScrapManagement.Data.Repositories
                 string? adminEmailNotification = _configuration["AdminEmailNotification"];
                 string? documentLink = _configuration["SPSiteUrl"] + _configuration["SCRAPURL"];
 
+                string? reqName = null;
+                string? reqDiv = null;
+                string? reqDept = null;
+
                 if (requestId > 0)
                 {
                     var _getScrap = await _context.ScrapMaster.FindAsync(requestId);
@@ -211,6 +215,9 @@ namespace TDSGScrapManagement.Data.Repositories
                     {
                         requesterUserName = _userDetails.EmployeeName;
                         requesterUserEmail = _userDetails.Email;
+                        reqName = _userDetails.EmployeeName;
+                        reqDiv = _userDetails.Division;
+                        reqDept = _userDetails.Department;
                     }
 
                     var _approverData = await _context.GetScrapWorkFlowData(requestId);
@@ -300,7 +307,7 @@ namespace TDSGScrapManagement.Data.Repositories
                                     }
                                     else
                                     {
-                                        if (item.SequenceNo == 2 || item.SequenceNo == 5)
+                                        if (item.SequenceNo == 4)
                                         {
                                             if (string.IsNullOrEmpty(item.email))
                                             {
@@ -334,7 +341,7 @@ namespace TDSGScrapManagement.Data.Repositories
                                     }
                                     else
                                     {
-                                        if (item.SequenceNo == 2 || item.SequenceNo == 5)
+                                        if (item.SequenceNo == 4)
                                         {
                                             if (string.IsNullOrEmpty(item.email))
                                             {
@@ -373,7 +380,7 @@ namespace TDSGScrapManagement.Data.Repositories
                                     }
                                     else
                                     {
-                                        if (item.SequenceNo == 2 || item.SequenceNo == 5)
+                                        if (item.SequenceNo == 4)
                                         {
                                             if (string.IsNullOrEmpty(item.email))
                                             {
@@ -408,7 +415,7 @@ namespace TDSGScrapManagement.Data.Repositories
                                     }
                                     else
                                     {
-                                        if (item.SequenceNo == 2 || item.SequenceNo == 5)
+                                        if (item.SequenceNo == 4)
                                         {
                                             if (string.IsNullOrEmpty(item.email))
                                             {
@@ -495,10 +502,14 @@ namespace TDSGScrapManagement.Data.Repositories
                                 docLink = documentLink + "form/view/" + requestId;
                             }
 
-                            emailBody = emailBody.Replace("#ScrapLink#", docLink);
-                            emailBody = emailBody.Replace("#RequestNumber#", _getScrap.ScrapTicketNo);
+                            
                             emailBody = emailBody.Replace("#Requestor#", requesterUserName);
+                            emailBody = emailBody.Replace("#RequestorName#", reqName);
+                            emailBody = emailBody.Replace("#RequestorDiv#", reqDiv);
+                            emailBody = emailBody.Replace("#RequestorDept#", reqDept);
+                            emailBody = emailBody.Replace("#RequestNumber#", _getScrap.ScrapTicketNo);
                             emailBody = emailBody.Replace("#Comment#", comment);
+                            emailBody = emailBody.Replace("#ScrapLink#", docLink);
                             emailBody = emailBody.Replace("#AdminEmailID#", adminEmailNotification);
                             emailSent = SendEmailNotification(emailToAddressList.Distinct().ToList(), emailCCAddressList.Distinct().ToList(), emailBody, emailSubject);
 

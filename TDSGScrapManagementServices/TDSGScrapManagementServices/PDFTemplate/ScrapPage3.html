@@ -18,6 +18,27 @@
             width: 100% !important;
             border: 1px solid #777 !important;
         }
+
+        /* Ensure Page Breaks Correctly in Print */
+        @media print {
+            body {
+                margin: 0;
+                padding: 0;
+            }
+
+            table {
+                page-break-inside: avoid;
+            }
+
+            tr {
+                page-break-inside: avoid;
+                page-break-after: auto;
+            }
+
+            .page-break {
+                page-break-before: always;
+            }
+        }
     </style>
 </head>
 <body style="
@@ -28,7 +49,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      margin: 12px;
+      /*margin: 12px;*/
     ">
 
 

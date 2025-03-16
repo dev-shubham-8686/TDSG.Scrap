@@ -68,5 +68,7 @@ namespace TDSGScrapManagement.Model.Models
         public bool? IsQcApproval { get; set; }
 
         public string? MovementTypeMaster_Other { get; set; }
+
+        public bool? IsSapReversal { get; set; }
     }
 }
