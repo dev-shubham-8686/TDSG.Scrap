@@ -148,6 +148,16 @@ public partial class TDSGScrapManagementDbContext : DbContext
 
     }
 
+    public async Task SPP_SerialNumMaster_Remove_On_ScrapMasterDetails(int scrapDetailsId, bool isRemove, int updatedBy)
+    {
+        var scrapDetailsIdParam = new Microsoft.Data.SqlClient.SqlParameter("@ScrapDetailsId", scrapDetailsId);
+        var isRemoveParam = new Microsoft.Data.SqlClient.SqlParameter("@IsRemove", isRemove);
+        var updatedByParam = new Microsoft.Data.SqlClient.SqlParameter("@UpdatedBy", updatedBy);
+
+        await Database.ExecuteSqlRawAsync("EXECUTE dbo.SPP_SerialNumMaster_Remove_On_ScrapMasterDetails @ScrapDetailsId, @IsRemove, @UpdatedBy", scrapDetailsIdParam, isRemoveParam, updatedByParam);
+
+    }
+
     public async Task<List<ScrapWorkFlowDetailsViewModel>> GetScrapWorkFlowData(int scrapId)
     {
         var scrapIdParam = new Microsoft.Data.SqlClient.SqlParameter("@ScrapId", scrapId);

@@ -115,7 +115,9 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   const [selectedEmployee, setSelectedEmployee] = useState<number | null>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [IsSapReversal, setIsSapReversal] = useState<boolean | null>(null);
-  const [IsAnyQtyAddOrUpdate, setIsAnyQtyAddOrUpdate] = useState<boolean | null>(null);
+  const [IsAnyQtyAddOrUpdate, setIsAnyQtyAddOrUpdate] = useState<
+    boolean | null
+  >(null);
 
   const useGetScrapWorkFlowMutation = useGetScrapWorkFlow();
   const useGetCurrentApproverTaskMutation = useGetCurrentApproverTask();
@@ -128,7 +130,8 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   const useActionInsertDelegateMutation = useActionInsertDelegate();
   const useDeleteScrapMasterAttchmentMutation = useDeleteScrapMasterAttchment();
   const useAddScrapMasterAttachmentMutation = useAddScrapMasterAttachment();
-  const useActionScrapDataChangeTriggerMutation = useActionScrapDataChangeTrigger();
+  const useActionScrapDataChangeTriggerMutation =
+    useActionScrapDataChangeTrigger();
 
   //#region SerailNumState
   const [serialNumList, setSerialNumList] = React.useState<
@@ -248,7 +251,8 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
         } else if (
           IsQcApproval &&
           selectedPlantCode !== "GJAA" &&
-          selectedPlantCode !== "GJAM"
+          selectedPlantCode !== "GJAM" &&
+          selectedPlantCode !== "GJAZ"
         ) {
           finalSelectedPlant = -1; // NA if IsQcApproval is ON but plant is not allowed
         }
@@ -323,8 +327,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
             IsSubmit: true,
             IsAmendReSubmitTask: true,
           });
-          
-  
+
           const newScrapDetailsRecords = scrapDetails
             .filter((row) => row.IsNew)
             .map((row) => ({
@@ -332,7 +335,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
               ScrapId: 0,
               Quantity: row.Quantity,
             }));
-  
+
           const existingScrapDetailsRecords = scrapDetails
             .filter((row) => !row.IsNew)
             .map((row) => ({
@@ -340,7 +343,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
               ScrapId: row.ScrapId,
               Quantity: row.Quantity,
             }));
-  
+
           const newReUseScrapDetailsRecords = reUseScrapDetail
             .filter((row) => row.IsNew)
             .map((row) => ({
@@ -348,41 +351,48 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
               ScrapId: 0,
               Quantity: row.Quantity,
             }));
-  
+
           const existingReUseScrapDetailsRecords = reUseScrapDetail
             .filter((row) => !row.IsNew)
             .map((row) => ({
               ReUseScrapDetailsId: row.ReUseScrapDetailsId,
               ScrapId: row.ScrapId,
-              Quantity: row.Quantity
+              Quantity: row.Quantity,
             }));
-  
+
           const allScrapDetailsRecords = [
             ...newScrapDetailsRecords,
             ...existingScrapDetailsRecords,
           ];
-  
+
           const allReUseScrapDetailsRecords = [
             ...newReUseScrapDetailsRecords,
             ...existingReUseScrapDetailsRecords,
           ];
-  
+
           const data = {
             ScrapId: id ? parseInt(id, 10) : 0,
             IsReUseMaterial: form.getFieldValue("IsReUseMaterial") ?? null,
             ScrapMasterDetailsDataChangeDtos: allScrapDetailsRecords ?? [],
-            ReUseScrapMasterDetailsDataChangeDtos: allReUseScrapDetailsRecords ?? [],
+            ReUseScrapMasterDetailsDataChangeDtos:
+              allReUseScrapDetailsRecords ?? [],
           };
 
-          const mutationOfScrapDataChangeTriggerMutation =
-          await useActionScrapDataChangeTriggerMutation.mutateAsync(data);
+          try {
+            setLoading(true);
 
-          if(mutationOfScrapDataChangeTriggerMutation.Data.Result === true){
-            setIsAnyQtyAddOrUpdate(true);
-            await handleOpenModal();
-          }else{
-            setIsAnyQtyAddOrUpdate(false);
-            form.submit();
+            const mutationOfScrapDataChangeTriggerMutation =
+              await useActionScrapDataChangeTriggerMutation.mutateAsync(data);
+
+            if (mutationOfScrapDataChangeTriggerMutation.Data.Result === true) {
+              setIsAnyQtyAddOrUpdate(true);
+              await handleOpenModal();
+            } else {
+              setIsAnyQtyAddOrUpdate(false);
+              form.submit();
+            }
+          } finally {
+            setLoading(false);
           }
         }
       })
@@ -546,7 +556,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           IsNa: submitFormState.IsNa,
           IsQcApproval: values.IsQcApproval,
           MovementTypeMaster_Other: values.MovementTypeMaster_Other,
-          IsAnyQtyAddOrUpdate: IsAnyQtyAddOrUpdate
+          IsAnyQtyAddOrUpdate: IsAnyQtyAddOrUpdate,
         };
 
         useScrapMasterAddOrUpdateMutation

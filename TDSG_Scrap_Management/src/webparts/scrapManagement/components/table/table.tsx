@@ -382,8 +382,8 @@ const Table: React.FC<ITable> = ({
               placeholder="Select Division"
               value={divisionId}
               onChange={(value) => setDivisionId(value)}
-              style={{ width: "200px" }}
               allowClear
+              popupMatchSelectWidth={false}
               options={divisions.map((div) => ({
                 value: div.DivisionID,
                 label: div.Name,
@@ -393,8 +393,8 @@ const Table: React.FC<ITable> = ({
             <Select
               placeholder="Select Department"
               value={departmentId}
+              popupMatchSelectWidth={false}
               onChange={(value) => setDepartmentId(value)}
-              style={{ width: "200px" }}
               allowClear
               options={departments.map((dept) => ({
                 value: dept.DepartmentID,

@@ -33,13 +33,17 @@ namespace TDSGScrapManagement.Data.Repositories
         #region public method
         public async Task<UserModel> Login(string email)
         {
+            int userId = 0;
+
             try
             {
                 var employee = _context.EmployeeViews.Where(x => x.Email == email).FirstOrDefault();
                 if (employee == null)
                 {
-                    return null;
+                    throw new Exception("User dose not exist or active.");
                 }
+
+                userId = employee.EmployeeID;
 
                 // User is exist so pass other wise add
                 int roleId = 0;
@@ -81,7 +85,7 @@ namespace TDSGScrapManagement.Data.Repositories
 
                 if (role == null)
                 {
-                    return null;
+                    throw new Exception("User does not assign any role.");
                 }
 
                 var memberOfIG = _context.IgMemberMasters.Where(c => c.UserId == employee.EmployeeID && c.IsActive == true).FirstOrDefault();
@@ -125,7 +129,7 @@ namespace TDSGScrapManagement.Data.Repositories
             }
             catch(Exception ex)
             {
-                _exceptionRepository.CallException(ex, "Login", 0);
+                _exceptionRepository.CallException(ex, "Login", userId);
                 return null;
             }
         }

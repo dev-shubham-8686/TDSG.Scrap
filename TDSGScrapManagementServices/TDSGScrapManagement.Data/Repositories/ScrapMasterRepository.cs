@@ -749,7 +749,7 @@ namespace TDSGScrapManagement.Data.Repositories
             {
                 var validate = await ScrapSerailValidation(false, true, scrapMasterAddOrUpdateDto);
 
-                
+
                 if (validate != null)
                 {
                     scrapMasterAddOrUpdateDto.ValidationMsg = validate;
@@ -823,7 +823,7 @@ namespace TDSGScrapManagement.Data.Repositories
                         await _context.ScrapMasterDetails.AddAsync(newScrapMasterDetails);
                         await _context.SaveChangesAsync();
 
-                        
+
 
                         bool IsUploadFile = false;
 
@@ -1127,7 +1127,7 @@ namespace TDSGScrapManagement.Data.Repositories
                     else if (scrapMasterAddOrUpdateDto.IsSubmit == true && scrapMasterAddOrUpdateDto.IsAmendReSubmitTask == true)
                     {
                         //await ReSubmitRequest(ScrapId, scrapMasterAddOrUpdateDto.UserId ?? 0, scrapMasterAddOrUpdateDto.WorkflowComments ?? "ReSubmit Request", scrapMasterAddOrUpdateDto.SelectedUserId, scrapMasterAddOrUpdateDto.IsNa);
-                        if(scrapMasterAddOrUpdateDto.IsAnyQtyAddOrUpdate == true)
+                        if (scrapMasterAddOrUpdateDto.IsAnyQtyAddOrUpdate == true)
                         {
                             await ReSubmitRequest(ScrapId, scrapMasterAddOrUpdateDto.UserId ?? 0, scrapMasterAddOrUpdateDto.WorkflowComments ?? "ReSubmit Request", scrapMasterAddOrUpdateDto.SelectedUserId, scrapMasterAddOrUpdateDto.IsNa);
                         }
@@ -1437,7 +1437,7 @@ namespace TDSGScrapManagement.Data.Repositories
                         }
 
                         #endregion
-                        
+
                     }
                 }
             }
@@ -1480,6 +1480,8 @@ namespace TDSGScrapManagement.Data.Repositories
 
             getScrapDetails.IsDeleted = true;
             await _context.SaveChangesAsync();
+
+            await _context.SPP_SerialNumMaster_Remove_On_ScrapMasterDetails(ScrapDetailsId, true, 0);
 
             return true;
         }
@@ -1782,13 +1784,13 @@ namespace TDSGScrapManagement.Data.Repositories
                     getScrapMaster.Status = ApprovalTaskStatus.InReview.ToString();
 
                     await _context.SaveChangesAsync();
-                    
+
 
                     var askToAmendTaskDetail = await _context.WorkflowMasters.Where(x => x.FormId == scrapId
                     && x.Status == ApprovalTaskStatus.UnderAmendment.ToString() &&
                     x.IsActive == true).FirstOrDefaultAsync();
 
-                    if(askToAmendTaskDetail != null)
+                    if (askToAmendTaskDetail != null)
                     {
                         askToAmendTaskDetail.Status = ApprovalTaskStatus.InReview.ToString();
 
@@ -2333,7 +2335,7 @@ namespace TDSGScrapManagement.Data.Repositories
 
                     // Get properties and determine columns to exclude
                     var properties = excelData.GetType().GetGenericArguments()[0].GetProperties();
-                    var columnsToExclude = new List<int>() {19, 21, 22, 23 }; // Adjust this list based on your exclusion logic
+                    var columnsToExclude = new List<int>() { 19, 21, 22, 23 }; // Adjust this list based on your exclusion logic
 
                     // Write header, excluding specified columns
                     int columnIndex = 1;
@@ -2409,9 +2411,9 @@ namespace TDSGScrapManagement.Data.Repositories
             {
                 string? comma_sep_scrapIds = "";
 
-                if(generateScrapExcelAdd != null)
+                if (generateScrapExcelAdd != null)
                 {
-                    if(generateScrapExcelAdd.ScrapIds != null && generateScrapExcelAdd.ScrapIds.Count > 0)
+                    if (generateScrapExcelAdd.ScrapIds != null && generateScrapExcelAdd.ScrapIds.Count > 0)
                     {
                         comma_sep_scrapIds = string.Join(",", generateScrapExcelAdd.ScrapIds);
                     }
@@ -2425,7 +2427,7 @@ namespace TDSGScrapManagement.Data.Repositories
 
                     // Get properties and determine columns to exclude
                     var properties = excelData.GetType().GetGenericArguments()[0].GetProperties();
-                    var columnsToExclude = new List<int>() {19, 21, 22, 23 }; // Adjust this list based on your exclusion logic
+                    var columnsToExclude = new List<int>() { 19, 21, 22, 23 }; // Adjust this list based on your exclusion logic
 
                     // Write header, excluding specified columns
                     int columnIndex = 1;
@@ -2760,7 +2762,7 @@ namespace TDSGScrapManagement.Data.Repositories
             return null;
         }
 
-        public async Task<string> ScrapPage1(int scrapId)
+        private async Task<string> ScrapPage1(int scrapId)
         {
             var scrapView = await _context.ExportToScrapPdf(scrapId);
             var scrapDetailsView = await _context.ExportScrapDetailsPdfData(scrapId);
@@ -2802,7 +2804,7 @@ namespace TDSGScrapManagement.Data.Repositories
                     strScrapDetailsSection += $"<td style='width: 18.1067%; text-align: center;'>{sd?.MaterialCode}</td>";
                     strScrapDetailsSection += $"<td style='width: 19.9074%; text-align: center;'>{sd?.Description}</td>";
                     strScrapDetailsSection += $"<td style='width: 8.5648%; text-align: center;' colspan='2'>{sd?.UOMName}</td>";
-                    strScrapDetailsSection += $"<td style='width: 10.9838%; text-align: center;'>{sd?.Quantity}</td>";
+                    strScrapDetailsSection += $"<td style='width: 10.9838%; text-align: center;'>{(sd?.Quantity > 0 ? "-" : "")}{sd?.Quantity}</td>";
                     strScrapDetailsSection += $"<td style='width: 12.9629%; text-align: center;' colspan='2'>{sd?.Value}</td>";
                     strScrapDetailsSection += $"<td style='width: 21.2346%; text-align: center;'>{sd?.SAPName}</td>";
                     strScrapDetailsSection += "</tr>";
@@ -2827,7 +2829,7 @@ namespace TDSGScrapManagement.Data.Repositories
             strScrapDetailsSection += "<td style='width: 18.1067%;'></td>";
             strScrapDetailsSection += "<td style='width: 19.9074%;'></td>";
             strScrapDetailsSection += "<td style='width: 8.5648%;' colspan='2'></td>";
-            strScrapDetailsSection += $"<td style='width: 10.9838%; text-align: center;'><strong>{totalQuantity}</strong></td>"; // Total Quantity
+            strScrapDetailsSection += $"<td style='width: 10.9838%; text-align: center;'><strong>{(totalQuantity > 0 ? "-" : "")}{totalQuantity}</strong></td>"; // Total Quantity
             strScrapDetailsSection += "<td style='width: 12.9629%;' colspan='2'></td>";
             strScrapDetailsSection += "<td style='width: 21.2346%;'></td>";
             strScrapDetailsSection += "</tr>";
@@ -2838,7 +2840,7 @@ namespace TDSGScrapManagement.Data.Repositories
             return sb.ToString();
         }
 
-        public async Task<string> ScrapPage2(int scrapId)
+        private async Task<string> ScrapPage2(int scrapId)
         {
             var scrapSerialTextView = await _context.ExportScrapDetailsSerialPdfData(scrapId);
 
@@ -2851,112 +2853,99 @@ namespace TDSGScrapManagement.Data.Repositories
             string? htmlTemplate = System.IO.File.ReadAllText(templateFilePath);
             sb.Append(htmlTemplate);
 
-            //string strScrapSerialSection = "";
-            //if (scrapSerialTextView != null && scrapSerialTextView.Count > 0)
-            //{
-            //    int count = 0;
-
-            //    foreach (var sr in scrapSerialTextView)
-            //    {
-            //        // Start a new row every 4 items
-            //        if (count % 4 == 0)
-            //        {
-            //            if (count > 0) strScrapSerialSection += "</tr>"; // Close the previous row if it's not the first
-            //            strScrapSerialSection += "<tr>"; // Open a new row
-            //        }
-
-            //        // Add serial index and serial number
-            //        strScrapSerialSection += $"<td style='width: 6.332%; text-align: center;'><strong>{count + 1}</strong></td>";
-            //        strScrapSerialSection += $"<td style='width: 18.6873%; text-align: center;'>{sr.SerialNumText}</td>";
-
-            //        count++;
-            //    }
-
-            //    //// Fill remaining empty `<td>` to ensure 4 columns in the last row
-            //    //int remainingCells = (4 - (count % 4)) % 4; // Ensure last row has 4 columns
-            //    //for (int i = 0; i < remainingCells; i++)
-            //    //{
-            //    //    strScrapSerialSection += "<td style='width: 25%;'></td>";
-            //    //}
-
-            //    //strScrapSerialSection += "</tr>"; // Close last row
-            //}
-            //else
-            //{
-            //    // If there are no serial numbers, create an empty row with 4 cells
-            //    strScrapSerialSection += "<tr>";
-            //    strScrapSerialSection += "<td style='width: 5.3282%; text-align: center;'></td>";
-            //    strScrapSerialSection += "<td style='width: 19.6911%; text-align: center;'>";
-            //    strScrapSerialSection += "<br>";
-            //    strScrapSerialSection += "</td>";
-            //    strScrapSerialSection += "<td style='width: 6.332%; text-align: center;'></td>";
-            //    strScrapSerialSection += "<td style='width: 18.6873%; text-align: center;'>";
-            //    strScrapSerialSection += "<br>";
-            //    strScrapSerialSection += "</td>";
-            //    strScrapSerialSection += "<td style='width: 6.4093%; text-align: center;'></td>";
-            //    strScrapSerialSection += "<td style='width: 18.61%; text-align: center;'>";
-            //    strScrapSerialSection += "<br>";
-            //    strScrapSerialSection += "</td>";
-            //    strScrapSerialSection += "<td style='width: 6.2548%; text-align: center;'>8</td>";
-            //    strScrapSerialSection += "<td style='width: 18.6873%; text-align: center;'>";
-            //    strScrapSerialSection += "<br>";
-            //    strScrapSerialSection += "</td>"; 
-            //    strScrapSerialSection += "</tr>";
-            //}
-
-
             string strScrapSerialSection = "";
+            int maxSerialsPerPage = 116;
+
             if (scrapSerialTextView != null && scrapSerialTextView.Count > 0)
             {
                 int totalItems = scrapSerialTextView.Count;
-                int totalCols = 4; // Number of columns
-                int totalRows = (int)Math.Ceiling(totalItems / (double)totalCols); // Calculate number of rows needed
+                int totalPages = (int)Math.Ceiling(totalItems / (double)maxSerialsPerPage);
+                int totalCols = 4; // Number of Sr.No and Serial Number pairs
 
-                for (int i = 0; i < totalRows; i++) // Iterate over rows
+                for (int page = 0; page < totalPages; page++) // Iterate over pages
                 {
-                    strScrapSerialSection += "<tr>"; // Start a new row
-
-                    for (int j = 0; j < totalCols; j++) // Iterate over columns
+                    if (page > 0)
                     {
-                        int index = i + (j * totalRows); // Calculate vertical index
-
-                        if (index < totalItems)
-                        {
-                            // Add Sr. No and Serial Number, keeping original widths
-                            strScrapSerialSection += $"<td style='width: 6.332%; text-align: center;'><strong>{index + 1}</strong></td>";
-                            strScrapSerialSection += $"<td style='width: 18.6873%; text-align: center;'>{scrapSerialTextView[index].SerialNumText}</td>";
-                        }
-                        else
-                        {
-                            // Fill empty columns if no data available
-                            strScrapSerialSection += "<td style='width: 6.332%;'></td><td style='width: 18.6873%;'></td>";
-                        }
+                        strScrapSerialSection += "<div class='page-break'></div>"; // Page break for new page
                     }
 
-                    strScrapSerialSection += "</tr>"; // Close the row
+                    strScrapSerialSection += @"
+        <table>
+            <tr>
+                <td style='width: 5.3241%; text-align: center; background-color: rgb(197, 198, 208);'><strong>Sr.No</strong></td>
+                <td style='width: 19.6759%; text-align: center; background-color: rgb(197, 198, 208);'></td>
+                <td style='width: 6.3301%; text-align: center; background-color: rgb(197, 198, 208);'><strong>Sr.No</strong></td>
+                <td style='width: 18.6699%; text-align: center; background-color: rgb(197, 198, 208);'></td>
+                <td style='width: 6.3937%; text-align: center; background-color: rgb(197, 198, 208);'><strong>Sr.No</strong></td>
+                <td style='width: 18.6063%; text-align: center; background-color: rgb(197, 198, 208);'></td>
+                <td style='width: 6.2423%; text-align: center; background-color: rgb(197, 198, 208);'><strong>Sr.No</strong></td>
+                <td style='width: 18.7577%; text-align: center; background-color: rgb(197, 198, 208);'></td>
+            </tr>";
+
+                    int startIdx = page * maxSerialsPerPage;
+                    int endIdx = Math.Min(startIdx + maxSerialsPerPage, totalItems);
+                    int serialsOnPage = endIdx - startIdx;
+                    int totalRows = (int)Math.Ceiling(serialsOnPage / (double)totalCols);
+
+                    for (int i = 0; i < totalRows; i++) // Iterate over rows
+                    {
+                        strScrapSerialSection += "<tr>"; // Start a new row
+
+                        for (int j = 0; j < totalCols; j++) // Iterate over columns
+                        {
+                            int index = startIdx + i + (j * totalRows); // Calculate vertical index
+
+                            if (index < endIdx)
+                            {
+                                // Add Sr. No and Serial Number, keeping original widths
+                                strScrapSerialSection += $"<td style='width: 5.3241%; text-align: center;'><strong>{index + 1}</strong></td>";
+                                strScrapSerialSection += $"<td style='width: 19.6759%; text-align: center;'>{scrapSerialTextView[index].SerialNumText}</td>";
+                            }
+                            else
+                            {
+                                // Fill empty columns if no data available
+                                strScrapSerialSection += "<td style='width: 5.3241%;'></td><td style='width: 19.6759%;'></td>";
+                            }
+                        }
+
+                        strScrapSerialSection += "</tr>"; // Close the row
+                    }
+
+                    strScrapSerialSection += "</table>"; // Close table
                 }
             }
             else
             {
-                // If there are no serial numbers, create an empty row with 4 columns
-                strScrapSerialSection += "<tr>";
-                for (int i = 0; i < 4; i++)
-                {
-                    strScrapSerialSection += "<td style='width: 6.332%;'></td><td style='width: 18.6873%;'>&nbsp;</td>";
-                }
-                strScrapSerialSection += "</tr>";
+                // If there are no serial numbers, create an empty table structure
+                strScrapSerialSection += @"
+    <table>
+        <tr>
+            <td style='width: 5.3241%; text-align: center; background-color: rgb(197, 198, 208);'><strong>Sr.No</strong></td>
+            <td style='width: 19.6759%; text-align: center; background-color: rgb(197, 198, 208);'></td>
+            <td style='width: 6.3301%; text-align: center; background-color: rgb(197, 198, 208);'><strong>Sr.No</strong></td>
+            <td style='width: 18.6699%; text-align: center; background-color: rgb(197, 198, 208);'></td>
+            <td style='width: 6.3937%; text-align: center; background-color: rgb(197, 198, 208);'><strong>Sr.No</strong></td>
+            <td style='width: 18.6063%; text-align: center; background-color: rgb(197, 198, 208);'></td>
+            <td style='width: 6.2423%; text-align: center; background-color: rgb(197, 198, 208);'><strong>Sr.No</strong></td>
+            <td style='width: 18.7577%; text-align: center; background-color: rgb(197, 198, 208);'></td>
+        </tr>
+        <tr>
+            <td colspan='8' style='text-align: center;'>No serial numbers available.</td>
+        </tr>
+    </table>";
             }
 
             sb.Replace("<!--#ScrapDetailsSerialSection#-->", strScrapSerialSection ?? "");
+
 
             return sb.ToString();
 
         }
 
-        public async Task<string> ScrapPage3(int scrapId)
+        private async Task<string> ScrapPage3(int scrapId)
         {
             var scrapReuseDetailsView = await _context.ExportReUseScrapDetailsPdfData(scrapId);
-            
+
             StringBuilder sb = new StringBuilder();
             string? htmlTemplatePath = "PDFTemplate";
             string baseDirectory = AppContext.BaseDirectory;
@@ -3018,7 +3007,7 @@ namespace TDSGScrapManagement.Data.Repositories
 
         }
 
-        public async Task<string> ScrapPage4(int scrapId)
+        private async Task<string> ScrapPage4(int scrapId)
         {
             var scrapView = await _context.ExportToScrapPdf(scrapId);
             var scrapWorkflowView = await _context.GetScrapWorkFlowData(scrapId);
@@ -3318,13 +3307,13 @@ namespace TDSGScrapManagement.Data.Repositories
                 {
                     categoryType = getDefaultCategoryType.RingiCategoryId.ToString();
 
-                    if(departmentId > 0)
+                    if (departmentId > 0)
                     {
                         int spid = 56; //It is default from sharepoint
                         string itemName = "Declaring the assets of the company as surplus, unserviceable, obsolete or scrap";
 
                         var getRingiApproveritem = await _context.MREF_RingiAprovalItemMasterViews
-                            .Where(c => 
+                            .Where(c =>
                             c.ItemName ==
                             itemName
                             && c.DepartmentId == departmentId
@@ -3395,7 +3384,7 @@ namespace TDSGScrapManagement.Data.Repositories
                     Option2 = 0,
                     Optional3 = 0,
                     Optional4 = 0,
-                    isConfidenatialRingi = false,
+                    isConfidenatialRingi = true,
                     BaseCurrency = "INR",
                     ConversionRate = 0,
                     TotalAmount_INR = 0,
@@ -3405,7 +3394,7 @@ namespace TDSGScrapManagement.Data.Repositories
 
                 int? saveRingiId = await InsertRingiAsync(addRingiMaster);
 
-                if(saveRingiId != null && saveRingiId > 0)
+                if (saveRingiId != null && saveRingiId > 0)
                 {
                     ringiId = saveRingiId ?? 0;
 
@@ -3427,7 +3416,8 @@ namespace TDSGScrapManagement.Data.Repositories
                         var updateRingiNo = await UpdateRingiNoAsync(ringiId, generateRingiNumber);
 
 
-                        if (!string.IsNullOrEmpty(updateRingiNo)){
+                        if (!string.IsNullOrEmpty(updateRingiNo))
+                        {
 
                             //Upadte all scrap tickets
                             foreach (var srpId in ringiAdd.ScrapIds)
@@ -3443,7 +3433,7 @@ namespace TDSGScrapManagement.Data.Repositories
 
                             return true;
                         }
-                        
+
                     }
 
                 }
@@ -3724,7 +3714,7 @@ namespace TDSGScrapManagement.Data.Repositories
         private void CallException(Exception ex, string methodName, int userId = 0)
         {
             _exceptionRepository.CallException(ex, methodName, userId);
-       
+
         }
 
         private void CallException(string message)

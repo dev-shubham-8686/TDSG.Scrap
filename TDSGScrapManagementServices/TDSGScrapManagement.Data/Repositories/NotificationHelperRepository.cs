@@ -234,7 +234,7 @@ namespace TDSGScrapManagement.Data.Repositories
 
                         case EmailNotificationAction.ReSubmitted:
                             templateFile = "Scrap_ReSubmitted.html";
-                            emailSubject = string.Format("[Action required!] SCRAP_{0} has been amended", _getScrap.ScrapTicketNo);
+                            emailSubject = string.Format("[Action required!] SCRAP_{0} has been Resubmitted for Approval", _getScrap.ScrapTicketNo);
                             isInReviewTask = true;
                             approvelink = true;
                             isRequestorinCCEmail = true;
@@ -273,7 +273,14 @@ namespace TDSGScrapManagement.Data.Repositories
 
                         case EmailNotificationAction.Completed:
                             templateFile = "Scrap_Completed.html";
-                            emailSubject = string.Format("[Action required!]  SCRAP_{0} has been Approved", _getScrap.ScrapTicketNo);
+                            emailSubject = string.Format("[Action required!]  SCRAP_{0} has been Completed", _getScrap.ScrapTicketNo);
+                            isRequestorinToEmail = true;
+                            allPersonInCc = true;
+                            break;
+
+                        case EmailNotificationAction.Rejected:
+                            templateFile = "Scrap_Rejected.html";
+                            emailSubject = string.Format("[Action required!]  SCRAP_{0} has been Rejected", _getScrap.ScrapTicketNo);
                             isRequestorinToEmail = true;
                             allPersonInCc = true;
                             break;
@@ -511,7 +518,7 @@ namespace TDSGScrapManagement.Data.Repositories
                             emailBody = emailBody.Replace("#Comment#", comment);
                             emailBody = emailBody.Replace("#ScrapLink#", docLink);
                             emailBody = emailBody.Replace("#AdminEmailID#", adminEmailNotification);
-                            emailSent = SendEmailNotification(emailToAddressList.Distinct().ToList(), emailCCAddressList.Distinct().ToList(), emailBody, emailSubject);
+                            if(false) emailSent = SendEmailNotification(emailToAddressList.Distinct().ToList(), emailCCAddressList.Distinct().ToList(), emailBody, emailSubject);
 
                             var requestData = new EmailLogMaster()
                             {

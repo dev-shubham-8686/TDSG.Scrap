@@ -3,6 +3,7 @@ import * as React from "react";
 import { Button, Spin } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
 import {
+  faCheckDouble,
   faEye,
   faFileExcel,
   faFilePdf,
@@ -19,20 +20,20 @@ import { API_URL } from "../../../api/URLS";
 import ColumnFilter from "../../table/columnFilter";
 import { AnyObject } from "antd/es/_util/type";
 import Table from "../../table";
-import { downloadPDF } from "../../../api/utility/utility";
+import { downloadExcelFile, downloadPDF } from "../../../api/utility/utility";
 import displayjsx from "../../../utils/displayjsx";
 import { useGetExportToPdf } from "../../../api/query/getExportToPdf";
 import { UserContext } from "../../../context/userContext";
+import { useGetExportToExcelSingle } from "../../../api/query/getExportToExcelSingle";
 // Define props type
-interface AllReqTabProps {
-
-}
+interface AllReqTabProps {}
 
 const AllReqTab: React.FC<AllReqTabProps> = () => {
   const navigate = useNavigate();
   const user = React.useContext(UserContext);
   const [loading, setLoading] = React.useState<boolean>(false);
   const useGetExportToPdfMutation = useGetExportToPdf();
+  const useGetExportToExcelSingleMutation = useGetExportToExcelSingle();
 
   const handleView = (id: string): void => {
     navigate(`/form/view/${id}`, {
@@ -42,8 +43,6 @@ const AllReqTab: React.FC<AllReqTabProps> = () => {
     });
   };
 
-
-
   const handlePdf = (id: string, no: string): void => {
     setLoading(true);
     useGetExportToPdfMutation
@@ -52,6 +51,20 @@ const AllReqTab: React.FC<AllReqTabProps> = () => {
         setLoading(false);
         downloadPDF(data.Data, no);
         void displayjsx.showSuccess("PDF downloaded successfully.");
+      })
+      .catch((err) => {
+        setLoading(false);
+      });
+  };
+
+  const handleExportToExcelSingle = (id: string, no: string): void => {
+    setLoading(true);
+    useGetExportToExcelSingleMutation
+      .mutateAsync(id)
+      .then((data) => {
+        setLoading(false);
+        downloadExcelFile(data.Data, no);
+        void displayjsx.showSuccess("File downloaded successfully.");
       })
       .catch((err) => {
         setLoading(false);
@@ -68,6 +81,20 @@ const AllReqTab: React.FC<AllReqTabProps> = () => {
       filterDropdown: ColumnFilter,
       filterIcon: (filtered: boolean) => (
         <SearchOutlined style={{ color: filtered ? "#c50017" : undefined }} />
+      ),
+      render: (ScrapTicketNo, record) => (
+        <span>
+          {record.RingiId ? (
+            <FontAwesomeIcon
+              title="Ringi Generated"
+              icon={faCheckDouble}
+              style={{ color: "green" }}
+            />
+          ) : (
+            ""
+          )}
+          {" " + ScrapTicketNo}
+        </span>
       ),
     },
     {
@@ -182,6 +209,9 @@ const AllReqTab: React.FC<AllReqTabProps> = () => {
               icon={
                 <FontAwesomeIcon title="Export To Excel" icon={faFileExcel} />
               }
+              onClick={() =>
+                handleExportToExcelSingle(record.ScrapId, record.ScrapTicketNo)
+              }
             />
           )}
           {(record.Status == REQUEST_STATUS.Closed ||
@@ -210,9 +240,7 @@ const AllReqTab: React.FC<AllReqTabProps> = () => {
         columns={columns}
         excelType={EXCEL_EXPORT_TYPES.Third_AllRequests}
         rowKey="ScrapId"
-        onRowSelectionChange={
-           handleSelectionChange ?? undefined
-        }
+        onRowSelectionChange={handleSelectionChange ?? undefined}
         showRingi={true}
         isFromIGTeam={user?.isFromIGTeam ?? false}
       />

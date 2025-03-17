@@ -34,7 +34,7 @@ import {
   previewFile,
   uploadFile,
 } from "../../../api/fileUploadApi";
-import { DOCUMENT_LIBRARIES, WORKFLOW_STEPS } from "../../../GLOBAL_CONSTANT";
+import { DOCUMENT_LIBRARIES } from "../../../GLOBAL_CONSTANT";
 import { useDeleteScrapDetails } from "../../../api/command/deleteScrapDetails";
 import displayjsx from "../../../utils/displayjsx";
 import { useDeleteReUseScrapDetails } from "../../../api/command/deleteReUseScrapDetails";
@@ -1376,13 +1376,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 style={{ width: "95%" }}
                 placeholder="Select Movement Type"
                 disabled={
-                  existingScrapMaster &&
-                  existingScrapMaster.SeqNumber ===
-                    WORKFLOW_STEPS.Third_DHEAD &&
-                  user?.isFromIGTeam &&
-                  isApproverRequest
-                    ? false
-                    : isViewMode || (underAmmendment && !IsSapReversal)
+                  isViewMode || (underAmmendment && !IsSapReversal)
                 }
                 onChange={handleMovementTypeChange}
               >
@@ -1407,14 +1401,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 <Input
                   placeholder="Enter Other Movement Type"
                   disabled={
-                    //isViewMode
-                    existingScrapMaster &&
-                    existingScrapMaster.SeqNumber ===
-                      WORKFLOW_STEPS.Third_DHEAD &&
-                    user?.isFromIGTeam &&
-                    isApproverRequest
-                      ? false
-                      : isViewMode || (underAmmendment && !IsSapReversal)
+                    isViewMode || (underAmmendment && !IsSapReversal)
                   }
                 />
               </Form.Item>
