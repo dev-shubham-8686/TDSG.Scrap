@@ -518,7 +518,7 @@ namespace TDSGScrapManagement.Data.Repositories
                             emailBody = emailBody.Replace("#Comment#", comment);
                             emailBody = emailBody.Replace("#ScrapLink#", docLink);
                             emailBody = emailBody.Replace("#AdminEmailID#", adminEmailNotification);
-                            if(false) emailSent = SendEmailNotification(emailToAddressList.Distinct().ToList(), emailCCAddressList.Distinct().ToList(), emailBody, emailSubject);
+                            emailSent = SendEmailNotification(emailToAddressList.Distinct().ToList(), emailCCAddressList.Distinct().ToList(), emailBody, emailSubject);
 
                             var requestData = new EmailLogMaster()
                             {

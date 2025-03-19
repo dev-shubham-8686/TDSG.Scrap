@@ -408,6 +408,17 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       .then(() => {
         console.log("done");
 
+        const isReUseMaterialOn =
+          form.getFieldValue("IsReUseMaterial") ?? false;
+
+        // Validation: If "IsReUseMaterial" is true, then reUseScrapDetail must not be empty
+        if (isReUseMaterialOn) {
+          if (!reUseScrapDetail || reUseScrapDetail.length === 0) {
+            void displayjsx.showErrorMsg("ReUseScrap Details are required.");
+            return false;
+          }
+        }
+
         if (!validateScrapDetails(scrapDetails, displayjsx.showErrorMsg)) {
           return false;
         }
@@ -557,6 +568,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           IsQcApproval: values.IsQcApproval,
           MovementTypeMaster_Other: values.MovementTypeMaster_Other,
           IsAnyQtyAddOrUpdate: IsAnyQtyAddOrUpdate,
+          CivicCode: values.CivicCode,
         };
 
         useScrapMasterAddOrUpdateMutation
@@ -693,7 +705,6 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           void displayjsx.showErrorMsg(
             `Failed to saved ${uploadFileItem.name}.`
           );
-          //console.error("Error uploading files:", error);
         } finally {
           setLoading(false);
         }
@@ -817,6 +828,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
             DocNumTwo: returnValue.DocNumTwo,
             MovementTypeMaster_Other: returnValue.MovementTypeMaster_Other,
             IsQcApproval: returnValue.IsQcApproval,
+            CivicCode: returnValue.CivicCode,
           });
 
           setDocValues({
@@ -1292,7 +1304,6 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
 
       {/* Modal for Plant & Employee Selection */}
       <Modal
-        // title="Select Plant & Employee"
         open={isModalVisible}
         onCancel={() => setIsModalVisible(false)}
         footer={[

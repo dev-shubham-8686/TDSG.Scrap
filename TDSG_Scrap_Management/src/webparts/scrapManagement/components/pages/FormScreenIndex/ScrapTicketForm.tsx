@@ -55,6 +55,7 @@ import { IGetCurrentApproverTask } from "../../../api/query/getCurrentApproverTa
 import { validateSerialFile } from "../../common/serialFileHelper";
 import { useExportExcelSerialSample } from "../../../api/query/getExportExcelSerialSample";
 import { useGetAutocompleteMaterial } from "../../../api/query/getAutocompleteMaterial";
+import DeleteModal from "../../common/deleteModal";
 
 interface IScrapTicketFormProps {
   form: FormInstance<any>;
@@ -115,7 +116,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
   isApproverRequest,
   docValues,
   IsSapReversal,
-  underAmmendment
+  underAmmendment,
 }) => {
   const { data: masters, isLoading: mastersIsLoading } =
     useScrapMasterSelection();
@@ -143,11 +144,13 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
   const isReUseMaterial = Form.useWatch("IsReUseMaterial", form);
   const [showOtherMovement, setShowOtherMovement] = useState(false);
 
-  // React.useEffect(() => {
-  //   // Check initial value in edit mode
-  //   const selectedMovementTypeId = form.getFieldValue("MovementTypeId");
-  //   setShowOtherMovement(selectedMovementTypeId === -1);
-  // }, [form, masters]);
+  const selectedMovementTypeId = Form.useWatch("MovementTypeId", form);
+
+  const isAssetCWIP = !!masters?.MovementTypeMasterSelView.find(
+    (c) =>
+      c.MovementTypeId === selectedMovementTypeId &&
+      c.MovementTypeName === "Asset (CWIP) Posting"
+  );
 
   React.useEffect(() => {
     // Ensure the state updates when form data is set
@@ -315,32 +318,46 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       });
   };
 
-  const showDeleteConfirm = (id: string): void => {
-    Modal.confirm({
-      title: "Are you sure you want to delete this scrap detail?",
-      icon: (
-        <FontAwesomeIcon
-          icon={faCircleExclamation}
-          style={{ marginRight: "10px", marginTop: "5px" }}
-        />
-      ),
-      okText: "Yes",
-      cancelText: "No",
-      okType: "primary",
-      okButtonProps: { className: "btn btn-primary save-btn" },
-      cancelButtonProps: { className: "btn-outline-primary no-btn" },
-      onOk: () => handleDelete(id),
-    });
-  };
+  // const showDeleteConfirm = (id: string): void => {
+  //   Modal.confirm({
+  //     title: "Are you sure you want to delete this scrap detail?",
+  //     icon: (
+  //       <FontAwesomeIcon
+  //         icon={faCircleExclamation}
+  //         style={{ marginRight: "10px", marginTop: "5px" }}
+  //       />
+  //     ),
+  //     okText: "Yes",
+  //     cancelText: "No",
+  //     okType: "primary",
+  //     okButtonProps: { className: "btn btn-primary save-btn" },
+  //     cancelButtonProps: { className: "btn-outline-primary no-btn" },
+  //     onOk: () => handleDelete(id),
+  //   });
+  // };
 
-  const handleDeleteRow = (id: number, ScrapId: number, IsNew: boolean) => {
-    if (!IsNew && ScrapId > 0) {
-      showDeleteConfirm(id.toString());
-    } else {
-      setScrapDetails(
-        scrapDetails.filter((row: any) => row.ScrapDetailsId !== id)
-      );
+  const handleDeleteRow = async (
+    id: number,
+    ScrapId: number,
+    IsNew: boolean
+  ) => {
+    const confirm = await DeleteModal(
+      "Are you sure you want to delete this scrap detail?"
+    );
+    if (confirm) {
+      if (!IsNew && ScrapId > 0) {
+        handleDelete(id.toString());
+      } else {
+        setScrapDetails(
+          scrapDetails.filter((row: any) => row.ScrapDetailsId !== id)
+        );
+      }
     }
+    // if (!IsNew && ScrapId > 0) {
+    //   showDeleteConfirm();
+    // } else {
+
+    // }
   };
 
   const mapSerialNumFilesAttachments = (attachments: any): any[] => {
@@ -495,12 +512,9 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
             folderName,
             uploadFileItem,
             uniqueFileName,
-            //uploadFileItem.name,
             DOCUMENT_LIBRARIES.Scrap_Details_SerialNumAttachment
           );
           // If no duplicate, add the file to the fileList directly
-          //setSerialNumFileList([...serialNumFileList, file]);
-          debugger;
 
           let uploadNewFile = {
             ScrapDetailsAttachmentId: file.uid,
@@ -958,7 +972,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       render: (UOMId: any, record: any) => (
         <Select
           placeholder="Select UOM"
-          style={{ width: "95%" }}
+          popupMatchSelectWidth={false}
+          //style={{ width: "95%" }}
           value={UOMId}
           onChange={(value) =>
             handleInputChange(value, "UOMId", record.ScrapDetailsId)
@@ -966,7 +981,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           disabled={isViewMode || (underAmmendment && !IsSapReversal)}
         >
           {masters?.UOMMasterSelView.map((item) => (
-            <Option key={item.UOMId} value={item.UOMId}>
+            <Option key={item.UOMId} value={item.UOMId} disabled={item.IsDeleted === true}>
               {item.UOMName}
             </Option>
           ))}
@@ -980,7 +995,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       render: (SAPAreaId: any, record: any) => (
         <Select
           placeholder="Select SAP Area"
-          style={{ width: "95%" }}
+          popupMatchSelectWidth={false}
+          //style={{ width: "95%" }}
           value={SAPAreaId}
           onChange={(value) =>
             handleInputChange(value, "SAPAreaId", record.ScrapDetailsId)
@@ -988,28 +1004,13 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           disabled={isViewMode || (underAmmendment && !IsSapReversal)}
         >
           {masters?.SAPMasterSelView.map((item) => (
-            <Option key={item.SAPId} value={item.SAPId}>
+            <Option key={item.SAPId} value={item.SAPId} disabled={item.IsDeleted === true}>
               {item.SAPName}
             </Option>
           ))}
         </Select>
       ),
     },
-
-    // {
-    //   title: "GL Code",
-    //   dataIndex: "GlCode",
-    //   render: (GlCode: any, record: any) => (
-    //     <Input
-    //       value={GlCode}
-    //       maxLength={100}
-    //       onChange={(e) =>
-    //         handleInputChange(e.target.value, "GlCode", record.ScrapDetailsId)
-    //       }
-    //       disabled={isViewMode}
-    //     />
-    //   ),
-    // },
     {
       title: "Memo",
       dataIndex: "Memo",
@@ -1196,7 +1197,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       render: (UOMId: any, record: any) => (
         <Select
           placeholder="Select UOM"
-          style={{ width: "95%" }}
+          popupMatchSelectWidth={false}
+          //style={{ width: "95%" }}
           value={UOMId}
           onChange={(value) =>
             handleReUseScrapInputChange(
@@ -1208,7 +1210,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           disabled={isViewMode || (underAmmendment && !IsSapReversal)}
         >
           {masters?.UOMMasterSelView.map((item) => (
-            <Option key={item.UOMId} value={item.UOMId}>
+            <Option key={item.UOMId} value={item.UOMId} disabled={item.IsDeleted === true}>
               {item.UOMName}
             </Option>
           ))}
@@ -1222,7 +1224,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       render: (SAPAreaId: any, record: any) => (
         <Select
           placeholder="Select SAP Area"
-          style={{ width: "95%" }}
+          popupMatchSelectWidth={false}
+          //style={{ width: "95%" }}
           value={SAPAreaId}
           onChange={(value) =>
             handleReUseScrapInputChange(
@@ -1234,31 +1237,13 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           disabled={isViewMode || (underAmmendment && !IsSapReversal)}
         >
           {masters?.SAPMasterSelView.map((item) => (
-            <Option key={item.SAPId} value={item.SAPId}>
+            <Option key={item.SAPId} value={item.SAPId} disabled={item.IsDeleted === true}>
               {item.SAPName}
             </Option>
           ))}
         </Select>
       ),
     },
-    // {
-    //   title: "GL Code",
-    //   dataIndex: "GlCode",
-    //   render: (GlCode: any, record: any) => (
-    //     <Input
-    //       value={GlCode}
-    //       maxLength={100}
-    //       onChange={(e) =>
-    //         handleReUseScrapInputChange(
-    //           e.target.value,
-    //           "GlCode",
-    //           record.ReUseScrapDetailsId
-    //         )
-    //       }
-    //       disabled={isViewMode}
-    //     />
-    //   ),
-    // },
     {
       title: "Memo",
       dataIndex: "Memo",
@@ -1306,12 +1291,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
         layout="vertical"
         onFinish={onFinish}
         initialValues={data}
-        // onValuesChange={(changedValues) => {
-        //   debugger;
-        //   if ("MovementTypeId" in changedValues) {
-        //     setShowOtherMovement(changedValues.MovementTypeId == -1);
-        //   }
-        // }}
       >
         <Form.Item
           label="DeletedSerialNumList"
@@ -1375,13 +1354,11 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
               <Select
                 style={{ width: "95%" }}
                 placeholder="Select Movement Type"
-                disabled={
-                  isViewMode || (underAmmendment && !IsSapReversal)
-                }
+                disabled={isViewMode || (underAmmendment && !IsSapReversal)}
                 onChange={handleMovementTypeChange}
               >
                 {masters?.MovementTypeMasterSelView.map((item) => (
-                  <Option key={item.MovementTypeId} value={item.MovementTypeId}>
+                  <Option key={item.MovementTypeId} value={item.MovementTypeId} disabled={item.IsDeleted === true}>
                     {item.MovementTypeName}
                   </Option>
                 ))}
@@ -1400,9 +1377,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
               >
                 <Input
                   placeholder="Enter Other Movement Type"
-                  disabled={
-                    isViewMode || (underAmmendment && !IsSapReversal)
-                  }
+                  disabled={isViewMode || (underAmmendment && !IsSapReversal)}
                 />
               </Form.Item>
             )}
@@ -1420,7 +1395,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 disabled={isViewMode}
               >
                 {masters?.CategoryMasterSelView.map((item) => (
-                  <Option key={item.CategoryId} value={item.CategoryId}>
+                  <Option key={item.CategoryId} value={item.CategoryId} disabled={item.IsDeleted === true}>
                     {item.CategoryName}
                   </Option>
                 ))}
@@ -1440,7 +1415,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 disabled={!selectedCategory || isViewMode}
               >
                 {filteredSubCategories?.map((item) => (
-                  <Option key={item.SubCategoryId} value={item.SubCategoryId}>
+                  <Option key={item.SubCategoryId} value={item.SubCategoryId} disabled={item.IsDeleted === true}>
                     {item.SubCategoryName}
                   </Option>
                 ))}
@@ -1460,7 +1435,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 disabled={isViewMode || (underAmmendment && !IsSapReversal)}
               >
                 {masters?.PlantCodeMasterSelView.map((item) => (
-                  <Option key={item.PlantCodeId} value={item.PlantCodeId}>
+                  <Option key={item.PlantCodeId} value={item.PlantCodeId} disabled={item.IsDeleted === true}>
                     {item.PlantCode}
                   </Option>
                 ))}
@@ -1482,7 +1457,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 disabled={isViewMode || (underAmmendment && !IsSapReversal)}
               >
                 {masters?.PlantCodeMasterSelView.map((item) => (
-                  <Option key={item.PlantCodeId} value={item.PlantCodeId}>
+                  <Option key={item.PlantCodeId} value={item.PlantCodeId} disabled={item.IsDeleted === true}>
                     {item.PlantCodeName}
                   </Option>
                 ))}
@@ -1501,7 +1476,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 disabled={isViewMode || isEditMode}
               >
                 {masters?.ProductLineMasterSelView.map((item) => (
-                  <Option key={item.ProductLineId} value={item.ProductLineId}>
+                  <Option key={item.ProductLineId} value={item.ProductLineId} disabled={item.IsDeleted === true}>
                     {item.ProductLineName}
                   </Option>
                 ))}
@@ -1520,41 +1495,65 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 disabled={isViewMode}
               >
                 {masters?.MaterialTypeMasterSelView.map((item) => (
-                  <Option key={item.MaterialTypeId} value={item.MaterialTypeId}>
+                  <Option key={item.MaterialTypeId} value={item.MaterialTypeId} disabled={item.IsDeleted === true}>
                     {item.MaterialTypeName}
                   </Option>
                 ))}
               </Select>
             </Form.Item>
           </Col>
-          <Col span={6}>
-            <Form.Item
-              label="GL Code"
-              name="GlCode"
-              rules={[{ required: true }]}
-            >
-              <Input
-                style={{ width: "95%" }}
-                disabled={isViewMode}
-                placeholder="Gl Code"
-              />
-            </Form.Item>
-          </Col>
+          {!isAssetCWIP && (
+            <>
+              <Col span={6}>
+                <Form.Item
+                  label="GL Code"
+                  name="GlCode"
+                  rules={[{ required: true, max: 100 }]}
+                >
+                  <Input
+                    style={{ width: "95%" }}
+                    disabled={isViewMode}
+                    placeholder="Gl Code"
+                  />
+                </Form.Item>
+              </Col>
+            </>
+          )}
+          {isAssetCWIP && (
+            <Col span={6}>
+              <Form.Item
+                label="Civic Code"
+                name="CivicCode"
+                rules={[{ required: true, max: 15 }]}
+              >
+                <Input
+                  style={{ width: "95%" }}
+                  disabled={isViewMode}
+                  placeholder="Civic Code"
+                />
+              </Form.Item>
+            </Col>
+          )}
         </Row>
         <Row gutter={16}>
-          <Col span={6}>
-            <Form.Item
-              label="Cost Center"
-              name="CostCenter"
-              rules={[{ required: true }]}
-            >
-              <Input
-                style={{ width: "95%" }}
-                disabled={isViewMode}
-                placeholder="Cost Center"
-              />
-            </Form.Item>
-          </Col>
+          {!isAssetCWIP && (
+            <>
+              <Col span={6}>
+                <Form.Item
+                  label="Cost Center"
+                  name="CostCenter"
+                  rules={[{ required: true, max: 100 }]}
+                >
+                  <Input
+                    style={{ width: "95%" }}
+                    disabled={isViewMode}
+                    placeholder="Cost Center"
+                  />
+                </Form.Item>
+              </Col>
+            </>
+          )}
+
           <Col span={6}>
             <Form.Item
               label="Comments"
@@ -1664,57 +1663,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
               </Upload>
             </Form.Item>
           </Col>
-          {/* {existingScrapMaster && (
-            <>
-              {existingScrapMaster.SeqNumber >= WORKFLOW_STEPS.First_QCNA && (
-                <Col span={6}>
-                  <Form.Item
-                    label="Document Number 1"
-                    name="DocNumOne"
-                    rules={[{ required: true, max: 10 }]}
-                  >
-                    <Input
-                      style={{ width: "95%" }}
-                      value={docValues?.DocNumOne ?? ""}
-                      disabled={
-                        currentApproverTask &&
-                        currentApproverTask.seqNumber ==
-                          WORKFLOW_STEPS.Second_IG &&
-                        isApproverRequest
-                          ? false
-                          : true
-                      }
-                      placeholder="Document Number 1"
-                    />
-                  </Form.Item>
-                </Col>
-              )}
-
-              {existingScrapMaster.SeqNumber >= WORKFLOW_STEPS.Fourth_DHEAD && (
-                <Col span={6}>
-                  <Form.Item
-                    label="Document Number 2"
-                    name="DocNumTwo"
-                    rules={[{ required: true, max: 10 }]}
-                  >
-                    <Input
-                      style={{ width: "95%" }}
-                      value={docValues?.DocNumTwo ?? ""}
-                      disabled={
-                        currentApproverTask &&
-                        currentApproverTask.seqNumber ==
-                          WORKFLOW_STEPS.Fifth_IG &&
-                        isApproverRequest
-                          ? false
-                          : true
-                      }
-                      placeholder="Document Number 2"
-                    />
-                  </Form.Item>
-                </Col>
-              )}
-            </>
-          )} */}
         </Row>
         {/* Scrap Details Section */}
         <Row gutter={16}>
@@ -1781,17 +1729,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 </Col>
 
                 <Col style={{ display: "flex", gap: "8px" }}>
-                  {/* <Input
-                    type="number"
-                    max={10}
-                    onChange={(e) =>
-                      setNumReuseScrapRows(Number(e.target.value))
-                    }
-                    placeholder="Number of Rows"
-                    style={{ width: "200px" }}
-                    disabled={isViewMode}
-                  /> */}
-
                   <Input
                     type="number"
                     max={10}
@@ -1866,14 +1803,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                           );
                           return;
                         }
-
-                        // if (value.trim() === "") {
-                        //   void displayjsx.showErrorMsg(
-                        //     `Serial Number ${index + 1} cannot be empty!`
-                        //   );
-                        //   return;
-                        // }
-
                         handleSerialNumChange(serialNum.SerialNumId, value);
                       }}
                       placeholder={`Serial Number ${index + 1}`}
@@ -1906,15 +1835,9 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           {selectedRecord && (
             <Upload
               maxCount={1}
-              fileList={
-                // selectedRecord.IsNew
-                //   ?
-                //   selectedRecord.ScrapMasterDetailsAttachmentView
-                //   :
-                mapSerialNumFilesAttachments(
-                  selectedRecord.ScrapMasterDetailsAttachmentView
-                )
-              }
+              fileList={mapSerialNumFilesAttachments(
+                selectedRecord.ScrapMasterDetailsAttachmentView
+              )}
               multiple
               beforeUpload={(file) =>
                 handleSerialNumFileUpload2(file, selectedRecord)

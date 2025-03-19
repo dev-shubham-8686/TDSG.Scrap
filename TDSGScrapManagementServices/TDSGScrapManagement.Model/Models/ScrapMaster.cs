@@ -70,5 +70,7 @@ namespace TDSGScrapManagement.Model.Models
         public string? MovementTypeMaster_Other { get; set; }
 
         public bool? IsSapReversal { get; set; }
+
+        public string? CivicCode { get; set; }
     }
 }

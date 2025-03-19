@@ -74,6 +74,8 @@ namespace TDSGScrapManagement.Model.View
         public string? MovementTypeMaster_Other { get; set; }
 
         public bool? IsSapReversal { get; set; }
+
+        public string? CivicCode { get; set; }
     }
 
     public class ScrapMasterAttachmentView
@@ -185,6 +187,8 @@ namespace TDSGScrapManagement.Model.View
 
         public string? CategoryName { get; set; }
 
+        public bool? IsDeleted { get; set; }
+
     }
 
     public class SubCategoryMasterSelView
@@ -194,6 +198,8 @@ namespace TDSGScrapManagement.Model.View
         public int? CategoryId { get; set; }
 
         public string? SubCategoryName { get; set; }
+
+        public bool? IsDeleted { get; set; }
     }
 
     public class MaterialTypeMasterSelView { 
@@ -201,6 +207,8 @@ namespace TDSGScrapManagement.Model.View
         public int MaterialTypeId { get; set; }
 
         public string? MaterialTypeName { get; set; }
+
+        public bool? IsDeleted { get; set; }
 
     }
 
@@ -211,6 +219,8 @@ namespace TDSGScrapManagement.Model.View
 
         public string? MovementTypeName { get;set; }
 
+        public bool? IsDeleted { get; set; }
+
     }
 
     public class PlantCodeMasterSelView { 
@@ -220,6 +230,8 @@ namespace TDSGScrapManagement.Model.View
         public string? PlantCodeName { get;set; }
 
         public string? PlantCode { get; set; }
+
+        public bool? IsDeleted { get; set; }
     }
 
     public class ProductLineMasterSelView
@@ -229,6 +241,8 @@ namespace TDSGScrapManagement.Model.View
         public string? ProductLineName { get; set; }
 
         public string? ProductLineCode { get; set; }
+
+        public bool? IsDeleted { get; set; }
     }
 
     public class SAPMasterSelView
@@ -237,7 +251,9 @@ namespace TDSGScrapManagement.Model.View
 
         public string? SAPName { get; set; }
 
-        
+        public bool? IsDeleted { get; set; }
+
+
     }
 
     public class UOMMasterSelView
@@ -245,6 +261,8 @@ namespace TDSGScrapManagement.Model.View
         public int UOMId { get; set; }
 
         public string? UOMName { get; set; }
+
+        public bool? IsDeleted { get; set; }
     }
 
     public class SerialNumByScrapDetailsIdView

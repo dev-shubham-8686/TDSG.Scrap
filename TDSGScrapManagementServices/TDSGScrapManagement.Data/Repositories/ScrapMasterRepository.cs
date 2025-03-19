@@ -161,6 +161,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 vWScrapmaster.IsQcApproval = findScrapMaster.IsQcApproval;
                 vWScrapmaster.MovementTypeMaster_Other = findScrapMaster.MovementTypeMaster_Other;
                 vWScrapmaster.IsSapReversal = findScrapMaster.IsSapReversal;
+                vWScrapmaster.CivicCode = findScrapMaster.CivicCode;
 
                 var findEmp = await _context.AllEmployeeViews.Where(x => x.EmployeeID == findScrapMaster.CreatedBy).SingleOrDefaultAsync();
 
@@ -558,6 +559,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 newScrapMaster.IsQcApproval = scrapMasterAddOrUpdateDto.IsQcApproval;
                 newScrapMaster.MovementTypeId = scrapMasterAddOrUpdateDto.MovementTypeId;
                 newScrapMaster.MovementTypeMaster_Other = scrapMasterAddOrUpdateDto.MovementTypeMaster_Other;
+                newScrapMaster.CivicCode = scrapMasterAddOrUpdateDto.CivicCode;
 
                 await _context.AddAsync(newScrapMaster);
 
@@ -776,6 +778,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 chkScrapMaster.IsQcApproval = scrapMasterAddOrUpdateDto.IsQcApproval;
                 chkScrapMaster.MovementTypeId = scrapMasterAddOrUpdateDto.MovementTypeId;
                 chkScrapMaster.MovementTypeMaster_Other = scrapMasterAddOrUpdateDto.MovementTypeMaster_Other;
+                chkScrapMaster.CivicCode = scrapMasterAddOrUpdateDto.CivicCode;
 
                 ScrapId = chkScrapMaster.ScrapId;
                 await _context.SaveChangesAsync();
@@ -1167,59 +1170,67 @@ namespace TDSGScrapManagement.Data.Repositories
         {
             GetScrapMasterSelectionViewModel data = new GetScrapMasterSelectionViewModel();
 
-            data.ProductLineMasterSelView = await _context.ProductLineMasters.Where(c => c.IsDeleted == false).Select(c => new ProductLineMasterSelView
+            data.ProductLineMasterSelView = await _context.ProductLineMasters.Select(c => new ProductLineMasterSelView
             {
                 ProductLineId = c.ProductLineId,
                 ProductLineCode = c.ProductLineCode,
-                ProductLineName = c.ProductLineName
+                ProductLineName = c.ProductLineName,
+                IsDeleted = c.IsDeleted
             }).ToListAsync();
 
-            data.PlantCodeMasterSelView = await _context.PlantCodeMasters.Where(c => c.IsDeleted == false).Select(c => new PlantCodeMasterSelView
+            data.PlantCodeMasterSelView = await _context.PlantCodeMasters.Select(c => new PlantCodeMasterSelView
             {
                 PlantCode = c.PlantCode,
                 PlantCodeId = c.PlantCodeId,
-                PlantCodeName = c.PlantCodeName
+                PlantCodeName = c.PlantCodeName,
+                IsDeleted = c.IsDeleted
             }).ToListAsync();
 
 
-            data.CategoryMasterSelView = await _context.CategoryMasters.Where(c => c.IsDeleted == false).Select(c => new CategoryMasterSelView
+            data.CategoryMasterSelView = await _context.CategoryMasters.Select(c => new CategoryMasterSelView
             {
                 CategoryId = c.CategoryId,
                 CategoryName = c.CategoryName,
+                IsDeleted = c.IsDeleted
             }).ToListAsync();
 
-            data.SubCategoryMasterSelView = await _context.SubCategoryMasters.Where(c => c.IsDeleted == false).Select(c => new SubCategoryMasterSelView
+            data.SubCategoryMasterSelView = await _context.SubCategoryMasters.Select(c => new SubCategoryMasterSelView
             {
                 CategoryId = c.CategoryId,
                 SubCategoryId = c.SubCategoryId,
-                SubCategoryName = c.SubCategoryName
+                SubCategoryName = c.SubCategoryName,
+                IsDeleted = c.IsDeleted
             }).ToListAsync();
 
-            data.MaterialTypeMasterSelView = await _context.MaterialTypeMasters.Where(c => c.IsDeleted == false).Select(c => new MaterialTypeMasterSelView
+            data.MaterialTypeMasterSelView = await _context.MaterialTypeMasters.Select(c => new MaterialTypeMasterSelView
             {
                 MaterialTypeId = c.MaterialTypeId,
-                MaterialTypeName = c.MaterialTypeName
+                MaterialTypeName = c.MaterialTypeName,
+                IsDeleted = c.IsDeleted
             }).ToListAsync();
 
-            data.MovementTypeMasterSelView = await _context.MovementTypeMasters.Where(c => c.IsDeleted == false).Select(c => new MovementTypeMasterSelView
+            data.MovementTypeMasterSelView = await _context.MovementTypeMasters.Select(c => new MovementTypeMasterSelView
             {
                 MovementTypeId = c.MovementTypeId,
-                MovementTypeName = c.MovementTypeName
+                MovementTypeName = c.MovementTypeName,
+                IsDeleted = c.IsDeleted
             }).ToListAsync();
 
-            data.MovementTypeMasterSelView.Add(new MovementTypeMasterSelView { MovementTypeId = -1, MovementTypeName = "Other" });
+            data.MovementTypeMasterSelView.Add(new MovementTypeMasterSelView { MovementTypeId = -1, MovementTypeName = "Other", IsDeleted = false });
 
-            data.SAPMasterSelView = await _context.SAPMaster.Where(c => c.IsDeleted == false).Select(c => new SAPMasterSelView
+            data.SAPMasterSelView = await _context.SAPMaster.Select(c => new SAPMasterSelView
             {
                 SAPId = c.SAPId,
-                SAPName = c.SAPName
+                SAPName = c.SAPName,
+                IsDeleted = c.IsDeleted
 
             }).ToListAsync();
 
-            data.UOMMasterSelView = await _context.UOMMaster.Where(c => c.IsDeleted == false).Select(c => new UOMMasterSelView
+            data.UOMMasterSelView = await _context.UOMMaster.Select(c => new UOMMasterSelView
             {
                 UOMId = c.UOMId,
-                UOMName = c.UOMName
+                UOMName = c.UOMName,
+                IsDeleted = c.IsDeleted
 
             }).ToListAsync();
 
@@ -1481,9 +1492,25 @@ namespace TDSGScrapManagement.Data.Repositories
             getScrapDetails.IsDeleted = true;
             await _context.SaveChangesAsync();
 
-            await _context.SPP_SerialNumMaster_Remove_On_ScrapMasterDetails(ScrapDetailsId, true, 0);
+            await RemoveOnScrapMasterDetailsAsync(ScrapDetailsId, 0);
 
             return true;
+        }
+
+        private async Task RemoveOnScrapMasterDetailsAsync(int scrapDetailsId, int updatedBy)
+        {
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                using (SqlCommand cmd = new SqlCommand("SPP_SerialNumMaster_Remove_On_ScrapMasterDetails", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@ScrapDetailsId", scrapDetailsId);
+                    cmd.Parameters.AddWithValue("@UpdatedBy", updatedBy);
+
+                    await conn.OpenAsync();
+                    await cmd.ExecuteNonQueryAsync();
+                }
+            }
         }
 
         public async Task<bool> DeleteReUseScrapDetails(int ReUseScrapDetailsId)
@@ -2785,9 +2812,23 @@ namespace TDSGScrapManagement.Data.Repositories
             sb.Replace("#Plant#", scrapView?.FirstOrDefault()?.PlantCode ?? "");
             sb.Replace("#MaterialType#", scrapView?.FirstOrDefault()?.MaterialType ?? "");
             sb.Replace("#Category#", scrapView?.FirstOrDefault()?.Category ?? "");
-            sb.Replace("#MovementType#", scrapView?.FirstOrDefault()?.Category ?? "");
+            sb.Replace("#MovementType#", scrapView?.FirstOrDefault()?.MovementTypeName ?? "");
             sb.Replace("#CostCenter#", scrapView?.FirstOrDefault()?.CostCenter ?? "");
             sb.Replace("#Glcode#", scrapView?.FirstOrDefault()?.GlCode ?? "");
+            
+            
+            sb.Replace("#CivicCode#", scrapView?.FirstOrDefault()?.CivicCode ?? "");
+            
+            if("Asset (CWIP) Posting" == scrapView?.FirstOrDefault()?.MovementTypeName)
+            {
+                sb.Replace("#section-civic-code-show#", "block");
+                sb.Replace("#section-cost-gl-code-show#", "none");
+            }
+            else
+            {
+                sb.Replace("#section-cost-gl-code-show#", "block");
+                sb.Replace("#section-civic-code-show#", "none");
+            }
 
             string strScrapDetailsSection = "";
             double totalQuantity = 0; // Variable to store total quantity
@@ -2812,16 +2853,6 @@ namespace TDSGScrapManagement.Data.Repositories
                     srIndex++;
                 }
             }
-            //else
-            //{
-            //    // Display an empty row when no data is available
-            //    strScrapDetailsSection += "<tr>";
-            //    for (int i = 0; i < 9; i++) // Adjusted for correct colspan
-            //    {
-            //        strScrapDetailsSection += "<td style='width: 12.5000%; text-align: center;'>&nbsp;</td>";
-            //    }
-            //    strScrapDetailsSection += "</tr>";
-            //}
 
             // Append Total Row with Total Quantity
             strScrapDetailsSection += "<tr>";
@@ -3032,7 +3063,7 @@ namespace TDSGScrapManagement.Data.Repositories
             var reqOfTime = dtime?.ToString("HH:mm:ss") ?? "";
             var reqOfStatus = scrapView?.FirstOrDefault()?.RequestStatus ?? "";
 
-            var nameOfQc = approve_qc?.employeeNameWithoutCode ?? "NA";
+            var nameOfQc = string.IsNullOrEmpty(approve_qc?.employeeNameWithoutCode) ? "NA" : approve_qc?.employeeNameWithoutCode;
             var actionDateOfQc = approve_qc?.ActionTakenOn?.ToString("dd-MM-yyyy") ?? "";
             var actionTimeOfQc = approve_qc?.ActionTakenOn?.ToString("HH:mm:ss") ?? "";
             var statusOfqc = approve_qc?.Status;
@@ -3687,7 +3718,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 // Department Total Row
                 table.Append("<tr>");
                 table.Append($"<td colspan='4' style='border: 1px solid black; font-weight: bold;'>{department.Key} Total</td>");
-                table.Append("<td style='border: 1px solid black; text-align: center; font-weight: bold;'>" + (departmentTotalQty >= 0 ? "+" : "") + departmentTotalQty + "</td>");
+                table.Append("<td style='border: 1px solid black; text-align: center; font-weight: bold;'>" + departmentTotalQty + "</td>");
                 table.Append("<td style='border: 1px solid black;'></td>");
                 table.Append("<td style='border: 1px solid black;'></td>");
                 table.Append("</tr>");

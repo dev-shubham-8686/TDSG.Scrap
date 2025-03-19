@@ -480,6 +480,86 @@ namespace TDSGScrapManagement.Data.Repositories
                     return res;
                 }
             }
+            else if (MasterName == EMasterName.IgMemberMaster.ToString())
+            {
+                var chkDup = await _context.IgMemberMasters.
+                      Where(c => c.UserId == dto.IgMemberMasterAddDto.UserId && c.Id != dto.IgMemberMasterAddDto.Id)
+                      .FirstOrDefaultAsync();
+
+                if (chkDup != null)
+                {
+                    res.IgMemberMasterAddDto.Id = -1;
+                    return res;
+                }
+
+                if (dto.IgMemberMasterAddDto.Id > 0)
+                {
+                    var getRecord = await _context.IgMemberMasters.FindAsync(dto.IgMemberMasterAddDto.Id);
+                    getRecord.UserId = dto.IgMemberMasterAddDto.UserId;
+                    getRecord.IsActive = dto.IsActive;
+
+                    await _context.SaveChangesAsync();
+
+                    return res;
+                }
+                else
+                {
+                    var newRecord = new IgMemberMaster()
+                    {
+                        UserId = dto.IgMemberMasterAddDto.UserId,
+                        IsActive = dto.IsActive,
+                    };
+
+                    await _context.AddAsync(newRecord);
+                    await _context.SaveChangesAsync();
+
+                    res.IgMemberMasterAddDto.Id = newRecord.Id;
+
+                    return res;
+                }
+            }
+            else if (MasterName == EMasterName.QcMemberMaster.ToString())
+            {
+                var chkDup = await _context.QcMemberMasters.
+                      Where(c => c.UserId == dto.QcMemberMasterAddDto.UserId && 
+                      c.PlantCodeId == dto.QcMemberMasterAddDto.PlantCodeId && 
+                      c.Id != dto.QcMemberMasterAddDto.Id)
+                      .FirstOrDefaultAsync();
+
+                if (chkDup != null)
+                {
+                    res.QcMemberMasterAddDto.Id = -1;
+                    return res;
+                }
+
+                if (dto.QcMemberMasterAddDto.Id > 0)
+                {
+                    var getRecord = await _context.QcMemberMasters.FindAsync(dto.QcMemberMasterAddDto.Id);
+                    getRecord.UserId = dto.QcMemberMasterAddDto.UserId;
+                    getRecord.PlantCodeId = dto.QcMemberMasterAddDto.PlantCodeId;
+                    getRecord.IsActive = dto.IsActive;
+
+                    await _context.SaveChangesAsync();
+
+                    return res;
+                }
+                else
+                {
+                    var newRecord = new QcMemberMaster()
+                    {
+                        UserId = dto.QcMemberMasterAddDto.UserId,
+                        PlantCodeId = dto.QcMemberMasterAddDto.PlantCodeId,
+                        IsActive = dto.IsActive,
+                    };
+
+                    await _context.AddAsync(newRecord);
+                    await _context.SaveChangesAsync();
+
+                    res.QcMemberMasterAddDto.Id = newRecord.Id;
+
+                    return res;
+                }
+            }
 
             return res;
         }

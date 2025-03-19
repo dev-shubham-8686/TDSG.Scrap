@@ -15,7 +15,9 @@ namespace TDSGScrapManagement.Model.Create
         MovementType,
         ProductLineMaster,
         SAPMaster,
-        UOMMaster
+        UOMMaster,
+        IgMemberMaster,
+        QcMemberMaster
     }
 
     public class MasterAddOrUpdateDto
@@ -41,6 +43,10 @@ namespace TDSGScrapManagement.Model.Create
         public MovementTypeMasterAddDto? MovementTypeMasterAddDto { get; set; } = null;
 
         public ProductLineMasterAddDto? ProductLineMasterAddDto { get; set; } = null;
+
+        public IgMemberMasterAddDto? IgMemberMasterAddDto { get; set; } = null;
+
+        public QcMemberMasterAddDto? QcMemberMasterAddDto { get; set; } = null;
 
     }
 
@@ -105,5 +111,22 @@ namespace TDSGScrapManagement.Model.Create
         public int MovementTypeId { get; set; }
 
         public string? MovementTypeName { get; set; }
+    }
+
+    public class IgMemberMasterAddDto
+    {
+        public int Id { get; set; }
+        public int UserId { get; set; }
+       
+    }
+
+    public class QcMemberMasterAddDto
+    {
+        public int Id { get; set; }
+
+        public int PlantCodeId { get; set; }
+
+        public int UserId { get; set; }
+
     }
 }

@@ -18,49 +18,58 @@ export interface IGetScrapMasterSelectionViewModel {
 export interface CategoryMasterSelView {
   CategoryId: number;
   CategoryName?: string | null;
+  IsDeleted?: boolean | null;
 }
 
 export interface SubCategoryMasterSelView {
   SubCategoryId: number;
   CategoryId?: number | null;
   SubCategoryName?: string | null;
+  IsDeleted?: boolean | null;
 }
 
 export interface MaterialTypeMasterSelView {
   MaterialTypeId: number;
   MaterialTypeName?: string | null;
+  IsDeleted?: boolean | null;
 }
 
 export interface MovementTypeMasterSelView {
   MovementTypeId: number;
   MovementTypeName?: string | null;
+  IsDeleted?: boolean | null;
 }
 
 export interface PlantCodeMasterSelView {
   PlantCodeId: number;
   PlantCodeName?: string | null;
   PlantCode?: string | null;
+  IsDeleted?: boolean | null;
 }
 
 export interface ProductLineMasterSelView {
   ProductLineId: number;
   ProductLineName?: string | null;
   ProductLineCode?: string | null;
+  IsDeleted?: boolean | null;
 }
 
 export interface MovementTypeMasterSelView {
   MovementTypeId: number;
   MovementTypeName?: string | null;
+  IsDeleted?: boolean | null;
 }
 
 export interface SAPMasterSelView {
   SAPId: number;
   SAPName?: string | null;
+  IsDeleted?: boolean | null;
 }
 
 export interface UOMMasterSelView {
   UOMId: number;
   UOMName?: string | null;
+  IsDeleted?: boolean | null;
 }
 
 const getScrapMasterSelection = async () => {

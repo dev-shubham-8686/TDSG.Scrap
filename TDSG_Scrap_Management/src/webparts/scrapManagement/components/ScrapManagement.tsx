@@ -17,6 +17,8 @@ import UOMMasterPage from "./pages/MasterIndex/UOMMasterPage";
 import MovementTypeMasterPage from "./pages/MasterIndex/MovementTypeMasterPage";
 import ProductLineMasterPage from "./pages/MasterIndex/ProductLineMasterPage";
 import SubCategoryMasterPage from "./pages/MasterIndex/SubCategoryMasterPage";
+import IgMemberMasterPage from "./pages/MasterIndex/IgMemberMasterPage";
+import QcMemberMasterPage from "./pages/MasterIndex/QcMemberMasterPage";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
@@ -44,6 +46,8 @@ const masterRoutes = [
   { path: "/masterlist/uom", element: <UOMMasterPage /> },
   { path: "/masterlist/movementtype", element: <MovementTypeMasterPage /> },
   { path: "/masterlist/productline", element: <ProductLineMasterPage /> },
+  { path: "/masterlist/igMemberMaster", element: <IgMemberMasterPage />},
+  { path: "/masterlist/qcMemberMaster", element: <QcMemberMasterPage />}
 ];
 
 const ScrapManagement: React.FC<IScrapManagementProps> = ({

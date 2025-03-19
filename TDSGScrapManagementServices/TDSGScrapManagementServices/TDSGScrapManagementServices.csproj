@@ -47,6 +47,9 @@
     <None Update="Emailtemplate\Scrap_PullBack.html">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="Emailtemplate\Scrap_Rejected.html">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="Emailtemplate\Scrap_ReSubmitted.html">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>

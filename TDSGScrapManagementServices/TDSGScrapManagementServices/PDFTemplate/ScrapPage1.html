@@ -39,6 +39,15 @@
                 page-break-before: always;
             }
         }
+
+        .section-cost-gl-code{
+            display: #section-cost-gl-code-show#;
+        }
+
+        .section-civic-code {
+            display: #section-civic-code-show#;
+        }
+
     </style>
 </head>
 <body style="
@@ -123,13 +132,19 @@
                     <br>
                     <br>
                     <strong id="isPasted">Movement Type: -&nbsp;</strong>#MovementType#
-                    <br>
-                    <br>
-                    <strong>Cost Center: -&nbsp;</strong>#CostCenter#
-                    <br>
-                    <br>
-                    <strong>GL Code: -&nbsp;</strong>#Glcode#
-                    <br>
+                    <span class="section-cost-gl-code">
+                        <br>
+                        <strong>Cost Center: -&nbsp;</strong>#CostCenter#
+                        <br>
+                        <br>
+                        <strong>GL Code: -&nbsp;</strong>#Glcode#
+                        <br>
+                    </span>
+                    <span class="section-civic-code">
+                        <br>
+                        <strong>Civic Code: -&nbsp;</strong>#CivicCode#
+                        <br>
+                    </span>
                 </td>
             </tr>
             <tr>

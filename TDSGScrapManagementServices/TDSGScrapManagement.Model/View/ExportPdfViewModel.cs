@@ -34,6 +34,10 @@ namespace TDSGScrapManagement.Model.View
         public string? CostCenter { get; set; }
 
         public string? GlCode { get; set; }
+
+        public string? CivicCode { get; set; }
+
+        public string? MovementTypeName { get; set; }
     }
 
     public class SPP_ExportScrapDetailsSerialPdfDataViewModel

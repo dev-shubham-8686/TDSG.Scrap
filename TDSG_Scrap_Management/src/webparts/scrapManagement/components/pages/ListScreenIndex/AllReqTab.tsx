@@ -91,7 +91,7 @@ const AllReqTab: React.FC<AllReqTabProps> = () => {
               style={{ color: "green" }}
             />
           ) : (
-            ""
+            <span>&nbsp;&nbsp;&nbsp;</span>
           )}
           {" " + ScrapTicketNo}
         </span>

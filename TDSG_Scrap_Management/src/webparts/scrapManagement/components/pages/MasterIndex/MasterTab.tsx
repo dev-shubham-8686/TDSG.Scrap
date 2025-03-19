@@ -59,6 +59,18 @@ const MasterTab: React.FC = () => {
       name: "ProductLine Master",
       url: "/masterlist/productline",
     },
+    {
+      key: "9",
+      moduleName: "Scrap",
+      name: "IGMember Master",
+      url: "/masterlist/igMemberMaster"
+    },
+    {
+      key: "10",
+      moduleName: "Scrap",
+      name: "QCMember Master",
+      url: "/masterlist/qcMemberMaster"
+    }
   ];
 
   // Columns for the table

@@ -75,7 +75,9 @@ namespace TDSGScrapManagement.Model.Create
 
         public string? MovementTypeMaster_Other { get; set; }   
 
-        public bool? IsAnyQtyAddOrUpdate { get; set; }  
+        public bool? IsAnyQtyAddOrUpdate { get; set; }
+
+        public string? CivicCode { get; set; }
     }
 
 
