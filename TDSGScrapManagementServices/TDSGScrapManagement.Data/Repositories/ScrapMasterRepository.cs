@@ -28,6 +28,7 @@ using TDSGScrapManagement.Model.Models;
 using TDSGScrapManagement.Model.View;
 using IronPdf;
 using DocumentFormat.OpenXml.Wordprocessing;
+using static TDSGScrapManagement.Model.Common.Enums;
 
 namespace TDSGScrapManagement.Data.Repositories
 {
@@ -2454,7 +2455,7 @@ namespace TDSGScrapManagement.Data.Repositories
 
                     // Get properties and determine columns to exclude
                     var properties = excelData.GetType().GetGenericArguments()[0].GetProperties();
-                    var columnsToExclude = new List<int>() { 19, 21, 22, 23 }; // Adjust this list based on your exclusion logic
+                    var columnsToExclude = new List<int>() { 19, 21, 22, 23, 24 }; // Adjust this list based on your exclusion logic
 
                     // Write header, excluding specified columns
                     int columnIndex = 1;
@@ -3310,6 +3311,11 @@ namespace TDSGScrapManagement.Data.Repositories
 
                     if (getPlantId != null)
                     {
+                        //if(getPlantId.F_IsActive == true)
+                        //{
+                        //    CallException("Plant Is Inactive In Ringi App");
+                        //}
+
                         PlantId = getPlantId.F_PlantID ?? 0;
                     }
                 }
@@ -3688,6 +3694,11 @@ namespace TDSGScrapManagement.Data.Repositories
                 foreach (var item in department)
                 {
                     double minusQty = item.MinusQty.HasValue ? item.MinusQty.Value * -1 : 0; // Ensure MinusQty is negative or zero
+                    double sumQty = item.SumQty ?? 0;
+
+                    // Ensure proper display of zero values
+                    string formattedMinusQty = Math.Abs(minusQty) == 0 ? "0" : minusQty.ToString();
+                    string formattedSumQty = Math.Abs(sumQty) == 0 ? "0" : sumQty.ToString();
 
                     // First row for Category (SumQty)
                     table.Append("<tr>");
@@ -3699,7 +3710,7 @@ namespace TDSGScrapManagement.Data.Repositories
                     }
                     table.Append($"<td rowspan='2' style='border: 1px solid black; text-align: center;'>{item.ScrapTicketNo}</td>");
                     table.Append($"<td style='border: 1px solid black; text-align: center;'>{item.Category}</td>");
-                    table.Append($"<td style='border: 1px solid black; text-align: center;'>{minusQty}</td>");
+                    table.Append($"<td style='border: 1px solid black; text-align: center;'>{formattedMinusQty}</td>");
                     table.Append("<td style='border: 1px solid black;'></td>");
                     table.Append("<td style='border: 1px solid black;'></td>");
                     table.Append("</tr>");
@@ -3707,18 +3718,18 @@ namespace TDSGScrapManagement.Data.Repositories
                     // Second row for Category2 (MinusQty)
                     table.Append("<tr>");
                     table.Append($"<td style='border: 1px solid black; text-align: center;'>{item.Category2}</td>");
-                    table.Append($"<td style='border: 1px solid black; text-align: center;'>{item.SumQty}</td>");
+                    table.Append($"<td style='border: 1px solid black; text-align: center;'>{formattedSumQty}</td>");
                     table.Append("<td style='border: 1px solid black;'></td>");
                     table.Append("<td style='border: 1px solid black;'></td>");
                     table.Append("</tr>");
 
-                    departmentTotalQty += (item.SumQty ?? 0) + minusQty; // Adjust total calculation
+                    departmentTotalQty += sumQty + minusQty; // Adjust total calculation
                 }
 
                 // Department Total Row
                 table.Append("<tr>");
                 table.Append($"<td colspan='4' style='border: 1px solid black; font-weight: bold;'>{department.Key} Total</td>");
-                table.Append("<td style='border: 1px solid black; text-align: center; font-weight: bold;'>" + departmentTotalQty + "</td>");
+                table.Append("<td style='border: 1px solid black; text-align: center; font-weight: bold;'>" + (Math.Abs(departmentTotalQty) == 0 ? "0" : departmentTotalQty.ToString()) + "</td>");
                 table.Append("<td style='border: 1px solid black;'></td>");
                 table.Append("<td style='border: 1px solid black;'></td>");
                 table.Append("</tr>");
@@ -3730,7 +3741,7 @@ namespace TDSGScrapManagement.Data.Repositories
             // Grand Total Row
             table.Append("<tr>");
             table.Append("<td colspan='4' style='border: 1px solid black; font-weight: bold;'>Grand Total</td>");
-            table.Append("<td style='border: 1px solid black; text-align: center; font-weight: bold;'>" + grandTotalQty + "</td>");
+            table.Append("<td style='border: 1px solid black; text-align: center; font-weight: bold;'>" + (Math.Abs(grandTotalQty) == 0 ? "0" : grandTotalQty.ToString()) + "</td>");
             table.Append("<td style='border: 1px solid black;'></td>");
             table.Append("<td style='border: 1px solid black;'></td>");
             table.Append("</tr>");
@@ -3745,6 +3756,8 @@ namespace TDSGScrapManagement.Data.Repositories
         private void CallException(Exception ex, string methodName, int userId = 0)
         {
             _exceptionRepository.CallException(ex, methodName, userId);
+
+            throw ex;
 
         }
 

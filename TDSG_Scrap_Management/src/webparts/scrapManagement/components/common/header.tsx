@@ -27,7 +27,7 @@ const Header: React.FC<IHeader> = ({ title }) => {
             }}
           >
             <p className="title">{title}</p>
-            {location.pathname === "/" && user?.isAdmin && (
+            {location.pathname === "/" && (user?.isAdmin || user?.isFromIGTeam) && (
               <Button
                 type="primary"
                 style={{

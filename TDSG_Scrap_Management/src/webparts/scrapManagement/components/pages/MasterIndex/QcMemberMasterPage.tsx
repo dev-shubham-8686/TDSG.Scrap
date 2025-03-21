@@ -222,7 +222,7 @@ const QcMemberMasterPage: React.FC = () => {
 
   return (
     <div>
-      <PageLayout title={"QCMember Master"}>
+      <PageLayout title={"QC Member Master"}>
         <div>
           <div className="p-4"></div>
           <div className="flex justify-between items-center mb-3">

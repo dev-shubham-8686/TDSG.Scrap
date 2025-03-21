@@ -29,5 +29,7 @@ namespace TDSGScrapManagement.Model.Models
         public int? UpdatedBy { get; set; }
 
         public int? F_PlantID { get; set; }
+
+        public bool? F_IsActive { get; set; }
     }
 }

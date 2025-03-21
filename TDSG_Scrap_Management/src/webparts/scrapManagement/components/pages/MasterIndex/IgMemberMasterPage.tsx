@@ -200,7 +200,7 @@ const IgMemberMasterPage: React.FC = () => {
 
   return (
     <div>
-      <PageLayout title={"IGMember Master"}>
+      <PageLayout title={"IG Member Master"}>
         <div>
           <div className="p-4"></div>
           <div className="flex justify-between items-center mb-3">

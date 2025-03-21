@@ -28,15 +28,13 @@ http.interceptors.response.use(
   },
   (error) => {
     const { response } = error;
-
     if (response?.status === 401) {
       // Handle token expiration
-      showErrorNotification("Session expired. Please log in again.");
-
+      showErrorNotification("Session expired. Please refresh in again.");
       // Clear token from local storage
       localStorage.removeItem(AUTH_TOKEN);
-    } else if (response?.data?.errorMessage) {
-      showErrorNotification(response.data.errorMessage);
+    } else if (response?.data?.ErrorMessage) {
+      showErrorNotification(response.data.ErrorMessage);
     } else if (response?.data?.errors && response?.data?.title) {
       showErrorNotification(response.data.title);
     }

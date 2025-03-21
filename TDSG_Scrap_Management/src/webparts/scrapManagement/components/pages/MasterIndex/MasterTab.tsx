@@ -62,13 +62,13 @@ const MasterTab: React.FC = () => {
     {
       key: "9",
       moduleName: "Scrap",
-      name: "IGMember Master",
+      name: "IG Member Master",
       url: "/masterlist/igMemberMaster"
     },
     {
       key: "10",
       moduleName: "Scrap",
-      name: "QCMember Master",
+      name: "QC Member Master",
       url: "/masterlist/qcMemberMaster"
     }
   ];

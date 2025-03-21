@@ -84,5 +84,6 @@ namespace TDSGScrapManagement.Model.View
         public string? StorageLocation { get; set; } //-[x]
         public int? ScrapId { get; set; } //-[x]
         public string? PlantCode { get; set; } //-[x]
+        public int? ID { get; set; }
     }
 }

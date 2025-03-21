@@ -318,24 +318,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       });
   };
 
-  // const showDeleteConfirm = (id: string): void => {
-  //   Modal.confirm({
-  //     title: "Are you sure you want to delete this scrap detail?",
-  //     icon: (
-  //       <FontAwesomeIcon
-  //         icon={faCircleExclamation}
-  //         style={{ marginRight: "10px", marginTop: "5px" }}
-  //       />
-  //     ),
-  //     okText: "Yes",
-  //     cancelText: "No",
-  //     okType: "primary",
-  //     okButtonProps: { className: "btn btn-primary save-btn" },
-  //     cancelButtonProps: { className: "btn-outline-primary no-btn" },
-  //     onOk: () => handleDelete(id),
-  //   });
-  // };
-
   const handleDeleteRow = async (
     id: number,
     ScrapId: number,
@@ -353,11 +335,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
         );
       }
     }
-    // if (!IsNew && ScrapId > 0) {
-    //   showDeleteConfirm();
-    // } else {
-
-    // }
   };
 
   const mapSerialNumFilesAttachments = (attachments: any): any[] => {
@@ -408,7 +385,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
   };
 
   const handleSerialNumFileUpload2 = async (file: any, record: any) => {
-    debugger;
     const uniqueFileName = `${file.name.split(".")[0]}_${Date.now()}.${file.name
       .split(".")
       .pop()}`;
@@ -752,8 +728,14 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
   const handleSearch = async (value: any, field: string, id: number) => {
     if (!value) return;
 
-    setLoading(true);
     const plantCodeId = form.getFieldValue("PlantCodeId") ?? null;
+
+    if (!plantCodeId) {
+      void displayjsx.showErrorMsg("Please select Plant Code.");
+      return false;
+    }
+
+    setLoading(true);
     try {
       const params =
         field === "MaterialCode"
@@ -783,9 +765,13 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
 
   const handleReuseSearch = async (value: any, field: string, id: number) => {
     if (!value) return;
-
-    setLoading(true);
     const plantCodeId = form.getFieldValue("PlantCodeId") ?? null;
+
+    if (!plantCodeId) {
+      void displayjsx.showErrorMsg("Please select Plant Code.");
+      return false;
+    }
+    setLoading(true);
     try {
       const params =
         field === "MaterialCode"
@@ -973,15 +959,16 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
         <Select
           placeholder="Select UOM"
           popupMatchSelectWidth={false}
-          //style={{ width: "95%" }}
           value={UOMId}
           onChange={(value) =>
             handleInputChange(value, "UOMId", record.ScrapDetailsId)
           }
           disabled={isViewMode || (underAmmendment && !IsSapReversal)}
         >
-          {masters?.UOMMasterSelView.map((item) => (
-            <Option key={item.UOMId} value={item.UOMId} disabled={item.IsDeleted === true}>
+          {masters?.UOMMasterSelView.filter(
+            (c) => !c.IsDeleted || c.UOMId === UOMId
+          ).map((item) => (
+            <Option key={item.UOMId} value={item.UOMId}>
               {item.UOMName}
             </Option>
           ))}
@@ -996,15 +983,20 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
         <Select
           placeholder="Select SAP Area"
           popupMatchSelectWidth={false}
-          //style={{ width: "95%" }}
           value={SAPAreaId}
           onChange={(value) =>
             handleInputChange(value, "SAPAreaId", record.ScrapDetailsId)
           }
           disabled={isViewMode || (underAmmendment && !IsSapReversal)}
         >
-          {masters?.SAPMasterSelView.map((item) => (
-            <Option key={item.SAPId} value={item.SAPId} disabled={item.IsDeleted === true}>
+          {masters?.SAPMasterSelView.filter(
+            (c) => !c.IsDeleted || c.SAPId === SAPAreaId
+          ).map((item) => (
+            <Option
+              key={item.SAPId}
+              value={item.SAPId}
+              disabled={item.IsDeleted === true}
+            >
               {item.SAPName}
             </Option>
           ))}
@@ -1092,7 +1084,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
   ];
   //#endregion
 
-  //#region  Table columns for  ReScrap Details
   const reuse_scrap_section_columns = [
     {
       title: "Description",
@@ -1198,7 +1189,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
         <Select
           placeholder="Select UOM"
           popupMatchSelectWidth={false}
-          //style={{ width: "95%" }}
           value={UOMId}
           onChange={(value) =>
             handleReUseScrapInputChange(
@@ -1209,8 +1199,14 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           }
           disabled={isViewMode || (underAmmendment && !IsSapReversal)}
         >
-          {masters?.UOMMasterSelView.map((item) => (
-            <Option key={item.UOMId} value={item.UOMId} disabled={item.IsDeleted === true}>
+          {masters?.UOMMasterSelView.filter(
+            (c) => !c.IsDeleted || c.UOMId === UOMId
+          ).map((item) => (
+            <Option
+              key={item.UOMId}
+              value={item.UOMId}
+              disabled={item.IsDeleted === true}
+            >
               {item.UOMName}
             </Option>
           ))}
@@ -1225,7 +1221,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
         <Select
           placeholder="Select SAP Area"
           popupMatchSelectWidth={false}
-          //style={{ width: "95%" }}
           value={SAPAreaId}
           onChange={(value) =>
             handleReUseScrapInputChange(
@@ -1236,8 +1231,14 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           }
           disabled={isViewMode || (underAmmendment && !IsSapReversal)}
         >
-          {masters?.SAPMasterSelView.map((item) => (
-            <Option key={item.SAPId} value={item.SAPId} disabled={item.IsDeleted === true}>
+          {masters?.SAPMasterSelView.filter(
+            (c) => !c.IsDeleted || c.SAPId === SAPAreaId
+          ).map((item) => (
+            <Option
+              key={item.SAPId}
+              value={item.SAPId}
+              disabled={item.IsDeleted === true}
+            >
               {item.SAPName}
             </Option>
           ))}
@@ -1282,7 +1283,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       ),
     },
   ];
-  //#endregion
 
   return (
     <>
@@ -1357,8 +1357,12 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 disabled={isViewMode || (underAmmendment && !IsSapReversal)}
                 onChange={handleMovementTypeChange}
               >
-                {masters?.MovementTypeMasterSelView.map((item) => (
-                  <Option key={item.MovementTypeId} value={item.MovementTypeId} disabled={item.IsDeleted === true}>
+                {masters?.MovementTypeMasterSelView.filter(
+                  (c) =>
+                    !c.IsDeleted ||
+                    c.MovementTypeId === existingScrapMaster?.MovementTypeId
+                ).map((item) => (
+                  <Option key={item.MovementTypeId} value={item.MovementTypeId}>
                     {item.MovementTypeName}
                   </Option>
                 ))}
@@ -1394,8 +1398,12 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 placeholder="Select Category"
                 disabled={isViewMode}
               >
-                {masters?.CategoryMasterSelView.map((item) => (
-                  <Option key={item.CategoryId} value={item.CategoryId} disabled={item.IsDeleted === true}>
+                {masters?.CategoryMasterSelView.filter(
+                  (c) =>
+                    !c.IsDeleted ||
+                    c.CategoryId === existingScrapMaster?.CategoryId
+                ).map((item) => (
+                  <Option key={item.CategoryId} value={item.CategoryId}>
                     {item.CategoryName}
                   </Option>
                 ))}
@@ -1407,18 +1415,29 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
             <Form.Item
               label="Sub Category"
               name="SubCategoryId"
-              rules={[{ required: true }]}
+              rules={[
+                ({ getFieldValue }) => ({
+                  required: filteredSubCategories?.length > 0, // Required only if subcategories exist
+                  message: "Sub Category is required",
+                }),
+              ]}
             >
               <Select
                 placeholder="Select SubCategory"
                 style={{ width: "95%" }}
                 disabled={!selectedCategory || isViewMode}
               >
-                {filteredSubCategories?.map((item) => (
-                  <Option key={item.SubCategoryId} value={item.SubCategoryId} disabled={item.IsDeleted === true}>
-                    {item.SubCategoryName}
-                  </Option>
-                ))}
+                {filteredSubCategories
+                  ?.filter(
+                    (c) =>
+                      !c.IsDeleted ||
+                      c.SubCategoryId === existingScrapMaster?.SubCategoryId
+                  )
+                  .map((item) => (
+                    <Option key={item.SubCategoryId} value={item.SubCategoryId}>
+                      {item.SubCategoryName}
+                    </Option>
+                  ))}
               </Select>
             </Form.Item>
           </Col>
@@ -1434,8 +1453,12 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 placeholder="Select Plant Code"
                 disabled={isViewMode || (underAmmendment && !IsSapReversal)}
               >
-                {masters?.PlantCodeMasterSelView.map((item) => (
-                  <Option key={item.PlantCodeId} value={item.PlantCodeId} disabled={item.IsDeleted === true}>
+                {masters?.PlantCodeMasterSelView.filter(
+                  (c) =>
+                    !c.IsDeleted ||
+                    c.PlantCodeId === existingScrapMaster?.PlantCodeId
+                ).map((item) => (
+                  <Option key={item.PlantCodeId} value={item.PlantCodeId}>
                     {item.PlantCode}
                   </Option>
                 ))}
@@ -1456,8 +1479,12 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 placeholder="Select Plant Name"
                 disabled={isViewMode || (underAmmendment && !IsSapReversal)}
               >
-                {masters?.PlantCodeMasterSelView.map((item) => (
-                  <Option key={item.PlantCodeId} value={item.PlantCodeId} disabled={item.IsDeleted === true}>
+                {masters?.PlantCodeMasterSelView.filter(
+                  (c) =>
+                    !c.IsDeleted ||
+                    c.PlantCodeId === existingScrapMaster?.PlantCodeId
+                ).map((item) => (
+                  <Option key={item.PlantCodeId} value={item.PlantCodeId}>
                     {item.PlantCodeName}
                   </Option>
                 ))}
@@ -1475,8 +1502,12 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 placeholder="Select Production Line"
                 disabled={isViewMode || isEditMode}
               >
-                {masters?.ProductLineMasterSelView.map((item) => (
-                  <Option key={item.ProductLineId} value={item.ProductLineId} disabled={item.IsDeleted === true}>
+                {masters?.ProductLineMasterSelView.filter(
+                  (c) =>
+                    !c.IsDeleted ||
+                    c.ProductLineId === existingScrapMaster?.ProductLineId
+                ).map((item) => (
+                  <Option key={item.ProductLineId} value={item.ProductLineId}>
                     {item.ProductLineName}
                   </Option>
                 ))}
@@ -1494,8 +1525,12 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 placeholder="Select Material Type"
                 disabled={isViewMode}
               >
-                {masters?.MaterialTypeMasterSelView.map((item) => (
-                  <Option key={item.MaterialTypeId} value={item.MaterialTypeId} disabled={item.IsDeleted === true}>
+                {masters?.MaterialTypeMasterSelView.filter(
+                  (c) =>
+                    !c.IsDeleted ||
+                    c.MaterialTypeId === existingScrapMaster?.MaterialTypeId
+                ).map((item) => (
+                  <Option key={item.MaterialTypeId} value={item.MaterialTypeId}>
                     {item.MaterialTypeName}
                   </Option>
                 ))}
