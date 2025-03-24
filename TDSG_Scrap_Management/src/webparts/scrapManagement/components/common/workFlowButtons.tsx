@@ -184,7 +184,7 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
   return (
     <>
       {existingScrapMaster?.Status == "InReview" &&
-        user?.isAdmin &&
+        user?.isFromIGTeam &&
         isFromAllRequest && (
           <Button
             type="primary"
