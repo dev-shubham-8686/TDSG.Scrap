@@ -50,7 +50,7 @@ const AllReqTab: React.FC<AllReqTabProps> = () => {
       .then((data) => {
         setLoading(false);
         downloadPDF(data.Data, no);
-        void displayjsx.showSuccess("PDF downloaded successfully.");
+        void displayjsx.showSuccess("PDF file downloaded successfully.");
       })
       .catch((err) => {
         setLoading(false);

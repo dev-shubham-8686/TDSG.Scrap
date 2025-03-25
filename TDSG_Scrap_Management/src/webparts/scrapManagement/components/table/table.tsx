@@ -201,7 +201,7 @@ const Table: React.FC<ITable> = ({
           orderBy: orderBy || "CreatedDate",
           searchColumn: columnFilter?.columnName ?? "",
           searchValue: columnFilter?.columnFilterText ?? "",
-          departmentIdivisionID: divisionId ?? "",
+          divisionID: divisionId ?? "",
           departmentID: departmentId ?? "",
         },
       });

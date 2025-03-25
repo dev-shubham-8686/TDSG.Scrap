@@ -1,19 +1,34 @@
 import * as React from "react";
 import Table from "../../table";
 import { API_URL } from "../../../api/URLS";
-import { Button } from "antd";
+import { Button, Spin } from "antd";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faEye } from "@fortawesome/free-solid-svg-icons";
+import {
+  faEye,
+  faFileExcel,
+  faFilePdf,
+} from "@fortawesome/free-solid-svg-icons";
 import { ColumnsType } from "antd/es/table";
-import { EXCEL_EXPORT_TYPES, STATUS_COLOUR_CLASS } from "../../../GLOBAL_CONSTANT";
+import {
+  EXCEL_EXPORT_TYPES,
+  REQUEST_STATUS,
+  STATUS_COLOUR_CLASS,
+} from "../../../GLOBAL_CONSTANT";
 import { displayRequestStatus } from "../../../utils/utility";
 import { SearchOutlined } from "@ant-design/icons";
 import ColumnFilter from "../../table/columnFilter";
 import { useNavigate } from "react-router-dom";
 import { AnyObject } from "antd/es/_util/type";
+import { useGetExportToExcelSingle } from "../../../api/query/getExportToExcelSingle";
+import { useGetExportToPdf } from "../../../api/query/getExportToPdf";
+import { downloadExcelFile, downloadPDF } from "../../../api/utility/utility";
+import displayjsx from "../../../utils/displayjsx";
 
 const MyApproveTab: React.FC = () => {
   const navigate = useNavigate();
+  const useGetExportToExcelSingleMutation = useGetExportToExcelSingle();
+  const useGetExportToPdfMutation = useGetExportToPdf();
+  const [loading, setLoading] = React.useState<boolean>(false);
 
   const handleView = (id: string): void => {
     navigate(`/form/view/${id}`, {
@@ -21,6 +36,35 @@ const MyApproveTab: React.FC = () => {
         isApproverRequest: true,
       },
     });
+  };
+
+  const handlePdf = (id: string, no: string): void => {
+    setLoading(true);
+    useGetExportToPdfMutation
+      .mutateAsync(id)
+      .then((data) => {
+        setLoading(false);
+        downloadPDF(data.Data, no);
+        void displayjsx.showSuccess("PDF file downloaded successfully.");
+      })
+      .catch((err) => {
+        setLoading(false);
+      });
+  };
+
+  const handleExportToExcelSingle = (id: string, no: string): void => {
+    debugger;
+    setLoading(true);
+    useGetExportToExcelSingleMutation
+      .mutateAsync(id)
+      .then((data) => {
+        setLoading(false);
+        downloadExcelFile(data.Data, no);
+        void displayjsx.showSuccess("File downloaded successfully.");
+      })
+      .catch((err) => {
+        setLoading(false);
+      });
   };
 
   const columns: ColumnsType<AnyObject> = [
@@ -136,13 +180,45 @@ const MyApproveTab: React.FC = () => {
             icon={<FontAwesomeIcon title="View" icon={faEye} />}
             onClick={() => handleView(record.ScrapId)}
           />
+
+          {(record.Status == REQUEST_STATUS.Closed ||
+            record.Status == REQUEST_STATUS.Completed ||
+            record.Status == REQUEST_STATUS.Approved) && (
+            <Button
+              title="Export To Excel"
+              className="action-btn"
+              icon={
+                <FontAwesomeIcon title="Export To Excel" icon={faFileExcel} />
+              }
+              onClick={() =>
+                handleExportToExcelSingle(record.ScrapId, record.ScrapTicketNo)
+              }
+            />
+          )}
+
+          {(record.Status == REQUEST_STATUS.Closed ||
+            record.Status == REQUEST_STATUS.Completed ||
+            record.Status == REQUEST_STATUS.Approved) && (
+            <Button
+              title="PDF"
+              className="action-btn"
+              icon={<FontAwesomeIcon title="PDF" icon={faFilePdf} />}
+              onClick={() => handlePdf(record.ScrapId, record.ScrapTicketNo)}
+            />
+          )}
         </span>
       ),
     },
   ];
   return (
     <div>
-      <Table url={API_URL.GetScrapMasterApproverList} columns={columns} excelType={EXCEL_EXPORT_TYPES.Second_Approvals} />
+      <Table
+        url={API_URL.GetScrapMasterApproverList}
+        columns={columns}
+        excelType={EXCEL_EXPORT_TYPES.Second_Approvals}
+      />
+      
+      <Spin spinning={loading} fullscreen />
     </div>
   );
 };

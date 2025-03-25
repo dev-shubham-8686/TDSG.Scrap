@@ -72,6 +72,9 @@ const ExportToExcel = forwardRef(({ type }: ExportToExcelProps, ref) => {
     }
   };
 
+  const minDate = dayjs("1753-01-01");
+  const maxDate = dayjs("9999-12-31");
+
   return (
     <>
       <Spin spinning={excelLoading} fullscreen />
@@ -94,7 +97,14 @@ const ExportToExcel = forwardRef(({ type }: ExportToExcelProps, ref) => {
                   { required: true, message: "Please select the From Date" },
                 ]}
               >
-                <DatePicker style={{ width: "95%" }} format={"DD-MM-YYYY"} />
+                <DatePicker
+                  style={{ width: "95%" }}
+                  format={"DD-MM-YYYY"}
+                  disabledDate={(current) =>
+                    current &&
+                    (current.isBefore(minDate) || current.isAfter(maxDate))
+                  }
+                />
               </Form.Item>
             </Col>
             <Col span={12}>
@@ -122,7 +132,19 @@ const ExportToExcel = forwardRef(({ type }: ExportToExcelProps, ref) => {
                   }),
                 ]}
               >
-                <DatePicker style={{ width: "95%" }} format={"DD-MM-YYYY"} />
+                <DatePicker
+                  style={{ width: "95%" }}
+                  format={"DD-MM-YYYY"}
+                  disabledDate={(current) => {
+                    const fromDate = form.getFieldValue("fromDate");
+                    return (
+                      current &&
+                      (current.isBefore(minDate) ||
+                        current.isAfter(maxDate) ||
+                        (fromDate && current.isBefore(dayjs(fromDate))))
+                    );
+                  }}
+                />
               </Form.Item>
             </Col>
           </Row>
