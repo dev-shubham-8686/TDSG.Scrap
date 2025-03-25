@@ -73,7 +73,7 @@ const ExportToExcel = forwardRef(({ type }: ExportToExcelProps, ref) => {
   };
 
   const minDate = dayjs("1753-01-01");
-  const maxDate = dayjs("9999-12-31");
+  const maxDate = dayjs("9999-01-01");
 
   return (
     <>
