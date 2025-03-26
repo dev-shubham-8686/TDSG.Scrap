@@ -29,6 +29,7 @@ using TDSGScrapManagement.Model.View;
 using IronPdf;
 using DocumentFormat.OpenXml.Wordprocessing;
 using static TDSGScrapManagement.Model.Common.Enums;
+using DocumentFormat.OpenXml.ExtendedProperties;
 
 namespace TDSGScrapManagement.Data.Repositories
 {
@@ -1379,7 +1380,7 @@ namespace TDSGScrapManagement.Data.Repositories
                     {
                         if (srpDetailDto.Quantity > 0)
                         {
-                            //isAnyQtyAddOrUpdate = true; //<AskToAmend For Qty Trak>
+                            isAnyQtyAddOrUpdate = true; //<AskToAmend For Qty Trak>
                         }
                     }
 
@@ -1418,11 +1419,15 @@ namespace TDSGScrapManagement.Data.Repositories
 
                         var newRecords = scrapDataChangeTriggerReqDto.ReUseScrapMasterDetailsDataChangeDtos
                             .Where(c => c.ReUseScrapDetailsId == 0)
-                            .Select(c => new ReUseScrapMasterDetails
-                            {
-                                Quantity = c.Quantity,
-                            })
                             .ToList();
+
+                        foreach(var r in newRecords)
+                        {
+                            if(r.Quantity > 0)
+                            {
+                                isAnyQtyAddOrUpdate = true; //<AskToAmend For Qty Trak>
+                            }
+                        }
 
                         #endregion
 
@@ -2904,14 +2909,14 @@ namespace TDSGScrapManagement.Data.Repositories
                     strScrapSerialSection += @"
         <table>
             <tr>
-                <td style='width: 5.3241%; text-align: center; background-color: rgb(197, 198, 208);'><strong>Sr.No</strong></td>
-                <td style='width: 19.6759%; text-align: center; background-color: rgb(197, 198, 208);'></td>
-                <td style='width: 6.3301%; text-align: center; background-color: rgb(197, 198, 208);'><strong>Sr.No</strong></td>
-                <td style='width: 18.6699%; text-align: center; background-color: rgb(197, 198, 208);'></td>
-                <td style='width: 6.3937%; text-align: center; background-color: rgb(197, 198, 208);'><strong>Sr.No</strong></td>
-                <td style='width: 18.6063%; text-align: center; background-color: rgb(197, 198, 208);'></td>
-                <td style='width: 6.2423%; text-align: center; background-color: rgb(197, 198, 208);'><strong>Sr.No</strong></td>
-                <td style='width: 18.7577%; text-align: center; background-color: rgb(197, 198, 208);'></td>
+                <td style='width: 5.3241%; text-align: center; background-color: #e9e9e9;'><strong>Sr.No.</strong></td>
+                <td style='width: 19.6759%; text-align: center;'></td>
+                <td style='width: 6.3301%; text-align: center; background-color: #e9e9e9;'><strong>Sr.No.</strong></td>
+                <td style='width: 18.6699%; text-align: center;'></td>
+                <td style='width: 6.3937%; text-align: center; background-color: #e9e9e9;'><strong>Sr.No.</strong></td>
+                <td style='width: 18.6063%; text-align: center;'></td>
+                <td style='width: 6.2423%; text-align: center; background-color: #e9e9e9;'><strong>Sr.No.</strong></td>
+                <td style='width: 18.7577%; text-align: center;'></td>
             </tr>";
 
                     int startIdx = page * maxSerialsPerPage;
@@ -2952,14 +2957,14 @@ namespace TDSGScrapManagement.Data.Repositories
                 strScrapSerialSection += @"
     <table>
         <tr>
-            <td style='width: 5.3241%; text-align: center; background-color: rgb(197, 198, 208);'><strong>Sr.No</strong></td>
-            <td style='width: 19.6759%; text-align: center; background-color: rgb(197, 198, 208);'></td>
-            <td style='width: 6.3301%; text-align: center; background-color: rgb(197, 198, 208);'><strong>Sr.No</strong></td>
-            <td style='width: 18.6699%; text-align: center; background-color: rgb(197, 198, 208);'></td>
-            <td style='width: 6.3937%; text-align: center; background-color: rgb(197, 198, 208);'><strong>Sr.No</strong></td>
-            <td style='width: 18.6063%; text-align: center; background-color: rgb(197, 198, 208);'></td>
-            <td style='width: 6.2423%; text-align: center; background-color: rgb(197, 198, 208);'><strong>Sr.No</strong></td>
-            <td style='width: 18.7577%; text-align: center; background-color: rgb(197, 198, 208);'></td>
+            <td style='width: 5.3241%; text-align: center; background-color: #e9e9e9;'><strong>Sr.No.</strong></td>
+            <td style='width: 19.6759%; text-align: center;'></td>
+            <td style='width: 6.3301%; text-align: center; background-color: #e9e9e9;'><strong>Sr.No.</strong></td>
+            <td style='width: 18.6699%; text-align: center;'></td>
+            <td style='width: 6.3937%; text-align: center; background-color: #e9e9e9;'><strong>Sr.No.</strong></td>
+            <td style='width: 18.6063%; text-align: center;'></td>
+            <td style='width: 6.2423%; text-align: center; background-color: #e9e9e9;'><strong>Sr.No.</strong></td>
+            <td style='width: 18.7577%; text-align: center;'></td>
         </tr>
         <tr>
             <td colspan='8' style='text-align: center;'>No serial numbers available.</td>
@@ -3012,13 +3017,7 @@ namespace TDSGScrapManagement.Data.Repositories
             }
             else
             {
-                //// Display an empty row when no data is available
-                //strReUseScrapSection += "<tr>";
-                //for (int i = 0; i < 9; i++) // Adjusted for correct colspan
-                //{
-                //    strReUseScrapSection += "<td style='width: 12.5000%; text-align: center;'>&nbsp;</td>";
-                //}
-                //strReUseScrapSection += "</tr>";
+                
             }
 
             // Append Total Row with Total Quantity
@@ -3116,7 +3115,7 @@ namespace TDSGScrapManagement.Data.Repositories
         {
             try
             {
-                var getScrap = await _context.ScrapMaster.Where(c => c.ScrapId == scrapId && c.IsDeleted == false).SingleOrDefaultAsync();
+                var getScrap = await _context.ScrapMaster.Where(c => c.ScrapId == scrapId).SingleOrDefaultAsync();
 
                 if (getScrap != null)
                 {
@@ -3127,6 +3126,19 @@ namespace TDSGScrapManagement.Data.Repositories
                     var page3 = await ScrapPage3(scrapId);
 
                     var page4 = await ScrapPage4(scrapId);
+
+                    // List of HTML strings for each page
+                    List<string> htmlPages = new List<string>
+                    {
+                        page1,
+                        page2,
+                        page3,
+                        page4
+                    };
+
+                    // Joining all pages into a single HTML string with page breaks
+                    string combinedHtml = string.Join(
+                        "<div style='page-break-after: always;'></div>", htmlPages);
 
                     var renderer = new HtmlToPdf(new PdfPrintOptions()
                     {
@@ -3139,36 +3151,17 @@ namespace TDSGScrapManagement.Data.Repositories
                         EnableJavaScript = true, // Allow JS execution if needed
                         RenderDelay = 500, // Add delay to allow rendering (useful for complex layouts)
                         CssMediaType = PdfPrintOptions.PdfCssMediaType.Print, // Use Print CSS if available
-                        FitToPaperWidth = true // Scale to fit page width
-                    });
+                        FitToPaperWidth = true, // Scale to fit page width,
+                        Footer = new SimpleHeaderFooter() { RightText = "Page {page} of {total-pages}", FontSize = 8, Spacing = 5}
+                       });
 
                     IronPdf.License.LicenseKey = "IRONPDF-BOARD4ALL.BIZ-451230-29D9D2-4EFD099A3F-9D9E70DC-NEx-4IZ";
 
-                    // List of HTML strings for each page
-                    List<string> htmlPages = new List<string>
-                    {
-                        page1,
-                        page2,
-                        page3,
-                        page4
-                    };
-
-                    // List to store individual PDF pages
-                    List<PdfDocument> pdfPages = new List<PdfDocument>();
-
-                    // Render each page separately and store the PDF
-                    foreach (var html in htmlPages)
-                    {
-                        PdfDocument pdfPage = renderer.RenderHtmlAsPdf(html);
-                        pdfPages.Add(pdfPage);
-                    }
-
-                    // Merge PDFs into one
-                    PdfDocument mergedPdf = PdfDocument.Merge(pdfPages.ToArray());
+                    PdfDocument finalPdf = renderer.RenderHtmlAsPdf(combinedHtml);
 
                     // Save to temporary file
                     string tempPath = Path.GetTempFileName();
-                    mergedPdf.SaveAs(tempPath);
+                    finalPdf.SaveAs(tempPath);
 
                     // Convert to Base64
                     byte[] pdfBytes = File.ReadAllBytes(tempPath);
@@ -3270,6 +3263,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 List<string?> scrapTicketNos = new List<string?>();
                 List<int?> plantIds = new List<int?>();
                 List<DepartmentScrapData> ringiScrapTblView = new List<DepartmentScrapData>();
+                var getUser = await _context.AllEmployeeViews.SingleOrDefaultAsync(c => c.EmployeeID == ringiAdd.UserId);
 
                 foreach (var srpId in ringiAdd.ScrapIds)
                 {
@@ -3311,12 +3305,32 @@ namespace TDSGScrapManagement.Data.Repositories
 
                     if (getPlantId != null)
                     {
-                        //if(getPlantId.F_IsActive == true)
-                        //{
-                        //    CallException("Plant Is Inactive In Ringi App");
-                        //}
+                        if (getPlantId.F_IsActive == false)
+                        {
+                            CallException("Plant Is InActive In Ringi App.");
+                        }
 
                         PlantId = getPlantId.F_PlantID ?? 0;
+
+                        if (getUser != null)
+                        {
+                            var getUserPlants = getUser?.PlantID?.Split(',').Select(p => p.Trim()).ToArray() ?? null;
+
+                            if(getUserPlants != null)
+                            {
+                                bool userhavePlant = getUserPlants.Contains(PlantId.ToString());
+
+                                if(userhavePlant == false)
+                                {
+                                    CallException("User Does Not Have Access Of PlantCode In Ringi App.");
+                                }
+                            }
+                        }
+
+                    }
+                    else
+                    {
+                        CallException("Plant Code Is Not Found.");
                     }
                 }
 
@@ -3392,41 +3406,45 @@ namespace TDSGScrapManagement.Data.Repositories
                         }
                     }
                 }
-
-                //Generate ringi number
-                var addRingiMaster = new RingiMaster
+                else
                 {
-                    DepartmentId = departmentId,
-                    RingiApprovalItemId = ringiApprovalItemId,
-                    RingiNo = null,
-                    Refer_RingiNo = "",
-                    IsSubRingi = false,
-                    TempRingiNo = "",
-                    Purpose = ringiAdd.Purpose,
-                    PlantId = PlantId,
-                    IsDeleted = false,
-                    CategoryType = categoryType,
-                    Amount = 0,
-                    RingiLevel = "1",
-                    PorOption = false,
-                    Revise_No = null,
-                    Description = description1 + "<br />" + description2,
-                    Status = "Save",
-                    SubmittedDate = System.DateTime.Now,
-                    IsSubmitted = false,
-                    IsLegalHelpRequired = false,
-                    LegalHelpComment = null,
-                    CreatedBy = ringiAdd.UserId,
-                    Option1 = 0,
-                    Option2 = 0,
-                    Optional3 = 0,
-                    Optional4 = 0,
-                    isConfidenatialRingi = true,
-                    BaseCurrency = "INR",
-                    ConversionRate = 0,
-                    TotalAmount_INR = 0,
-                    CreatedDate = System.DateTime.Now
-                };
+                    CallException("Category 'NON PROCUREMENT ITEM' Is Not Found In Ringi App.");
+                }
+
+                    //Generate ringi number
+                    var addRingiMaster = new RingiMaster
+                    {
+                        DepartmentId = departmentId,
+                        RingiApprovalItemId = ringiApprovalItemId,
+                        RingiNo = null,
+                        Refer_RingiNo = "",
+                        IsSubRingi = false,
+                        TempRingiNo = "",
+                        Purpose = ringiAdd.Purpose,
+                        PlantId = PlantId,
+                        IsDeleted = false,
+                        CategoryType = categoryType,
+                        Amount = 0,
+                        RingiLevel = "1",
+                        PorOption = false,
+                        Revise_No = null,
+                        Description = description1 + "<br />" + description2,
+                        Status = "Save",
+                        SubmittedDate = System.DateTime.Now,
+                        IsSubmitted = false,
+                        IsLegalHelpRequired = false,
+                        LegalHelpComment = null,
+                        CreatedBy = ringiAdd.UserId,
+                        Option1 = 0,
+                        Option2 = 0,
+                        Optional3 = 0,
+                        Optional4 = 0,
+                        isConfidenatialRingi = true,
+                        BaseCurrency = "INR",
+                        ConversionRate = 0,
+                        TotalAmount_INR = 0,
+                        CreatedDate = System.DateTime.Now
+                    };
                 //Add record in to the ringi master table
 
                 int? saveRingiId = await InsertRingiAsync(addRingiMaster);

@@ -24,6 +24,7 @@ import { useGetExportToExcelSingle } from "../../../api/query/getExportToExcelSi
 import { useGetExportToPdf } from "../../../api/query/getExportToPdf";
 import DeleteModal from "../../common/deleteModal";
 import { useScrapMasterDelete } from "../../../api/command/scrapMasterDelete";
+import { HelperMessages } from "../../../utils/helper";
 
 const MyReqTab: React.FC = () => {
   const navigate = useNavigate();
@@ -49,7 +50,7 @@ const MyReqTab: React.FC = () => {
       .then((data) => {
         setLoading(false);
         downloadExcelFile(data.Data, no);
-        void displayjsx.showSuccess("File downloaded successfully.");
+        void displayjsx.showSuccess(HelperMessages.ExcelExportMsg);
       })
       .catch((err) => {
         setLoading(false);
@@ -71,7 +72,7 @@ const MyReqTab: React.FC = () => {
       .then((data) => {
         setLoading(false);
         downloadPDF(data.Data, no);
-        void displayjsx.showSuccess("PDF file downloaded successfully.");
+        void displayjsx.showSuccess(HelperMessages.PdfExportMsg);
       })
       .catch((err) => {
         setLoading(false);

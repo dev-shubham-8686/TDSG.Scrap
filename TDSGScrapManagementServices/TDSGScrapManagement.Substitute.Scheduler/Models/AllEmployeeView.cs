@@ -37,5 +37,6 @@ namespace TDSGScrapManagement.Substitute.Scheduler.Models
         public bool? IsActive { get; set; }
 
         public bool? IsAdmin { get; set; }
+        public string? PlantID { get; set; }
     }
 }

@@ -23,6 +23,7 @@ import { useGetExportToExcelSingle } from "../../../api/query/getExportToExcelSi
 import { useGetExportToPdf } from "../../../api/query/getExportToPdf";
 import { downloadExcelFile, downloadPDF } from "../../../api/utility/utility";
 import displayjsx from "../../../utils/displayjsx";
+import { HelperMessages } from "../../../utils/helper";
 
 const MyApproveTab: React.FC = () => {
   const navigate = useNavigate();
@@ -45,7 +46,7 @@ const MyApproveTab: React.FC = () => {
       .then((data) => {
         setLoading(false);
         downloadPDF(data.Data, no);
-        void displayjsx.showSuccess("PDF file downloaded successfully.");
+        void displayjsx.showSuccess(HelperMessages.PdfExportMsg);
       })
       .catch((err) => {
         setLoading(false);
@@ -60,7 +61,7 @@ const MyApproveTab: React.FC = () => {
       .then((data) => {
         setLoading(false);
         downloadExcelFile(data.Data, no);
-        void displayjsx.showSuccess("File downloaded successfully.");
+        void displayjsx.showSuccess(HelperMessages.ExcelExportMsg);
       })
       .catch((err) => {
         setLoading(false);

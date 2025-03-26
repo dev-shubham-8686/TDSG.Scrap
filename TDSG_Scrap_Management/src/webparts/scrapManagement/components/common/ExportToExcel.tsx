@@ -6,6 +6,7 @@ import isSameOrAfter from "dayjs/plugin/isSameOrAfter";
 import { useGetExportToExcelWithDateRange } from "../../api/query/getExportToExcelWithDateRange";
 import { downloadExcelFileListing } from "../../api/utility/utility";
 import displayjsx from "../../utils/displayjsx";
+import { HelperMessages } from "../../utils/helper";
 
 interface ExportToExcelProps {
   type: string;
@@ -58,7 +59,7 @@ const ExportToExcel = forwardRef(({ type }: ExportToExcelProps, ref) => {
           setExcelLoading(false);
 
           downloadExcelFileListing(data.Data);
-          void displayjsx.showSuccess("File downloaded successfully.");
+          void displayjsx.showSuccess(HelperMessages.ExcelExportMsg);
         })
         .catch((err) => {
           setExcelLoading(false);

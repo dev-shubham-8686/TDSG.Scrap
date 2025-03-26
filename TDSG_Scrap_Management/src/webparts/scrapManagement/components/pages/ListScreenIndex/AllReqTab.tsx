@@ -25,6 +25,7 @@ import displayjsx from "../../../utils/displayjsx";
 import { useGetExportToPdf } from "../../../api/query/getExportToPdf";
 import { UserContext } from "../../../context/userContext";
 import { useGetExportToExcelSingle } from "../../../api/query/getExportToExcelSingle";
+import { HelperMessages } from "../../../utils/helper";
 // Define props type
 interface AllReqTabProps {}
 
@@ -50,7 +51,7 @@ const AllReqTab: React.FC<AllReqTabProps> = () => {
       .then((data) => {
         setLoading(false);
         downloadPDF(data.Data, no);
-        void displayjsx.showSuccess("PDF file downloaded successfully.");
+        void displayjsx.showSuccess(HelperMessages.PdfExportMsg);
       })
       .catch((err) => {
         setLoading(false);
@@ -64,7 +65,7 @@ const AllReqTab: React.FC<AllReqTabProps> = () => {
       .then((data) => {
         setLoading(false);
         downloadExcelFile(data.Data, no);
-        void displayjsx.showSuccess("File downloaded successfully.");
+        void displayjsx.showSuccess(HelperMessages.ExcelExportMsg);
       })
       .catch((err) => {
         setLoading(false);

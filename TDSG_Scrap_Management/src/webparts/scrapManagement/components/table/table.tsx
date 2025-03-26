@@ -30,6 +30,7 @@ import { useActionGenerateRingi } from "../../api/command/actionGenerateRingi";
 import ExportToExcel from "../common/exportToExcel";
 import { useActionExportToExcelOnScrapSelection } from "../../api/command/actionExportToExcelOnScrapSelection";
 import { downloadExcelFile } from "../../api/utility/utility";
+import { HelperMessages } from "../../utils/helper";
 
 interface ITable {
   className?: string;
@@ -95,8 +96,9 @@ const Table: React.FC<ITable> = ({
   const [ringiLoading, setRingiLoading] = React.useState(false);
   const [excelLoading, setExcelLoading] = React.useState(false);
   const [tableKey, setTableKey] = useState(0); // Force re-render key
-
-  //const navigate = useNavigate();
+  const [isRingiSelection, setIsRingiSelection] = useState(false);
+  const [selectedRowsForExcel, setSelectedRowsForExcel] = useState<any[]>([]);
+  const [ringiRefetchKey, setRingiRefetchKey] = useState<number>(0);
 
   const handleExportToExcel = (): void => {
     if (exportRef.current) {
@@ -113,9 +115,7 @@ const Table: React.FC<ITable> = ({
     try {
       const response = await mutationOfUseGetDivision.mutateAsync();
       setDivisions(response.Data);
-    } catch (error) {
-      console.error("Error fetching divisions", error);
-    }
+    } catch (error) {}
   };
 
   const mutationOfUseGetDepartment = useGetDepartment();
@@ -124,9 +124,7 @@ const Table: React.FC<ITable> = ({
     try {
       const response = await mutationOfUseGetDepartment.mutateAsync();
       setDepartments(response.Data);
-    } catch (error) {
-      console.error("Error fetching departments", error);
-    }
+    } catch (error) {}
   };
 
   React.useEffect(() => {
@@ -216,6 +214,7 @@ const Table: React.FC<ITable> = ({
     refetchKey,
     divisionId,
     departmentId,
+    ringiRefetchKey,
   ]);
 
   // Handle checkbox selection
@@ -261,7 +260,6 @@ const Table: React.FC<ITable> = ({
       void displayjsx.showErrorMsg("Please select the scrap ticket.");
       return;
     }
-    //console.log("Selected Rows:", selectedRowKeys);
     setComment("");
     showModal();
   };
@@ -279,23 +277,22 @@ const Table: React.FC<ITable> = ({
         ScrapIds: selectedRowKeys,
         Purpose: comment,
       });
-      void displayjsx.showSuccess("Ringi added successfully.");
-      // if(onCallBack){
-      //   await onCallBack(true);
-      // }
-      window.location.reload(); // Reload the page after success
+      void displayjsx.showSuccess(HelperMessages.RingiAddMsg);
+      //window.location.reload(); // Reload the page after success
       //setTableKey((prev) => prev + 1); // Change key to force re-render
     } catch (error) {
       setRingiLoading(false);
     } finally {
       setRingiLoading(false);
       setVisible(false);
+      setIsRingiSelection(true);
+      setSelectedRowsForExcel([]);
+      setSelectedRowKeys([]);
+      setRingiRefetchKey((c) => c + 1);
+      setTableKey((prev) => prev + 1);
     }
   };
 
-  const [isRingiSelection, setIsRingiSelection] = useState(false);
-  const [selectedRowsForExcel, setSelectedRowsForExcel] = useState<any[]>([]);
-  console.log(selectedRowsForExcel);
   const handleToggleChange = (checked: boolean) => {
     setIsRingiSelection(checked);
     setSelectedRowsForExcel([]);
@@ -323,7 +320,7 @@ const Table: React.FC<ITable> = ({
           ScrapIds: selectedRowsForExcel,
         });
       downloadExcelFile(data.Data, "ScrapTickets");
-      void displayjsx.showSuccess("File downloaded successfully.");
+      void displayjsx.showSuccess(HelperMessages.ExcelExportMsg);
       setTableKey((prev) => prev + 1); // Change key to force re-render
     } catch (error) {
       setExcelLoading(false);
