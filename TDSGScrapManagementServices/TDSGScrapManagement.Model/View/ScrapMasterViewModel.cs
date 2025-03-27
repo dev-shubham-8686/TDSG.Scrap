@@ -76,6 +76,10 @@ namespace TDSGScrapManagement.Model.View
         public bool? IsSapReversal { get; set; }
 
         public string? CivicCode { get; set; }
+
+        public string? Category_Other { get; set; }
+
+        public string? SubCategory_Other { get; set; }
     }
 
     public class ScrapMasterAttachmentView

@@ -143,6 +143,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
   const [selectedRecord, setSelectedRecord] = useState<any>(null);
   const isReUseMaterial = Form.useWatch("IsReUseMaterial", form);
   const [showOtherMovement, setShowOtherMovement] = useState(false);
+  const [showOtherCategory, setShowOtherCategory] = useState(false);
+  const [showOtherSubCategory, setShowOtherSubCategory] = useState(false);
 
   const selectedMovementTypeId = Form.useWatch("MovementTypeId", form);
 
@@ -159,7 +161,23 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     if (selectedMovementTypeId !== undefined) {
       setShowOtherMovement(selectedMovementTypeId === -1);
     }
-  }, [form.getFieldValue("MovementTypeId")]); // Depend directly on the form field
+
+    const selectedCategoryId = form.getFieldValue("CategoryId");
+
+    if (selectedCategoryId !== undefined) {
+      setShowOtherCategory(selectedCategoryId === -1);
+    }
+
+    const selectedSubCategoryId = form.getFieldValue("SubCategoryId");
+
+    if (selectedSubCategoryId !== undefined) {
+      setShowOtherSubCategory(selectedSubCategoryId === -1);
+    }
+  }, [
+    form.getFieldValue("MovementTypeId"),
+    form.getFieldValue("CategoryId"),
+    form.getFieldValue("SubCategoryId"),
+  ]); // Depend directly on the form field
 
   const handleMovementTypeChange = (value: any) => {
     setShowOtherMovement(value === -1);
@@ -167,6 +185,14 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       form.setFieldsValue({ MovementTypeMaster_Other: null }); // Reset field if not "Other"
     }
   };
+
+  const handleSubCategoryChange = (value: any) => {
+    setShowOtherSubCategory(value === -1);
+    if (value !== -1) {
+      form.setFieldsValue({ SubCategory_Other: null }); // Reset field if not "Other"
+    }
+  };
+
 
   const handleUploadModalOpen = (record: any) => {
     setSelectedRecord(record);
@@ -236,7 +262,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
   }, [selectedCategory]);
 
   React.useEffect(() => {
-    if (categoryEvent && parseInt(categoryEvent) > 0) {
+    if (categoryEvent) {
       setSelectedCategory(parseInt(categoryEvent));
       const filtered = availableSubCategories.filter(
         (sub) => sub.CategoryId === parseInt(categoryEvent)
@@ -268,6 +294,12 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
   const handleCategoryChange = (value: number) => {
     setSelectedCategory(value); // Update selected category
     form.setFieldsValue({ SubCategoryId: null }); // Reset SubCategory selection
+    
+    setShowOtherCategory(value === -1);
+    if (value !== -1) {
+      form.setFieldsValue({ Category_Other: null }); // Reset field if not "Other"
+      form.setFieldsValue({ SubCategory_Other: null });
+    }
   };
 
   //#endregion
@@ -864,7 +896,11 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
 
   const columns = [
     {
-      title: "Description",
+      title: (
+        <span>
+          <span style={{ color: "red" }}>*</span> Description
+        </span>
+      ),
       dataIndex: "Description",
       render: (Description: string, record: any) => (
         <AutoComplete
@@ -896,7 +932,11 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       ),
     },
     {
-      title: "Material Code",
+      title: (
+        <span>
+          <span style={{ color: "red" }}>*</span> Material Code
+        </span>
+      ),
       dataIndex: "MaterialCode",
       render: (MaterialCode: string, record: any) => (
         <AutoComplete
@@ -928,7 +968,11 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       ),
     },
     {
-      title: "Quantity",
+      title: (
+        <span>
+          <span style={{ color: "red" }}>*</span> Quantity
+        </span>
+      ),
       dataIndex: "Quantity",
       render: (Quantity: any, record: any) => (
         <InputNumber
@@ -952,7 +996,11 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       ),
     },
     {
-      title: "UOM",
+      title: (
+        <span>
+          <span style={{ color: "red" }}>*</span> UOM
+        </span>
+      ),
       width: 150,
       dataIndex: "UOMId",
       render: (UOMId: any, record: any) => (
@@ -976,7 +1024,11 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       ),
     },
     {
-      title: "SAP Area",
+      title: (
+        <span>
+          <span style={{ color: "red" }}>*</span> SAP Area
+        </span>
+      ),
       width: 150,
       dataIndex: "SAPAreaId",
       render: (SAPAreaId: any, record: any) => (
@@ -1004,7 +1056,11 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       ),
     },
     {
-      title: "Memo",
+      title: (
+        <span>
+          <span style={{ color: "red" }}>*</span> Memo
+        </span>
+      ),
       dataIndex: "Memo",
       render: (Memo: any, record: any) => (
         <Input
@@ -1021,7 +1077,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     {
       title: (
         <span>
-          Serial Numbers{" "}
+          <span style={{ color: "red" }}>*</span> Serial Numbers{" "}
           <Tooltip title="Download Sample File">
             <FileTextOutlined
               style={{ cursor: "pointer", marginLeft: 8 }}
@@ -1086,7 +1142,11 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
 
   const reuse_scrap_section_columns = [
     {
-      title: "Description",
+      title: (
+        <span>
+          <span style={{ color: "red" }}>*</span> Description
+        </span>
+      ),
       dataIndex: "Description",
       render: (Description: string, record: any) => (
         <AutoComplete
@@ -1118,7 +1178,11 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       ),
     },
     {
-      title: "Material Code",
+      title: (
+        <span>
+          <span style={{ color: "red" }}>*</span> Material Code
+        </span>
+      ),
       dataIndex: "MaterialCode",
       render: (MaterialCode: string, record: any) => (
         <AutoComplete
@@ -1150,7 +1214,11 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       ),
     },
     {
-      title: "Quantity",
+      title: (
+        <span>
+          <span style={{ color: "red" }}>*</span> Quantity
+        </span>
+      ),
       dataIndex: "Quantity",
       render: (Quantity: any, record: any) => (
         <InputNumber
@@ -1182,7 +1250,11 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       ),
     },
     {
-      title: "UOM",
+      title: (
+        <span>
+          <span style={{ color: "red" }}>*</span> UOM
+        </span>
+      ),
       width: 150,
       dataIndex: "UOMId",
       render: (UOMId: any, record: any) => (
@@ -1214,7 +1286,11 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       ),
     },
     {
-      title: "SAP Area",
+      title: (
+        <span>
+          <span style={{ color: "red" }}>*</span> SAP Area
+        </span>
+      ),
       width: 150,
       dataIndex: "SAPAreaId",
       render: (SAPAreaId: any, record: any) => (
@@ -1246,7 +1322,11 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       ),
     },
     {
-      title: "Memo",
+      title: (
+        <span>
+          <span style={{ color: "red" }}>*</span> Memo
+        </span>
+      ),
       dataIndex: "Memo",
       render: (Memo: any, record: any) => (
         <Input
@@ -1409,6 +1489,23 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 ))}
               </Select>
             </Form.Item>
+            {showOtherCategory && (
+              <Form.Item
+                label="Other Category"
+                name="Category_Other"
+                rules={[
+                  {
+                    required: true,
+                    message: "Category is a required field.",
+                  },
+                ]}
+              >
+                <Input
+                  placeholder="Enter Category"
+                  disabled={isViewMode}
+                />
+              </Form.Item>
+            )}
           </Col>
 
           <Col span={6}>
@@ -1425,6 +1522,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
               <Select
                 placeholder="Select SubCategory"
                 style={{ width: "95%" }}
+                onChange={handleSubCategoryChange}
                 disabled={!selectedCategory || isViewMode}
               >
                 {filteredSubCategories
@@ -1440,6 +1538,23 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                   ))}
               </Select>
             </Form.Item>
+            {showOtherSubCategory && (
+              <Form.Item
+                label="Other SubCategory"
+                name="SubCategory_Other"
+                rules={[
+                  {
+                    required: true,
+                    message: "SubCategory is a required field.",
+                  },
+                ]}
+              >
+                <Input
+                  placeholder="Enter SubCategory"
+                  disabled={isViewMode}
+                />
+              </Form.Item>
+            )}
           </Col>
           <Col span={6}>
             <Form.Item

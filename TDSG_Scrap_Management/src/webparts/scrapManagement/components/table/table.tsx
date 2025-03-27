@@ -95,7 +95,7 @@ const Table: React.FC<ITable> = ({
   const [comment, setComment] = React.useState("");
   const [ringiLoading, setRingiLoading] = React.useState(false);
   const [excelLoading, setExcelLoading] = React.useState(false);
-  const [tableKey, setTableKey] = useState(0); // Force re-render key
+  const [tableKey, setTableKey] = useState(0);
   const [isRingiSelection, setIsRingiSelection] = useState(false);
   const [selectedRowsForExcel, setSelectedRowsForExcel] = useState<any[]>([]);
   const [ringiRefetchKey, setRingiRefetchKey] = useState<number>(0);
@@ -269,7 +269,7 @@ const Table: React.FC<ITable> = ({
       void displayjsx.showErrorMsg(
         "Comment length cannot exceed 1000 characters."
       );
-      return; // Stop further execution if validation fails
+      return;
     }
     setRingiLoading(true);
     try {
@@ -278,8 +278,6 @@ const Table: React.FC<ITable> = ({
         Purpose: comment,
       });
       void displayjsx.showSuccess(HelperMessages.RingiAddMsg);
-      //window.location.reload(); // Reload the page after success
-      //setTableKey((prev) => prev + 1); // Change key to force re-render
     } catch (error) {
       setRingiLoading(false);
     } finally {
@@ -287,6 +285,7 @@ const Table: React.FC<ITable> = ({
       setVisible(false);
       setIsRingiSelection(true);
       setSelectedRowsForExcel([]);
+      setSelectedPlantId(null);
       setSelectedRowKeys([]);
       setRingiRefetchKey((c) => c + 1);
       setTableKey((prev) => prev + 1);
@@ -297,7 +296,7 @@ const Table: React.FC<ITable> = ({
     setIsRingiSelection(checked);
     setSelectedRowsForExcel([]);
     setSelectedRowKeys([]);
-    setTableKey((prev) => prev + 1); // Change key to force re-render
+    setTableKey((prev) => prev + 1);
   };
 
   const onExcelSelectionChange = (
@@ -321,8 +320,7 @@ const Table: React.FC<ITable> = ({
         });
       downloadExcelFile(data.Data, "ScrapTickets");
       void displayjsx.showSuccess(HelperMessages.ExcelExportMsg);
-      setTableKey((prev) => prev + 1); // Change key to force re-render
-    } catch (error) {
+      setTableKey((prev) => prev + 1);
       setExcelLoading(false);
     } finally {
       setSelectedRowsForExcel([]);
@@ -393,10 +391,13 @@ const Table: React.FC<ITable> = ({
               popupMatchSelectWidth={false}
               onChange={(value) => setDepartmentId(value)}
               allowClear
-              options={departments.map((dept) => ({
-                value: dept.DepartmentID,
-                label: dept.Name,
-              }))}
+              options={departments
+                .filter((dept) => !divisionId || dept.DivisionID == divisionId)
+                .map((dept) => ({
+                  value: dept.DepartmentID,
+                  label: dept.Name,
+                }))
+              }
             />
           </div>
         </div>

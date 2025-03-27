@@ -569,6 +569,8 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           MovementTypeMaster_Other: values.MovementTypeMaster_Other,
           IsAnyQtyAddOrUpdate: IsAnyQtyAddOrUpdate,
           CivicCode: values.CivicCode,
+          Category_Other: values.Category_Other,
+          SubCategory_Other: values.SubCategory_Other
         };
 
         useScrapMasterAddOrUpdateMutation
@@ -829,6 +831,8 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
             MovementTypeMaster_Other: returnValue.MovementTypeMaster_Other,
             IsQcApproval: returnValue.IsQcApproval,
             CivicCode: returnValue.CivicCode,
+            Category_Other: returnValue.Category_Other,
+            SubCategory_Other: returnValue.SubCategory_Other
           });
 
           setDocValues({
@@ -836,7 +840,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
             DocNumTwo: returnValue.DocNumTwo,
           });
 
-          if (returnValue.CategoryId > 0) {
+          if (returnValue.CategoryId) {
             setCategortyEvent(returnValue.CategoryId);
           }
 

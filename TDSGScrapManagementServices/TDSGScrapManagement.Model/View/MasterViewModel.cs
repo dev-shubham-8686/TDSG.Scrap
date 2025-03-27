@@ -122,6 +122,8 @@ namespace TDSGScrapManagement.Model.View
         public int? DepartmentID { get; set; }
 
         public string? Name { get; set; }
+
+        public int? DivisionID { get; set; }
     }
 
 }

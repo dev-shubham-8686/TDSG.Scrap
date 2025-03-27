@@ -9,6 +9,7 @@ export interface IResGetDepartment{
 export interface IGetDepartment {
   DepartmentID : string
   Name?: string | null
+  DivisionID?: string | null
 }
 
 export const getDepartment = () => {

@@ -164,6 +164,8 @@ namespace TDSGScrapManagement.Data.Repositories
                 vWScrapmaster.MovementTypeMaster_Other = findScrapMaster.MovementTypeMaster_Other;
                 vWScrapmaster.IsSapReversal = findScrapMaster.IsSapReversal;
                 vWScrapmaster.CivicCode = findScrapMaster.CivicCode;
+                vWScrapmaster.Category_Other = findScrapMaster.Category_Other;
+                vWScrapmaster.SubCategory_Other = findScrapMaster.SubCategory_Other;
 
                 var findEmp = await _context.AllEmployeeViews.Where(x => x.EmployeeID == findScrapMaster.CreatedBy).SingleOrDefaultAsync();
 
@@ -562,6 +564,8 @@ namespace TDSGScrapManagement.Data.Repositories
                 newScrapMaster.MovementTypeId = scrapMasterAddOrUpdateDto.MovementTypeId;
                 newScrapMaster.MovementTypeMaster_Other = scrapMasterAddOrUpdateDto.MovementTypeMaster_Other;
                 newScrapMaster.CivicCode = scrapMasterAddOrUpdateDto.CivicCode;
+                newScrapMaster.Category_Other = scrapMasterAddOrUpdateDto.Category_Other;
+                newScrapMaster.SubCategory_Other = scrapMasterAddOrUpdateDto.SubCategory_Other;
 
                 await _context.AddAsync(newScrapMaster);
 
@@ -781,6 +785,8 @@ namespace TDSGScrapManagement.Data.Repositories
                 chkScrapMaster.MovementTypeId = scrapMasterAddOrUpdateDto.MovementTypeId;
                 chkScrapMaster.MovementTypeMaster_Other = scrapMasterAddOrUpdateDto.MovementTypeMaster_Other;
                 chkScrapMaster.CivicCode = scrapMasterAddOrUpdateDto.CivicCode;
+                chkScrapMaster.Category_Other = scrapMasterAddOrUpdateDto.Category_Other;
+                chkScrapMaster.SubCategory_Other = scrapMasterAddOrUpdateDto.SubCategory_Other;
 
                 ScrapId = chkScrapMaster.ScrapId;
                 await _context.SaveChangesAsync();
@@ -1196,6 +1202,8 @@ namespace TDSGScrapManagement.Data.Repositories
                 IsDeleted = c.IsDeleted
             }).ToListAsync();
 
+            data.CategoryMasterSelView.Add(new CategoryMasterSelView { CategoryId = -1, CategoryName = "Other", IsDeleted = false });
+;
             data.SubCategoryMasterSelView = await _context.SubCategoryMasters.Select(c => new SubCategoryMasterSelView
             {
                 CategoryId = c.CategoryId,
@@ -1203,6 +1211,8 @@ namespace TDSGScrapManagement.Data.Repositories
                 SubCategoryName = c.SubCategoryName,
                 IsDeleted = c.IsDeleted
             }).ToListAsync();
+
+            data.SubCategoryMasterSelView.Add(new SubCategoryMasterSelView { CategoryId = -1, SubCategoryId = -1, IsDeleted = false, SubCategoryName = "Other" });
 
             data.MaterialTypeMasterSelView = await _context.MaterialTypeMasters.Select(c => new MaterialTypeMasterSelView
             {
@@ -1410,53 +1420,53 @@ namespace TDSGScrapManagement.Data.Repositories
                     #endregion
                 }
 
-                if (scrapDataChangeTriggerReqDto.IsReUseMaterial == true)
-                {
-                    if (scrapDataChangeTriggerReqDto.ReUseScrapMasterDetailsDataChangeDtos != null && scrapDataChangeTriggerReqDto.ReUseScrapMasterDetailsDataChangeDtos.Count > 0)
-                    {
+                //if (scrapDataChangeTriggerReqDto.IsReUseMaterial == true)
+                //{
+                //    if (scrapDataChangeTriggerReqDto.ReUseScrapMasterDetailsDataChangeDtos != null && scrapDataChangeTriggerReqDto.ReUseScrapMasterDetailsDataChangeDtos.Count > 0)
+                //    {
 
-                        #region Add Records
+                //        #region Add Records
 
-                        var newRecords = scrapDataChangeTriggerReqDto.ReUseScrapMasterDetailsDataChangeDtos
-                            .Where(c => c.ReUseScrapDetailsId == 0)
-                            .ToList();
+                //        var newRecords = scrapDataChangeTriggerReqDto.ReUseScrapMasterDetailsDataChangeDtos
+                //            .Where(c => c.ReUseScrapDetailsId == 0)
+                //            .ToList();
 
-                        foreach(var r in newRecords)
-                        {
-                            if(r.Quantity > 0)
-                            {
-                                isAnyQtyAddOrUpdate = true; //<AskToAmend For Qty Trak>
-                            }
-                        }
+                //        foreach(var r in newRecords)
+                //        {
+                //            if(r.Quantity > 0)
+                //            {
+                //                isAnyQtyAddOrUpdate = true; //<AskToAmend For Qty Trak>
+                //            }
+                //        }
 
-                        #endregion
+                //        #endregion
 
-                        #region Update Records
+                //        #region Update Records
 
-                        // Update existing records
-                        var updateRecords = scrapDataChangeTriggerReqDto.ReUseScrapMasterDetailsDataChangeDtos
-                            .Where(c => c.ReUseScrapDetailsId > 0)
-                            .ToList();
+                //        // Update existing records
+                //        var updateRecords = scrapDataChangeTriggerReqDto.ReUseScrapMasterDetailsDataChangeDtos
+                //            .Where(c => c.ReUseScrapDetailsId > 0)
+                //            .ToList();
 
-                        foreach (var updateRecord in updateRecords)
-                        {
-                            var existingRecord = await _context.ReUseScrapMasterDetails
-                                .SingleOrDefaultAsync(r => r.ReUseScrapDetailsId == updateRecord.ReUseScrapDetailsId);
+                //        foreach (var updateRecord in updateRecords)
+                //        {
+                //            var existingRecord = await _context.ReUseScrapMasterDetails
+                //                .SingleOrDefaultAsync(r => r.ReUseScrapDetailsId == updateRecord.ReUseScrapDetailsId);
 
-                            if (existingRecord != null)
-                            {
-                                if (existingRecord.Quantity != updateRecord.Quantity)
-                                {
-                                    isAnyQtyAddOrUpdate = true; //<AskToAmend For Qty Trak>
-                                }
+                //            if (existingRecord != null)
+                //            {
+                //                if (existingRecord.Quantity != updateRecord.Quantity)
+                //                {
+                //                    isAnyQtyAddOrUpdate = true; //<AskToAmend For Qty Trak>
+                //                }
 
-                            }
-                        }
+                //            }
+                //        }
 
-                        #endregion
+                //        #endregion
 
-                    }
-                }
+                //    }
+                //}
             }
 
             if (isAnyQtyAddOrUpdate == true)
@@ -1664,7 +1674,8 @@ namespace TDSGScrapManagement.Data.Repositories
             var departmentList = await _context.MREF_DepartmentMasterViews.Where(c => c.IsActive == true).Select(c => new DepartmentViewDto
             {
                 DepartmentID = c.DepartmentID,
-                Name = c.Name
+                Name = c.Name,
+                DivisionID = c.DivisionID
 
             }).ToListAsync();
 
@@ -2935,8 +2946,8 @@ namespace TDSGScrapManagement.Data.Repositories
                             if (index < endIdx)
                             {
                                 // Add Sr. No and Serial Number, keeping original widths
-                                strScrapSerialSection += $"<td style='width: 5.3241%; text-align: center;'><strong>{index + 1}</strong></td>";
-                                strScrapSerialSection += $"<td style='width: 19.6759%; text-align: center;'>{scrapSerialTextView[index].SerialNumText}</td>";
+                                strScrapSerialSection += $"<td style='width: 5.3241%; text-align: center; font-weight: normal !important;'>{index + 1}</td>";
+                                strScrapSerialSection += $"<td style='width: 19.6759%; text-align: center; font-weight: normal !important;'>{scrapSerialTextView[index].SerialNumText}</td>";
                             }
                             else
                             {
