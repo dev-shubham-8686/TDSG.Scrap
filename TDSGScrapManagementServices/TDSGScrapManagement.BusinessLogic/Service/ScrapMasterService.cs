@@ -107,6 +107,11 @@ namespace TDSGScrapManagement.BusinessLogic.Service
             return await _scrapMasterRepository.UpdateApproveAskToAmend(workflowId, userId, type, comment, scrapId, isSapReversal);
         }
 
+        public async Task<bool> UpdateApproveAskToAmendv2(int workflowId, int userId, ApprovalStatus type, string comment, int scrapId, bool? isSapReversal)
+        {
+            return await _scrapMasterRepository.UpdateApproveAskToAmendv2(workflowId, userId, type, comment, scrapId, isSapReversal);
+        }
+
         public async Task<bool> PullBackRequest(int scrapId, int userId, string comments)
         {
             return await _scrapMasterRepository.PullBackRequest(scrapId, userId, comments);
@@ -195,6 +200,11 @@ namespace TDSGScrapManagement.BusinessLogic.Service
         public async Task<ScrapDataChangeTriggerResDto> ScrapDataChangeTrigger(ScrapDataChangeTriggerReqDto scrapDataChangeTriggerReqDto)
         {
             return await _scrapMasterRepository.ScrapDataChangeTrigger(scrapDataChangeTriggerReqDto);
+        }
+
+        public async Task<int> GetInReviewCountAsync(int employeeId)
+        {
+            return await _scrapMasterRepository.GetInReviewCountAsync(employeeId);
         }
     }
 }

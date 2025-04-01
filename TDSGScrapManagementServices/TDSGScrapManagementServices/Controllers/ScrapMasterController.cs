@@ -453,7 +453,7 @@ namespace TDSGScrapManagementServices.Controllers
 
                 var response = new ResponseModel();
 
-                var workflowAction = await _scrapMasterService.UpdateApproveAskToAmend(workflowId, userId, type, comment, scrapId, isSapReversal);
+                var workflowAction = await _scrapMasterService.UpdateApproveAskToAmendv2(workflowId, userId, type, comment, scrapId, isSapReversal);
 
                 response.Data = workflowAction;
 
@@ -866,6 +866,30 @@ namespace TDSGScrapManagementServices.Controllers
             catch (Exception ex)
             {
                 SaveException(ex, "ScrapDataChangeTrigger");
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+        }
+        
+        [HttpGet("GetInReviewCountAsync")]
+        public async Task<IActionResult> GetInReviewCountAsync()
+        {
+            try
+            {
+                var userId = GetUserId();
+
+                var response = new ResponseModel();
+
+                var action = await _scrapMasterService.GetInReviewCountAsync(userId);
+
+                response.Data = action;
+
+                response.Message = ApiMessages.FetchSuccess;
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                SaveException(ex, "GetInReviewCountAsync");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
         }

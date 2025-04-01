@@ -90,7 +90,8 @@ namespace TDSGScrapManagement.Model.Common
         ToshibaTeamApproval = 33,
         PcrnRequired = 34,
         AdvisorData = 35,
-        SubmitAdvsior = 36
+        SubmitAdvsior = 36,
+        RingiGenerate = 37
     }
 
     public enum HistoryAction

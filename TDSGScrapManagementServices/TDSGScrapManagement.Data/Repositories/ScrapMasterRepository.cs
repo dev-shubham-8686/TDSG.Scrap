@@ -1203,7 +1203,7 @@ namespace TDSGScrapManagement.Data.Repositories
             }).ToListAsync();
 
             data.CategoryMasterSelView.Add(new CategoryMasterSelView { CategoryId = -1, CategoryName = "Other", IsDeleted = false });
-;
+
             data.SubCategoryMasterSelView = await _context.SubCategoryMasters.Select(c => new SubCategoryMasterSelView
             {
                 CategoryId = c.CategoryId,
@@ -1992,6 +1992,160 @@ namespace TDSGScrapManagement.Data.Repositories
             return false;
         }
 
+        public async Task<bool> UpdateApproveAskToAmendv2(int workflowId, int userId, ApprovalStatus type, string comment, int scrapId, bool? isSapReversal = null)
+        {
+            try
+            {
+                var requestTaskData = await _context.WorkflowMasters.Where(x => x.WorkflowId == workflowId && x.IsActive == true
+                                     && x.FormId == scrapId
+                                     && x.Status == ApprovalTaskStatus.InReview.ToString()).FirstOrDefaultAsync();
+
+                if (requestTaskData == null)
+                {
+                    return false;
+                }
+
+                if (type == ApprovalStatus.Approved)
+                {
+                    requestTaskData.ActionTakenBy = userId;
+                    requestTaskData.ActionTakenOn = DateTime.Now;
+                    requestTaskData.Status = ApprovalTaskStatus.Approved.ToString();
+                    requestTaskData.UpdatedBy = userId;
+                    requestTaskData.UpdatedAt = DateTime.Now;
+                    requestTaskData.Comments = comment;
+
+                    if (requestTaskData.SequenceNo == 4)
+                    {
+                        requestTaskData.AssignedToUserId = userId;
+                    }
+
+                    await _context.SaveChangesAsync();
+
+                    await InsertHistoryData(scrapId, FormType.ScrapMenagement.ToString(), requestTaskData.Role, requestTaskData.Comments, requestTaskData.Status, requestTaskData.UpdatedBy ?? 0, ApprovalTaskStatus.Approved.ToString(), 0);
+
+                    //-> send Notification
+                    var sendNotification = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.ApproveInformed, comment, workflowId);
+
+                    var currentApproverTask = await _context.WorkflowMasters.Where(x => x.FormId == scrapId
+                    && x.IsActive == true && x.WorkflowId == requestTaskData.WorkflowId && x.Status == ApprovalTaskStatus.Approved.ToString()).FirstOrDefaultAsync();
+
+
+                    if (currentApproverTask != null)
+                    {
+                        var nextApproveTask = await _context.WorkflowMasters.Where(x => x.FormId == scrapId && x.IsActive == true
+                             && x.Status == ApprovalTaskStatus.Pending.ToString()).OrderBy(c => c.SequenceNo).ToListAsync();
+
+                        int? currentUserId = currentApproverTask.AssignedToUserId;
+
+                        if (nextApproveTask.Any())
+                        {
+                            foreach (var nextTask in nextApproveTask)
+                            {
+                                if(nextTask.AssignedToUserId != null && nextTask.AssignedToUserId == currentUserId)
+                                {
+                                    nextTask.ActionTakenBy = userId;
+                                    nextTask.ActionTakenOn = DateTime.Now;
+                                    nextTask.Status = ApprovalTaskStatus.AutoApproved.ToString();
+                                    nextTask.UpdatedAt = DateTime.Now;
+                                    nextTask.UpdatedBy = userId;
+                                    nextTask.Comments = comment;
+                                    await _context.SaveChangesAsync();
+                                   
+                                    //-> send Notification AutoApproved
+                                    var sendNotification2 = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.AutoApproved, comment, nextTask.WorkflowId);
+                                }
+                                else
+                                {
+                                    nextTask.Status = ApprovalTaskStatus.InReview.ToString();
+                                    nextTask.UpdatedAt = DateTime.Now;
+                                    await _context.SaveChangesAsync();
+                                    //-> send Notification Approved
+                                    var sendNotification3 = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.Approved, null, nextTask.WorkflowId);
+
+                                    break;
+                                }
+                            }
+
+                            return true;
+                        }
+                        else
+                        {
+                            var getScrapMaster = await _context.ScrapMaster.Where(c => c.ScrapId == scrapId && c.IsDeleted == false).SingleOrDefaultAsync();
+
+                            if (getScrapMaster != null)
+                            {
+                                getScrapMaster.Status = ApprovalTaskStatus.Completed.ToString();
+                                await _context.SaveChangesAsync();
+                                //-> send Notification
+                                var sendNotification3 = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.Completed, null, 0);
+
+                                return true;
+                            }
+                        }
+
+                    }
+                    else
+                    {
+
+                    }
+                }
+                if (type == ApprovalStatus.AskToAmend)
+                {
+                    requestTaskData.Status = ApprovalTaskStatus.UnderAmendment.ToString();
+                    requestTaskData.UpdatedAt = DateTime.Now;
+                    requestTaskData.UpdatedBy = userId;
+                    requestTaskData.ActionTakenBy = userId;
+                    requestTaskData.ActionTakenOn = DateTime.Now;
+                    requestTaskData.Comments = comment;
+
+                    await _context.SaveChangesAsync();
+
+                    var getScrapMaster = await _context.ScrapMaster.Where(c => c.ScrapId == scrapId && c.IsDeleted == false).SingleOrDefaultAsync();
+
+                    if (getScrapMaster != null)
+                    {
+                        getScrapMaster.IsSapReversal = isSapReversal ?? null;
+                        getScrapMaster.Status = ApprovalTaskStatus.UnderAmendment.ToString();
+                        await InsertHistoryData(scrapId, FormType.ScrapMenagement.ToString(), requestTaskData.Role, requestTaskData.Comments, requestTaskData.Status, userId, ApprovalTaskStatus.UnderAmendment.ToString(), 0);
+
+                        //-> send Notification
+                        var sendNotification4 = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.Amended, comment, workflowId);
+                        return true;
+                    }
+                }
+                if (type == ApprovalStatus.Rejected)
+                {
+                    requestTaskData.Status = ApprovalTaskStatus.Rejected.ToString();
+                    requestTaskData.UpdatedAt = DateTime.Now;
+                    requestTaskData.UpdatedBy = userId;
+                    requestTaskData.ActionTakenBy = userId;
+                    requestTaskData.ActionTakenOn = DateTime.Now;
+                    requestTaskData.Comments = comment;
+
+                    await _context.SaveChangesAsync();
+
+                    var getScrapMaster = await _context.ScrapMaster.Where(c => c.ScrapId == scrapId && c.IsDeleted == false).SingleOrDefaultAsync();
+
+                    if (getScrapMaster != null)
+                    {
+                        getScrapMaster.Status = ApprovalTaskStatus.Rejected.ToString();
+                        await InsertHistoryData(scrapId, FormType.ScrapMenagement.ToString(), requestTaskData.Role, requestTaskData.Comments, requestTaskData.Status, userId, ApprovalTaskStatus.Rejected.ToString(), 0);
+
+                        //-> send Notification
+                        var sendNotification4 = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.Rejected, comment, workflowId);
+                        return true;
+                    }
+                }
+
+            }
+            catch (Exception ex)
+            {
+                CallException(ex, "UpdateApproveAskToAmendv2");
+            }
+
+            return false;
+        }
+
         public async Task<bool> PullBackRequest(int scrapId, int userId, string comments)
         {
             try
@@ -2267,7 +2421,6 @@ namespace TDSGScrapManagement.Data.Repositories
 
             return false;
         }
-
         public IQueryable<EmployeeMasterView> GetAllEmployee()
         {
 
@@ -2276,7 +2429,8 @@ namespace TDSGScrapManagement.Data.Repositories
                                            {
                                                Email = x.Email,
                                                EmployeeID = x.EmployeeID,
-                                               EmployeeName = x.EmployeeName
+                                               EmployeeName = x.EmployeeName,
+                                               EmployeeCode = x.EmployeeCode
                                            });
             return res;
         }
@@ -2299,6 +2453,29 @@ namespace TDSGScrapManagement.Data.Repositories
             result.QcMemberMasterViews = qcMembers;
 
             return result;
+        }
+
+        public async Task<int> GetInReviewCountAsync(int employeeId)
+        {
+            int inReviewCount = 0;
+
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                using (SqlCommand cmd = new SqlCommand("SPP_UserInReviewCount", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@employeeId", employeeId);
+
+                    conn.Open();
+                    var result = await cmd.ExecuteScalarAsync();
+
+                    if (result != null && result != DBNull.Value)
+                    {
+                        inReviewCount = Convert.ToInt32(result);
+                    }
+                }
+            }
+            return inReviewCount;
         }
         #endregion
 
@@ -2832,11 +3009,11 @@ namespace TDSGScrapManagement.Data.Repositories
             sb.Replace("#MovementType#", scrapView?.FirstOrDefault()?.MovementTypeName ?? "");
             sb.Replace("#CostCenter#", scrapView?.FirstOrDefault()?.CostCenter ?? "");
             sb.Replace("#Glcode#", scrapView?.FirstOrDefault()?.GlCode ?? "");
-            
-            
+
+
             sb.Replace("#CivicCode#", scrapView?.FirstOrDefault()?.CivicCode ?? "");
-            
-            if("Asset (CWIP) Posting" == scrapView?.FirstOrDefault()?.MovementTypeName)
+
+            if ("Asset (CWIP) Posting" == scrapView?.FirstOrDefault()?.MovementTypeName)
             {
                 sb.Replace("#section-civic-code-show#", "block");
                 sb.Replace("#section-cost-gl-code-show#", "none");
@@ -3028,7 +3205,7 @@ namespace TDSGScrapManagement.Data.Repositories
             }
             else
             {
-                
+
             }
 
             // Append Total Row with Total Quantity
@@ -3163,8 +3340,8 @@ namespace TDSGScrapManagement.Data.Repositories
                         RenderDelay = 500, // Add delay to allow rendering (useful for complex layouts)
                         CssMediaType = PdfPrintOptions.PdfCssMediaType.Print, // Use Print CSS if available
                         FitToPaperWidth = true, // Scale to fit page width,
-                        Footer = new SimpleHeaderFooter() { RightText = "Page {page} of {total-pages}", FontSize = 8, Spacing = 5}
-                       });
+                        Footer = new SimpleHeaderFooter() { RightText = "Page {page} of {total-pages}", FontSize = 8, Spacing = 5 }
+                    });
 
                     IronPdf.License.LicenseKey = "IRONPDF-BOARD4ALL.BIZ-451230-29D9D2-4EFD099A3F-9D9E70DC-NEx-4IZ";
 
@@ -3327,11 +3504,11 @@ namespace TDSGScrapManagement.Data.Repositories
                         {
                             var getUserPlants = getUser?.PlantID?.Split(',').Select(p => p.Trim()).ToArray() ?? null;
 
-                            if(getUserPlants != null)
+                            if (getUserPlants != null)
                             {
                                 bool userhavePlant = getUserPlants.Contains(PlantId.ToString());
 
-                                if(userhavePlant == false)
+                                if (userhavePlant == false)
                                 {
                                     CallException("User Does Not Have Access Of PlantCode In Ringi App.");
                                 }
@@ -3422,40 +3599,40 @@ namespace TDSGScrapManagement.Data.Repositories
                     CallException("Category 'NON PROCUREMENT ITEM' Is Not Found In Ringi App.");
                 }
 
-                    //Generate ringi number
-                    var addRingiMaster = new RingiMaster
-                    {
-                        DepartmentId = departmentId,
-                        RingiApprovalItemId = ringiApprovalItemId,
-                        RingiNo = null,
-                        Refer_RingiNo = "",
-                        IsSubRingi = false,
-                        TempRingiNo = "",
-                        Purpose = ringiAdd.Purpose,
-                        PlantId = PlantId,
-                        IsDeleted = false,
-                        CategoryType = categoryType,
-                        Amount = 0,
-                        RingiLevel = "1",
-                        PorOption = false,
-                        Revise_No = null,
-                        Description = description1 + "<br />" + description2,
-                        Status = "Save",
-                        SubmittedDate = System.DateTime.Now,
-                        IsSubmitted = false,
-                        IsLegalHelpRequired = false,
-                        LegalHelpComment = null,
-                        CreatedBy = ringiAdd.UserId,
-                        Option1 = 0,
-                        Option2 = 0,
-                        Optional3 = 0,
-                        Optional4 = 0,
-                        isConfidenatialRingi = true,
-                        BaseCurrency = "INR",
-                        ConversionRate = 0,
-                        TotalAmount_INR = 0,
-                        CreatedDate = System.DateTime.Now
-                    };
+                //Generate ringi number
+                var addRingiMaster = new RingiMaster
+                {
+                    DepartmentId = departmentId,
+                    RingiApprovalItemId = ringiApprovalItemId,
+                    RingiNo = null,
+                    Refer_RingiNo = "",
+                    IsSubRingi = false,
+                    TempRingiNo = "",
+                    Purpose = ringiAdd.Purpose,
+                    PlantId = PlantId,
+                    IsDeleted = false,
+                    CategoryType = categoryType,
+                    Amount = 0,
+                    RingiLevel = "1",
+                    PorOption = false,
+                    Revise_No = null,
+                    Description = description1 + "<br />" + description2,
+                    Status = "Save",
+                    SubmittedDate = System.DateTime.Now,
+                    IsSubmitted = false,
+                    IsLegalHelpRequired = false,
+                    LegalHelpComment = null,
+                    CreatedBy = ringiAdd.UserId,
+                    Option1 = 0,
+                    Option2 = 0,
+                    Optional3 = 0,
+                    Optional4 = 0,
+                    isConfidenatialRingi = true,
+                    BaseCurrency = "INR",
+                    ConversionRate = 0,
+                    TotalAmount_INR = 0,
+                    CreatedDate = System.DateTime.Now
+                };
                 //Add record in to the ringi master table
 
                 int? saveRingiId = await InsertRingiAsync(addRingiMaster);
@@ -3496,6 +3673,8 @@ namespace TDSGScrapManagement.Data.Repositories
                             }
 
                             await _context.SaveChangesAsync();
+
+                            var sendNotification = await _notificationHelperRepository.SendRingiEmail(EmailNotificationAction.RingiGenerate, generateRingiNumber, scrapTicketNos, ringiAdd.UserId);
 
                             return true;
                         }

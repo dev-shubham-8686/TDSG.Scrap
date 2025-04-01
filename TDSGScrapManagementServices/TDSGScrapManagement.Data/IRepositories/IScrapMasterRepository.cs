@@ -45,7 +45,9 @@ namespace TDSGScrapManagement.Data.IRepositories
        Task<List<DepartmentViewDto>> GetDepartment();
 
        Task<bool> UpdateApproveAskToAmend(int workflowId, int userId, ApprovalStatus type, string comment, int scrapId, bool? isSapReversal);
-       
+
+       Task<bool> UpdateApproveAskToAmendv2(int workflowId, int userId, ApprovalStatus type, string comment, int scrapId, bool? isSapReversal);
+
        Task<bool> PullBackRequest(int scrapId, int userId, string comments);
 
        Task<List<ScrapWorkFlowDetailsViewModel>> GetScrapWorkFlowData(int scrapId);
@@ -81,5 +83,7 @@ namespace TDSGScrapManagement.Data.IRepositories
        Task<string> ExportToPdf_V2(int scrapId);
 
        Task<ScrapDataChangeTriggerResDto> ScrapDataChangeTrigger(ScrapDataChangeTriggerReqDto scrapDataChangeTriggerReqDto);
+
+       Task<int> GetInReviewCountAsync(int employeeId);
     }
 }

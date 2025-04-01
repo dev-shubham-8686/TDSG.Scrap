@@ -295,29 +295,39 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
         <Form form={form} layout="vertical">
           {empVisibale && (
             <Form.Item
-              label="Select Delegate User"
-              rules={[{ required: true, message: "Please select an option!" }]}
+            label="Select Delegate User"
+            rules={[{ required: true, message: "Please select an option!" }]}
+          >
+            <Select
+              placeholder="Search by Name, Email, or Employee Code"
+              value={selectedOwner}
+              onChange={(value: number) => setSelectedOwner(value)}
+              showSearch
+              filterOption={(input, option: any) => {
+                const searchText = input.toLowerCase();
+                return (
+                  option?.["data-empname"]?.toLowerCase().includes(searchText) ||
+                  option?.["data-empemail"]?.toLowerCase().includes(searchText) ||
+                  option?.["data-empcode"]?.toLowerCase().includes(searchText)
+                );
+              }}
+              optionFilterProp="children"
+              style={{ width: "100%" }}
             >
-              <Select
-                placeholder="Please Select or Serach a Delegate User"
-                value={selectedOwner}
-                onChange={(value: number) => setSelectedOwner(value)} // Set the selected section
-                showSearch // Enable search
-                filterOption={
-                  (input, option: any) =>
-                    option?.children &&
-                    option.children.toLowerCase().includes(input.toLowerCase()) // Check if option.children exists
-                }
-                optionFilterProp="children" // Define which property to filter by
-                style={{ width: "100%" }}
-              >
-                {empData.map((emp) => (
-                  <Option key={emp.EmployeeID} value={emp.EmployeeID}>
-                    {`${emp.EmployeeName} ( ${emp.Email} )`}
-                  </Option>
-                ))}
-              </Select>
-            </Form.Item>
+              {empData.map((emp) => (
+                <Option
+                  key={emp.EmployeeID}
+                  value={emp.EmployeeID}
+                  data-empname={emp.EmployeeName}
+                  data-empemail={emp.Email}
+                  data-empcode={emp.EmployeeCode}
+                >
+                  {`${emp.EmployeeName} (${emp.Email})`}
+                </Option>
+              ))}
+            </Select>
+          </Form.Item>
+          
           )}
           {/* Checkbox for document confirmation */}
 

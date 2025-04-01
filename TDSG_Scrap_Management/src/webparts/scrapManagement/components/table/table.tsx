@@ -396,8 +396,7 @@ const Table: React.FC<ITable> = ({
                 .map((dept) => ({
                   value: dept.DepartmentID,
                   label: dept.Name,
-                }))
-              }
+                }))}
             />
           </div>
         </div>

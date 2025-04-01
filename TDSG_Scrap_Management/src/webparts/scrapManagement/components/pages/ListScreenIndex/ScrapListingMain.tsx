@@ -1,5 +1,5 @@
 import React from "react";
-import { Button, Tabs, TabsProps } from "antd";
+import { Badge, Button, Tabs, TabsProps } from "antd";
 import { useLocation, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCirclePlus } from "@fortawesome/free-solid-svg-icons";
@@ -8,6 +8,7 @@ import MyReqTab from "./MyReqTab";
 import AllReqTab from "./AllReqTab";
 import MyApproveTab from "./MyApproveTab";
 import { UserContext } from "../../../context/userContext";
+import { usegGetInReviewCountAsync } from "../../../api/query/getInReviewCountAsync";
 
 const TAB_KEYS = {
   MY_REQUESTS_KEY: "1",
@@ -27,6 +28,21 @@ const ScrapListingMain: React.FC = () => {
   const user = React.useContext(UserContext);
   const currentTabState =
     location.state?.currentTabState || TAB_NAME.MY_REQUESTS_TAB;
+  const [inReviewCount, setInReviewCount] = React.useState<number | null>(null);
+
+  const usegGetInReviewCountOfMutation = usegGetInReviewCountAsync();
+
+  React.useEffect(() => {
+    usegGetInReviewCountOfMutation
+      .mutateAsync()
+      .then((data) => {
+        setInReviewCount(data.Data);
+      })
+      .catch((err) => {
+        console.error("Error fetching data:", err);
+      });
+  },[]);
+  
 
   const getKeyFromTabState = (tabState: string): string => {
     switch (tabState) {
@@ -89,6 +105,7 @@ const ScrapListingMain: React.FC = () => {
     </span>
   );
 
+
   const items: TabsProps["items"] = [
     {
       key: TAB_KEYS.MY_REQUESTS_KEY,
@@ -97,8 +114,15 @@ const ScrapListingMain: React.FC = () => {
     },
     {
       key: TAB_KEYS.APPROVED_REQUESTS_KEY,
-      label: "My Approvals",
-      children: <MyApproveTab />,
+      label: (
+        <span>
+          My Approvals{" "}
+          {inReviewCount && inReviewCount > 0 && (
+            <Badge count={inReviewCount} offset={[5, -2]} showZero={false} />
+          )}
+        </span>
+      ),
+      children: <MyApproveTab/>,
     }
   ];
 

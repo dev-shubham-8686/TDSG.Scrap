@@ -570,7 +570,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           IsAnyQtyAddOrUpdate: IsAnyQtyAddOrUpdate,
           CivicCode: values.CivicCode,
           Category_Other: values.Category_Other,
-          SubCategory_Other: values.SubCategory_Other
+          SubCategory_Other: values.SubCategory_Other,
         };
 
         useScrapMasterAddOrUpdateMutation
@@ -832,7 +832,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
             IsQcApproval: returnValue.IsQcApproval,
             CivicCode: returnValue.CivicCode,
             Category_Other: returnValue.Category_Other,
-            SubCategory_Other: returnValue.SubCategory_Other
+            SubCategory_Other: returnValue.SubCategory_Other,
           });
 
           setDocValues({
@@ -1277,25 +1277,47 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
               justifyContent: "space-between",
             }}
           >
-            <Button
-              icon={<LeftCircleFilled />}
-              className="back-button"
-              type="text"
-              onClick={() => {
-                navigateBasedOnRequest(
-                  navigate,
-                  isFromAllRequest,
-                  isApproverRequest
-                );
-              }}
-              style={{
-                color: "#1E293B",
-                fontSize: "18px",
-                textDecoration: "none solid rgb(30, 41, 59)",
-              }}
-            >
-              Back
-            </Button>
+            <div>
+              <Button
+                icon={<LeftCircleFilled />}
+                className="back-button"
+                type="text"
+                onClick={() => {
+                  navigateBasedOnRequest(
+                    navigate,
+                    isFromAllRequest,
+                    isApproverRequest
+                  );
+                }}
+                style={{
+                  color: "#1E293B",
+                  fontSize: "18px",
+                  textDecoration: "none solid rgb(30, 41, 59)",
+                }}
+              >
+                Back
+              </Button>
+
+              {/* Scrap Ticket Info */}
+              {activeKey === "3" && existingScrapMaster && (
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "4px",
+                  }}
+                >
+                  <span>
+                    <strong>Scrap Ticket No: </strong>
+                    {existingScrapMaster.ScrapTicketNo}
+                  </span>
+                  <span>
+                    <strong>Status: </strong>
+                    {existingScrapMaster.Status}
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
           <Tabs
             tabBarExtraContent={operations}

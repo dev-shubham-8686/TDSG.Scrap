@@ -100,43 +100,45 @@ const Workflow: React.FC<IProps> = ({ approverTasks }) => {
         {approverTasks?.length === 0 ? (
           <div>Workflow has not been assigned for this request.</div>
         ) : (
-          <table className="workflow-table">
-            <thead>
-              <tr>
-                <th>Approver Role</th>
-                {approverTasks?.length > 0 &&
-                  approverTasks?.map((item, index) => (
-                    <th key={index}> {item.Role}</th>
-                  ))}
-              </tr>
-            </thead>
-            <tbody>
-              {workflowTableBody.map((row, index: number) => {
-                return (
-                  <tr key={index}>
-                    <th>{row.head}</th>
-                    {row.cellValues?.length > 0 &&
-                      row.cellValues.map((cellValue, cellIndex) => (
-                        <td
-                          key={cellIndex}
-                          className={`${
-                            (row.cellColourClass || [])[cellIndex] ?? "" // Provide an empty array as default
-                          }`}
-                        >
-                          {row.head === "Reviewer Comments" && cellValue ? (
-                            <Tooltip title={cellValue}>
-                              <span>{cellValue}</span>
-                            </Tooltip>
-                          ) : (
-                            cellValue
-                          )}
-                        </td>
-                      ))}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <>
+            <table className="workflow-table">
+              <thead>
+                <tr>
+                  <th>Approver Role</th>
+                  {approverTasks?.length > 0 &&
+                    approverTasks?.map((item, index) => (
+                      <th key={index}> {item.Role}</th>
+                    ))}
+                </tr>
+              </thead>
+              <tbody>
+                {workflowTableBody.map((row, index: number) => {
+                  return (
+                    <tr key={index}>
+                      <th>{row.head}</th>
+                      {row.cellValues?.length > 0 &&
+                        row.cellValues.map((cellValue, cellIndex) => (
+                          <td
+                            key={cellIndex}
+                            className={`${
+                              (row.cellColourClass || [])[cellIndex] ?? "" // Provide an empty array as default
+                            }`}
+                          >
+                            {row.head === "Reviewer Comments" && cellValue ? (
+                              <Tooltip title={cellValue}>
+                                <span>{cellValue}</span>
+                              </Tooltip>
+                            ) : (
+                              cellValue
+                            )}
+                          </td>
+                        ))}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </>
         )}
       </div>
     </div>

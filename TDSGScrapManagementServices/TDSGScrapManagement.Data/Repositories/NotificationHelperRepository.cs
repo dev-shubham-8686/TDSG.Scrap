@@ -11,10 +11,12 @@ using TDSGScrapManagement.Model.Common;
 using Microsoft.EntityFrameworkCore;
 using TDSGScrapManagement.Model.Models;
 using TDSGScrapManagement.Data.IRepositories;
+using DocumentFormat.OpenXml.Wordprocessing;
+using Azure.Core;
 
 namespace TDSGScrapManagement.Data.Repositories
 {
-    public class NotificationHelperRepository: INotificationHelperRepository
+    public class NotificationHelperRepository : INotificationHelperRepository
     {
         #region Properties
         private readonly TDSGScrapManagementDbContext _context;
@@ -140,7 +142,7 @@ namespace TDSGScrapManagement.Data.Repositories
                         }
 
                         mm.IsBodyHtml = true;
-                        
+
                         using (SmtpClient smtp = new SmtpClient(_configuration["MailSettings:Host"]))
                         {
                             smtp.EnableSsl = Convert.ToBoolean(_configuration["MailSettings:EnableSsl"]);
@@ -165,7 +167,7 @@ namespace TDSGScrapManagement.Data.Repositories
         public async Task<bool> SendScrapEmail(int requestId, EmailNotificationAction emailNotification, string comment = null, int nextApproverTaskId = 0, int reOpenDeleateUserId = 0)
         {
             bool emailSent = false;
-            
+
             try
             {
                 StringBuilder emailBody = new StringBuilder();
@@ -181,6 +183,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 bool isIsAmendTask = false;
                 bool approvelink = false;
                 bool userEditLinkFromEmail = false;
+                bool isAutoApprovedtask = false;
 
                 bool isRequestorinToEmail = false;
                 bool isRequestorinCCEmail = false;
@@ -226,9 +229,8 @@ namespace TDSGScrapManagement.Data.Repositories
                     {
                         case EmailNotificationAction.Submitted:
                             templateFile = "Scrap_Submitted.html";
-                            emailSubject = string.Format("[Action required!] SCRAP_{0} has been Submitted for Approval", _getScrap.ScrapTicketNo);
+                            emailSubject = string.Format("[Action taken!] SCRAP_{0} has been Submitted", _getScrap.ScrapTicketNo);
                             isInReviewTask = true;
-                            approvelink = true;
                             isRequestorinCCEmail = true;
                             break;
 
@@ -245,6 +247,14 @@ namespace TDSGScrapManagement.Data.Repositories
                             emailSubject = string.Format("[Action required!] SCRAP_{0} has been Submitted for Approval", _getScrap.ScrapTicketNo);
                             isInReviewTask = true;
                             isApprovedtask = true;
+                            approvelink = true;
+                            isRequestorinCCEmail = true;
+                            break;
+
+                        case EmailNotificationAction.AutoApproved:
+                            templateFile = "Scrap_AutoApprove.html";
+                            emailSubject = string.Format("[Action required!] SCRAP_{0} has been Auto Approved", _getScrap.ScrapTicketNo);
+                            isAutoApprovedtask = true;
                             approvelink = true;
                             isRequestorinCCEmail = true;
                             break;
@@ -273,17 +283,18 @@ namespace TDSGScrapManagement.Data.Repositories
 
                         case EmailNotificationAction.Completed:
                             templateFile = "Scrap_Completed.html";
-                            emailSubject = string.Format("[Action required!]  SCRAP_{0} has been Completed", _getScrap.ScrapTicketNo);
+                            emailSubject = string.Format("[Action taken!]  SCRAP_{0} has been Completed", _getScrap.ScrapTicketNo);
                             isRequestorinToEmail = true;
                             allPersonInCc = true;
                             break;
 
                         case EmailNotificationAction.Rejected:
                             templateFile = "Scrap_Rejected.html";
-                            emailSubject = string.Format("[Action required!]  SCRAP_{0} has been Rejected", _getScrap.ScrapTicketNo);
+                            emailSubject = string.Format("[Action taken!]  SCRAP_{0} has been Rejected", _getScrap.ScrapTicketNo);
                             isRequestorinToEmail = true;
                             allPersonInCc = true;
                             break;
+
                         default:
                             break;
                     }
@@ -320,15 +331,16 @@ namespace TDSGScrapManagement.Data.Repositories
                                             {
                                                 var getIgTeam = await _context.IgMemberMasterViews.Where(c => c.IsActive == true).ToListAsync();
 
-                                                if (getIgTeam != null && getIgTeam.Count > 0) {
+                                                if (getIgTeam != null && getIgTeam.Count > 0)
+                                                {
 
-                                                   foreach(var ig in getIgTeam)
+                                                    foreach (var ig in getIgTeam)
                                                     {
                                                         if (!string.IsNullOrEmpty(ig.Email))
                                                         {
                                                             emailToAddressList.Add(ig.Email);
                                                         }
-                                                   }
+                                                    }
                                                 }
                                             }
                                         }
@@ -447,6 +459,37 @@ namespace TDSGScrapManagement.Data.Repositories
                         }
                     }
 
+                    if (isAutoApprovedtask)
+                    {
+                        if (nextApproverTaskId > 0)
+                        {
+                            foreach (var item in _approverData)
+                            {
+                                if (item.Status == ApprovalTaskStatus.AutoApproved.ToString() && item.WorkflowId == nextApproverTaskId)
+                                {
+                                    if (!string.IsNullOrEmpty(item.email))
+                                    {
+                                        emailToAddressList.Add(item.email);
+                                    }
+                                    
+                                }
+                            }
+                        }
+                        else
+                        {
+                            foreach (var item in _approverData)
+                            {
+                                if (item.Status == ApprovalTaskStatus.AutoApproved.ToString())
+                                {
+                                    if (!string.IsNullOrEmpty(item.email))
+                                    {
+                                        emailToAddressList.Add(item.email);
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                     if (isIsAmendTask)
                     {
                         if (nextApproverTaskId > 0)
@@ -509,15 +552,18 @@ namespace TDSGScrapManagement.Data.Repositories
                                 docLink = documentLink + "form/view/" + requestId;
                             }
 
+                           
+                                emailBody = emailBody.Replace("#Requestor#", requesterUserName);
+                                emailBody = emailBody.Replace("#RequestorName#", reqName);
+                                emailBody = emailBody.Replace("#RequestorDiv#", reqDiv);
+                                emailBody = emailBody.Replace("#RequestorDept#", reqDept);
+                                emailBody = emailBody.Replace("#RequestNumber#", _getScrap.ScrapTicketNo);
+                                emailBody = emailBody.Replace("#Comment#", comment);
+                                emailBody = emailBody.Replace("#ScrapLink#", docLink);
+                                emailBody = emailBody.Replace("#AdminEmailID#", adminEmailNotification);
+                           
                             
-                            emailBody = emailBody.Replace("#Requestor#", requesterUserName);
-                            emailBody = emailBody.Replace("#RequestorName#", reqName);
-                            emailBody = emailBody.Replace("#RequestorDiv#", reqDiv);
-                            emailBody = emailBody.Replace("#RequestorDept#", reqDept);
-                            emailBody = emailBody.Replace("#RequestNumber#", _getScrap.ScrapTicketNo);
-                            emailBody = emailBody.Replace("#Comment#", comment);
-                            emailBody = emailBody.Replace("#ScrapLink#", docLink);
-                            emailBody = emailBody.Replace("#AdminEmailID#", adminEmailNotification);
+
                             emailSent = SendEmailNotification(emailToAddressList.Distinct().ToList(), emailCCAddressList.Distinct().ToList(), emailBody, emailSubject);
 
                             var requestData = new EmailLogMaster()
@@ -539,7 +585,8 @@ namespace TDSGScrapManagement.Data.Repositories
                 }
 
             }
-            catch (Exception ex) {
+            catch (Exception ex)
+            {
 
                 CallException(ex, "SendScrapEmail");
                 return false;
@@ -625,6 +672,103 @@ namespace TDSGScrapManagement.Data.Repositories
                 CallException(ex, "SendDelegateEmail");
                 return false;
             }
+            emailSent = true;
+            return emailSent;
+        }
+
+        public async Task<bool> SendRingiEmail(EmailNotificationAction emailNotification, string? ringiNo = null, List<string>? scrapSelections = null, int? actionTakenUserId = null)
+        {
+            bool emailSent = false;
+
+            try
+            {
+
+                StringBuilder emailBody = new StringBuilder();
+
+                string? templateDirectory = _configuration["TemplateSettings:Normal_Mail"];
+
+                List<string?> emailToAddressList = new List<string?>();
+
+                List<string?> emailCCAddressList = new List<string?>();
+
+                string? emailSubject = null;
+                string? templateFile = null;
+                string? templateFilePath = null;
+                string? adminEmailNotification = _configuration["AdminEmailNotification"];
+                string? documentLink = _configuration["SPSiteUrl"] + _configuration["SCRAPURL"];
+               
+
+                bool isRingiMail = true;
+
+                switch (emailNotification)
+                {
+                    case EmailNotificationAction.RingiGenerate:
+                        templateFile = "Scrap_RingiGenerate.html";
+                        emailSubject = string.Format("[Action Taken!] RINGI_{0} Generated for Selected Scrap Tickets", ringiNo);
+                        isRingiMail = true;
+                        break;
+
+                    default:
+                        break;
+                }
+
+                var getIgTeam = await _context.IgMemberMasterViews.Where(c => c.IsActive == true).ToListAsync();
+
+                if (getIgTeam != null && getIgTeam.Count > 0)
+                {
+
+                    foreach (var ig in getIgTeam)
+                    {
+                        if (!string.IsNullOrEmpty(ig.Email))
+                        {
+                            emailToAddressList.Add(ig.Email);
+                        }
+                    }
+                }
+
+                if (!string.IsNullOrEmpty(templateFile))
+                {
+                    string baseDirectory = AppContext.BaseDirectory;
+
+
+                    templateFilePath = Path.Combine(baseDirectory, templateDirectory, templateFile);
+
+                    if (!string.IsNullOrEmpty(templateFilePath))
+                    {
+                        emailBody.Append(File.ReadAllText(templateFilePath));
+                    }
+
+                    if (isRingiMail)
+                    {
+                        if (scrapSelections != null && scrapSelections.Count > 0 && actionTakenUserId > 0)
+                        {
+
+                            string tblStr = "";
+
+                            string ringiRequestorName = await _context.AllEmployeeViews.Where(c => c.EmployeeID == actionTakenUserId).Select(c => c.EmployeeName).FirstOrDefaultAsync() ?? "";
+
+                            foreach (var scrapSelection in scrapSelections)
+                            {
+                                tblStr += $"<tr><td class=\"tableFormat\">{scrapSelection}</td></tr>";
+                            }
+
+                            emailBody = emailBody.Replace("#RingiRequestorName#", ringiRequestorName);
+                            emailBody = emailBody.Replace("#RingiNo#", ringiNo);
+                            emailBody = emailBody.Replace("#RingiCount#", (scrapSelections.Count() + 1).ToString());
+                            emailBody = emailBody.Replace("<!-- #ScrapSection# -->", tblStr);
+
+                            emailSent = SendEmailNotification(emailToAddressList.Distinct().ToList(), emailCCAddressList.Distinct().ToList(), emailBody, emailSubject);
+
+                        }
+                    }
+
+                }
+            }
+            catch (Exception ex) {
+                CallException(ex, "SendRingiEmail");
+                return false;
+            }
+
             emailSent = true;
             return emailSent;
         }

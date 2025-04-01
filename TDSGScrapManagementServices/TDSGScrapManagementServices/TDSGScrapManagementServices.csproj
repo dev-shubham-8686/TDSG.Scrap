@@ -41,6 +41,9 @@
     <None Update="Emailtemplate\Scrap_AskForAmendment.html">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="Emailtemplate\Scrap_AutoApprove.html">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="Emailtemplate\Scrap_Completed.html">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
@@ -51,6 +54,9 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="Emailtemplate\Scrap_ReSubmitted.html">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Emailtemplate\Scrap_RingiGenerate.html">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="Emailtemplate\Scrap_Submitted.html">

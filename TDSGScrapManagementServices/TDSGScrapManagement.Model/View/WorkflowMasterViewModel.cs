@@ -91,6 +91,8 @@ namespace TDSGScrapManagement.Model.View
 
         public string? Email { get; set; }
 
+        public string? EmployeeCode { get; set; }
+
     }
 
     public class QcMemberMasterViewModel

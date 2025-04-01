@@ -30,7 +30,6 @@ const MyApproveTab: React.FC = () => {
   const useGetExportToExcelSingleMutation = useGetExportToExcelSingle();
   const useGetExportToPdfMutation = useGetExportToPdf();
   const [loading, setLoading] = React.useState<boolean>(false);
-
   const handleView = (id: string): void => {
     navigate(`/form/view/${id}`, {
       state: {
@@ -218,7 +217,7 @@ const MyApproveTab: React.FC = () => {
         columns={columns}
         excelType={EXCEL_EXPORT_TYPES.Second_Approvals}
       />
-      
+
       <Spin spinning={loading} fullscreen />
     </div>
   );

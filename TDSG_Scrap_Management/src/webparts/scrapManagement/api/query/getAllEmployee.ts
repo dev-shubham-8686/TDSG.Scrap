@@ -10,6 +10,7 @@ export interface IGetAllEmployee {
   EmployeeID: number;
   EmployeeName?: string | null;
   Email?: string | null;
+  EmployeeCode?: string | null;
 }
 
 export const getAllEmployee = () => {

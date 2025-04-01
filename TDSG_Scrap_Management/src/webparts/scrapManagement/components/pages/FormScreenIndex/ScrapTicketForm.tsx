@@ -193,7 +193,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     }
   };
 
-
   const handleUploadModalOpen = (record: any) => {
     setSelectedRecord(record);
     setIsUploadModalVisible(true);
@@ -294,7 +293,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
   const handleCategoryChange = (value: number) => {
     setSelectedCategory(value); // Update selected category
     form.setFieldsValue({ SubCategoryId: null }); // Reset SubCategory selection
-    
+
     setShowOtherCategory(value === -1);
     if (value !== -1) {
       form.setFieldsValue({ Category_Other: null }); // Reset field if not "Other"
@@ -1500,10 +1499,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                   },
                 ]}
               >
-                <Input
-                  placeholder="Enter Category"
-                  disabled={isViewMode}
-                />
+                <Input placeholder="Enter Category" disabled={isViewMode} />
               </Form.Item>
             )}
           </Col>
@@ -1549,10 +1545,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                   },
                 ]}
               >
-                <Input
-                  placeholder="Enter SubCategory"
-                  disabled={isViewMode}
-                />
+                <Input placeholder="Enter SubCategory" disabled={isViewMode} />
               </Form.Item>
             )}
           </Col>
@@ -1620,7 +1613,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 {masters?.ProductLineMasterSelView.filter(
                   (c) =>
                     !c.IsDeleted ||
-                    c.ProductLineId === existingScrapMaster?.ProductLineId
+                    c.ProductLineId == existingScrapMaster?.ProductionLineId
                 ).map((item) => (
                   <Option key={item.ProductLineId} value={item.ProductLineId}>
                     {item.ProductLineName}
@@ -1672,14 +1665,14 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           {isAssetCWIP && (
             <Col span={6}>
               <Form.Item
-                label="Civic Code"
+                label="CWIP Code"
                 name="CivicCode"
                 rules={[{ required: true, max: 15 }]}
               >
                 <Input
                   style={{ width: "95%" }}
                   disabled={isViewMode}
-                  placeholder="Civic Code"
+                  placeholder="CWIP Code"
                 />
               </Form.Item>
             </Col>
@@ -1752,7 +1745,18 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
         <Row gutter={16}>
           <Col span={6}>
             <Form.Item
-              label="Attachments"
+              label={
+                <span>
+                  <Form.Item noStyle shouldUpdate>
+                    {({ getFieldValue }) =>
+                      getFieldValue("IsReadAttachedDoc") ? (
+                        <span style={{ color: "red" }}>*</span>
+                      ) : null
+                    }
+                  </Form.Item>{" "}
+                  Attachments
+                </span>
+              }
               name="ScrapMasterAttachmentAdds"
               rules={[
                 ({ getFieldValue }) => ({
