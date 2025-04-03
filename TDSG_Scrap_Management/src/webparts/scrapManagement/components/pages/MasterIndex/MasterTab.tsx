@@ -63,14 +63,14 @@ const MasterTab: React.FC = () => {
       key: "9",
       moduleName: "Scrap",
       name: "IG Member Master",
-      url: "/masterlist/igMemberMaster"
+      url: "/masterlist/igMemberMaster",
     },
     {
       key: "10",
       moduleName: "Scrap",
       name: "QC Member Master",
-      url: "/masterlist/qcMemberMaster"
-    }
+      url: "/masterlist/qcMemberMaster",
+    },
   ];
 
   // Columns for the table
@@ -136,7 +136,9 @@ const MasterTab: React.FC = () => {
                     style={{
                       color: "#1E293B",
                       fontSize: "18px",
-                      textDecoration: "none solid rgb(30, 41, 59)",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "5px",
                     }}
                   >
                     Back

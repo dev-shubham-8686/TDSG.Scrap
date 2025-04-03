@@ -3976,12 +3976,14 @@ namespace TDSGScrapManagement.Data.Repositories
 
         #endregion
 
+        #region AutoComplete Request
         public async Task<List<SPP_Autocomplete_Material>> AutocompleteMaterial(string? materialCode, string? materialDescription, int? plantCodeId)
         {
             var data = await _context.SPP_Autocomplete_Material(materialCode, materialDescription, plantCodeId);
 
             return data;
         }
+        #endregion
 
     }
 }

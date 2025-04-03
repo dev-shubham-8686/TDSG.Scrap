@@ -1282,17 +1282,19 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
                 icon={<LeftCircleFilled />}
                 className="back-button"
                 type="text"
-                onClick={() => {
+                onClick={() =>
                   navigateBasedOnRequest(
                     navigate,
                     isFromAllRequest,
                     isApproverRequest
-                  );
-                }}
+                  )
+                }
                 style={{
                   color: "#1E293B",
                   fontSize: "18px",
-                  textDecoration: "none solid rgb(30, 41, 59)",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "5px",
                 }}
               >
                 Back
@@ -1305,6 +1307,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
                     display: "flex",
                     flexDirection: "column",
                     gap: "4px",
+                    marginTop: "2px",
                   }}
                 >
                   <span>
@@ -1368,6 +1371,8 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
             value={selectedEmployee}
             onChange={handleEmployeeSelect}
             disabled={selectedPlant === -1}
+            showSearch
+            optionFilterProp="children"
           >
             {employees
               .filter((emp) => emp.PlantCodeId === selectedPlant)

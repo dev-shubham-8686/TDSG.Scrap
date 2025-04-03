@@ -133,7 +133,7 @@ const IgMemberMasterPage: React.FC = () => {
             IsActive: values.IsActive,
             IgMemberMasterAddDto: {
               Id: 0,
-              UserId: values.UserId
+              UserId: values.UserId,
             },
           },
         })
@@ -202,84 +202,89 @@ const IgMemberMasterPage: React.FC = () => {
     <div>
       <PageLayout title={"IG Member Master"}>
         <div>
-          <div className="p-4"></div>
-          <div className="flex justify-between items-center mb-3">
-            <Button
-              icon={<LeftCircleFilled />}
-              className="back-button"
-              type="text"
-              onClick={() => navigate(`/masterlist`)}
-              style={{
-                color: "#1E293B",
-                fontSize: "18px",
-                textDecoration: "none solid rgb(30, 41, 59)",
-              }}
-            >
-              Back
-            </Button>
-            <Button type="primary" onClick={handleAdd}>
-              Add New
-            </Button>
-          </div>
-          <Table
-            columns={columns}
-            dataSource={data}
-            rowKey="id"
-            loading={loading}
-            pagination={{
-              pageSize: 10,
-              showTotal: () => (
-                <div className="d-flex align-items-center gap-3">
-                  <span style={{ marginRight: "auto" }}>
-                    Total {data.length} items
-                  </span>
-                </div>
-              ),
-            }}
-          />
-          <Modal
-            title={editingItem ? "Edit Item" : "Add Item"}
-            open={modalVisible}
-            onCancel={() => setModalVisible(false)}
-            onOk={() => !isViewMode && form.submit()}
-            okButtonProps={{ disabled: isViewMode }}
-          >
-            <Form
-              form={form}
-              layout="vertical"
-              onFinish={handleSave}
-              initialValues={{
-                UserId: "",
-                IsActive: true,
-              }}
-            >
-              <Form.Item
-                name="UserId"
-                label="Employee"
-                rules={[{ required: true, message: "Please select Employee" }]}
+          <div className="p-4">
+            <div className="flex justify-between items-center mb-3">
+              <Button
+                icon={<LeftCircleFilled />}
+                className="back-button"
+                type="text"
+                onClick={() => navigate(`/masterlist`)}
+                style={{
+                  color: "#1E293B",
+                  fontSize: "18px",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "5px",
+                }}
               >
-                <Select
-                  placeholder="Select an Employee"
-                  disabled={isViewMode}
-                  options={category.map((sec: any) => ({
-                    label: sec.EmployeeName,
-                    value: sec.EmployeeID,
-                  }))}
-                />
-              </Form.Item>
-              <div
-                style={{ display: "flex", alignItems: "center", gap: "16px" }}
+                Back
+              </Button>
+              <Button type="primary" onClick={handleAdd}>
+                Add New
+              </Button>
+            </div>
+            <Table
+              columns={columns}
+              dataSource={data}
+              rowKey="id"
+              loading={loading}
+              pagination={{
+                pageSize: 10,
+                showTotal: () => (
+                  <div className="d-flex align-items-center gap-3">
+                    <span style={{ marginRight: "auto" }}>
+                      Total {data.length} items
+                    </span>
+                  </div>
+                ),
+              }}
+            />
+            <Modal
+              title={editingItem ? "Edit Item" : "Add Item"}
+              open={modalVisible}
+              onCancel={() => setModalVisible(false)}
+              onOk={() => !isViewMode && form.submit()}
+              okButtonProps={{ disabled: isViewMode }}
+            >
+              <Form
+                form={form}
+                layout="vertical"
+                onFinish={handleSave}
+                initialValues={{
+                  UserId: "",
+                  IsActive: true,
+                }}
               >
                 <Form.Item
-                  name="IsActive"
-                  valuePropName="checked"
-                  style={{ marginBottom: 0 }}
+                  name="UserId"
+                  label="Employee"
+                  rules={[{ required: true }]}
                 >
-                  <Checkbox disabled={isViewMode}>Is Active</Checkbox>
+                  <Select
+                    placeholder="Select an Employee"
+                    showSearch
+                    optionFilterProp="label"
+                    disabled={isViewMode}
+                    options={category.map((sec: any) => ({
+                      label: sec.EmployeeName,
+                      value: sec.EmployeeID,
+                    }))}
+                  />
                 </Form.Item>
-              </div>
-            </Form>
-          </Modal>
+                <div
+                  style={{ display: "flex", alignItems: "center", gap: "16px" }}
+                >
+                  <Form.Item
+                    name="IsActive"
+                    valuePropName="checked"
+                    style={{ marginBottom: 0 }}
+                  >
+                    <Checkbox disabled={isViewMode}>Is Active</Checkbox>
+                  </Form.Item>
+                </div>
+              </Form>
+            </Modal>
+          </div>
         </div>
       </PageLayout>
     </div>

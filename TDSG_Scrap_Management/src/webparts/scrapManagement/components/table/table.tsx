@@ -379,6 +379,8 @@ const Table: React.FC<ITable> = ({
               onChange={(value) => setDivisionId(value)}
               allowClear
               popupMatchSelectWidth={false}
+              showSearch
+              optionFilterProp="label"
               options={divisions.map((div) => ({
                 value: div.DivisionID,
                 label: div.Name,
@@ -391,6 +393,8 @@ const Table: React.FC<ITable> = ({
               popupMatchSelectWidth={false}
               onChange={(value) => setDepartmentId(value)}
               allowClear
+              showSearch
+              optionFilterProp="label"
               options={departments
                 .filter((dept) => !divisionId || dept.DivisionID == divisionId)
                 .map((dept) => ({

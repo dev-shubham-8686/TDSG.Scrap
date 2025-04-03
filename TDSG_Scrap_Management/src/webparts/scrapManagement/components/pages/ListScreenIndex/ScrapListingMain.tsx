@@ -1,5 +1,5 @@
 import React from "react";
-import { Badge, Button, Tabs, TabsProps } from "antd";
+import { Badge, Button, Tabs, TabsProps, Tooltip } from "antd";
 import { useLocation, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCirclePlus } from "@fortawesome/free-solid-svg-icons";
@@ -41,8 +41,7 @@ const ScrapListingMain: React.FC = () => {
       .catch((err) => {
         console.error("Error fetching data:", err);
       });
-  },[]);
-  
+  }, []);
 
   const getKeyFromTabState = (tabState: string): string => {
     switch (tabState) {
@@ -105,7 +104,6 @@ const ScrapListingMain: React.FC = () => {
     </span>
   );
 
-
   const items: TabsProps["items"] = [
     {
       key: TAB_KEYS.MY_REQUESTS_KEY,
@@ -118,22 +116,23 @@ const ScrapListingMain: React.FC = () => {
         <span>
           My Approvals{" "}
           {inReviewCount && inReviewCount > 0 && (
-            <Badge count={inReviewCount} offset={[5, -2]} showZero={false} />
+            <Tooltip title={`You have ${inReviewCount} items in review`}>
+              <Badge count={inReviewCount} offset={[5, -2]} showZero={false} />
+            </Tooltip>
           )}
         </span>
       ),
-      children: <MyApproveTab/>,
-    }
+      children: <MyApproveTab />,
+    },
   ];
 
-  if(user?.isFromIGTeam){
+  if (user?.isFromIGTeam) {
     items.push({
       key: TAB_KEYS.ALL_REQUESTS_KEY,
       label: "All Requests",
       children: <AllReqTab />,
     });
   }
-  
 
   return (
     <PageLayout title={"Scrap Management and Material Accounting"}>

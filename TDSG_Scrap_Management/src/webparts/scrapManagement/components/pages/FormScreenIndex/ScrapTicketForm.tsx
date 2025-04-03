@@ -20,7 +20,6 @@ import { FileTextOutlined, UploadOutlined } from "@ant-design/icons";
 const { Option } = Select;
 import { v4 as uuidv4 } from "uuid"; // For generating unique IDs
 import {
-  faCircleExclamation,
   faEye,
   faFileUpload,
   faPlusCircle,
@@ -605,35 +604,23 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       });
   };
 
-  const showReUseScrapDeleteConfirm = (id: string): void => {
-    Modal.confirm({
-      title: "Are you sure you want to delete this reuse scrap detail?",
-      icon: (
-        <FontAwesomeIcon
-          icon={faCircleExclamation}
-          style={{ marginRight: "10px", marginTop: "5px" }}
-        />
-      ),
-      okText: "Yes",
-      cancelText: "No",
-      okType: "primary",
-      okButtonProps: { className: "btn btn-primary save-btn" },
-      cancelButtonProps: { className: "btn-outline-primary no-btn" },
-      onOk: () => handleReUseScrapDelete(id),
-    });
-  };
-
-  const handleReUseScrapDeleteRow = (
+  const handleReUseScrapDeleteRow = async (
     id: number,
     ReUseScrapDetailsId: number,
     IsNew: boolean
   ) => {
-    if (!IsNew && ReUseScrapDetailsId > 0) {
-      showReUseScrapDeleteConfirm(id.toString());
-    } else {
-      setReUseScrapDetail(
-        reUseScrapDetail.filter((row: any) => row.ReUseScrapDetailsId !== id)
-      );
+    const confirm = await DeleteModal(
+      "Are you sure you want to delete this reuse scrap detail?"
+    );
+
+    if (confirm) {
+      if (!IsNew && ReUseScrapDetailsId > 0) {
+        handleReUseScrapDelete(id.toString());
+      } else {
+        setReUseScrapDetail(
+          reUseScrapDetail.filter((row: any) => row.ReUseScrapDetailsId !== id)
+        );
+      }
     }
   };
 
@@ -1007,6 +994,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           placeholder="Select UOM"
           popupMatchSelectWidth={false}
           value={UOMId}
+          showSearch
+          optionFilterProp="children"
           onChange={(value) =>
             handleInputChange(value, "UOMId", record.ScrapDetailsId)
           }
@@ -1035,6 +1024,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           placeholder="Select SAP Area"
           popupMatchSelectWidth={false}
           value={SAPAreaId}
+          showSearch
+          optionFilterProp="children"
           onChange={(value) =>
             handleInputChange(value, "SAPAreaId", record.ScrapDetailsId)
           }
@@ -1261,6 +1252,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           placeholder="Select UOM"
           popupMatchSelectWidth={false}
           value={UOMId}
+          showSearch
+          optionFilterProp="children"
           onChange={(value) =>
             handleReUseScrapInputChange(
               value,
@@ -1297,6 +1290,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           placeholder="Select SAP Area"
           popupMatchSelectWidth={false}
           value={SAPAreaId}
+          showSearch
+          optionFilterProp="children"
           onChange={(value) =>
             handleReUseScrapInputChange(
               value,
@@ -1435,6 +1430,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 placeholder="Select Movement Type"
                 disabled={isViewMode || (underAmmendment && !IsSapReversal)}
                 onChange={handleMovementTypeChange}
+                showSearch
+                optionFilterProp="children"
               >
                 {masters?.MovementTypeMasterSelView.filter(
                   (c) =>
@@ -1476,6 +1473,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 onChange={handleCategoryChange}
                 placeholder="Select Category"
                 disabled={isViewMode}
+                showSearch
+                optionFilterProp="children"
               >
                 {masters?.CategoryMasterSelView.filter(
                   (c) =>
@@ -1495,7 +1494,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 rules={[
                   {
                     required: true,
-                    message: "Category is a required field.",
+                    max: 100
                   },
                 ]}
               >
@@ -1520,6 +1519,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 style={{ width: "95%" }}
                 onChange={handleSubCategoryChange}
                 disabled={!selectedCategory || isViewMode}
+                showSearch
+                optionFilterProp="children"
               >
                 {filteredSubCategories
                   ?.filter(
@@ -1541,7 +1542,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 rules={[
                   {
                     required: true,
-                    message: "SubCategory is a required field.",
+                    max: 100
                   },
                 ]}
               >
@@ -1560,6 +1561,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 style={{ width: "95%" }}
                 placeholder="Select Plant Code"
                 disabled={isViewMode || (underAmmendment && !IsSapReversal)}
+                showSearch
+                optionFilterProp="children"
               >
                 {masters?.PlantCodeMasterSelView.filter(
                   (c) =>
@@ -1586,6 +1589,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 style={{ width: "95%" }}
                 placeholder="Select Plant Name"
                 disabled={isViewMode || (underAmmendment && !IsSapReversal)}
+                showSearch
+                optionFilterProp="children"
               >
                 {masters?.PlantCodeMasterSelView.filter(
                   (c) =>
@@ -1609,6 +1614,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 style={{ width: "95%" }}
                 placeholder="Select Production Line"
                 disabled={isViewMode || isEditMode}
+                showSearch
+                optionFilterProp="children"
               >
                 {masters?.ProductLineMasterSelView.filter(
                   (c) =>
@@ -1632,6 +1639,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 style={{ width: "95%" }}
                 placeholder="Select Material Type"
                 disabled={isViewMode}
+                showSearch
+                optionFilterProp="children"
               >
                 {masters?.MaterialTypeMasterSelView.filter(
                   (c) =>

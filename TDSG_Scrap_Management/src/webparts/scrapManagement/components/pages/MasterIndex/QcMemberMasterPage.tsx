@@ -68,7 +68,7 @@ const QcMemberMasterPage: React.FC = () => {
         setLoading(false);
       });
 
-      mutationOfUseGetAppMaster
+    mutationOfUseGetAppMaster
       .mutateAsync("PlantCodeMaster")
       .then((response) => {
         setLoading(false);
@@ -117,7 +117,7 @@ const QcMemberMasterPage: React.FC = () => {
             QcMemberMasterAddDto: {
               Id: editingItem.Id,
               UserId: values.UserId,
-              PlantCodeId: values.PlantCodeId
+              PlantCodeId: values.PlantCodeId,
             },
           },
         })
@@ -148,7 +148,7 @@ const QcMemberMasterPage: React.FC = () => {
             QcMemberMasterAddDto: {
               Id: 0,
               UserId: values.UserId,
-              PlantCodeId: values.PlantCodeId
+              PlantCodeId: values.PlantCodeId,
             },
           },
         })
@@ -224,99 +224,106 @@ const QcMemberMasterPage: React.FC = () => {
     <div>
       <PageLayout title={"QC Member Master"}>
         <div>
-          <div className="p-4"></div>
-          <div className="flex justify-between items-center mb-3">
-            <Button
-              icon={<LeftCircleFilled />}
-              className="back-button"
-              type="text"
-              onClick={() => navigate(`/masterlist`)}
-              style={{
-                color: "#1E293B",
-                fontSize: "18px",
-                textDecoration: "none solid rgb(30, 41, 59)",
-              }}
-            >
-              Back
-            </Button>
-            <Button type="primary" onClick={handleAdd}>
-              Add New
-            </Button>
-          </div>
-          <Table
-            columns={columns}
-            dataSource={data}
-            rowKey="id"
-            loading={loading}
-            pagination={{
-              pageSize: 10,
-              showTotal: () => (
-                <div className="d-flex align-items-center gap-3">
-                  <span style={{ marginRight: "auto" }}>
-                    Total {data.length} items
-                  </span>
-                </div>
-              ),
-            }}
-          />
-          <Modal
-            title={editingItem ? "Edit Item" : "Add Item"}
-            open={modalVisible}
-            onCancel={() => setModalVisible(false)}
-            onOk={() => !isViewMode && form.submit()}
-            okButtonProps={{ disabled: isViewMode }}
-          >
-            <Form
-              form={form}
-              layout="vertical"
-              onFinish={handleSave}
-              initialValues={{
-                UserId: "",
-                PlantCodeId: "",
-                IsActive: true,
-              }}
-            >
-              <Form.Item
-                name="UserId"
-                label="Employee"
-                rules={[{ required: true, message: "Please select Employee" }]}
+          <div className="p-4">
+            <div className="flex justify-between items-center mb-3">
+              <Button
+                icon={<LeftCircleFilled />}
+                className="back-button"
+                type="text"
+                onClick={() => navigate(`/masterlist`)}
+                style={{
+                  color: "#1E293B",
+                  fontSize: "18px",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "5px",
+                }}
               >
-                <Select
-                  placeholder="Select an Employee"
-                  disabled={isViewMode}
-                  options={category.map((sec: any) => ({
-                    label: sec.EmployeeName,
-                    value: sec.EmployeeID,
-                  }))}
-                />
-              </Form.Item>
-              <Form.Item
-                name="PlantCodeId"
-                label="Plant Code"
-                rules={[{ required: true, message: "Please select Plant Code" }]}
-              >
-                <Select
-                  placeholder="Select an PlantCode"
-                  disabled={isViewMode}
-                  options={plantCodes.map((sec: any) => ({
-                    label: sec.PlantCode,
-                    value: sec.PlantCodeId,
-                  }))}
-                />
-              </Form.Item>
-              <div
-                style={{ display: "flex", alignItems: "center", gap: "16px" }}
+                Back
+              </Button>
+              <Button type="primary" onClick={handleAdd}>
+                Add New
+              </Button>
+            </div>
+            <Table
+              columns={columns}
+              dataSource={data}
+              rowKey="id"
+              loading={loading}
+              pagination={{
+                pageSize: 10,
+                showTotal: () => (
+                  <div className="d-flex align-items-center gap-3">
+                    <span style={{ marginRight: "auto" }}>
+                      Total {data.length} items
+                    </span>
+                  </div>
+                ),
+              }}
+            />
+            <Modal
+              title={editingItem ? "Edit Item" : "Add Item"}
+              open={modalVisible}
+              onCancel={() => setModalVisible(false)}
+              onOk={() => !isViewMode && form.submit()}
+              okButtonProps={{ disabled: isViewMode }}
+            >
+              <Form
+                form={form}
+                layout="vertical"
+                onFinish={handleSave}
+                initialValues={{
+                  UserId: "",
+                  PlantCodeId: "",
+                  IsActive: true,
+                }}
               >
                 <Form.Item
-                  name="IsActive"
-                  valuePropName="checked"
-                  style={{ marginBottom: 0 }}
+                  name="UserId"
+                  label="Employee"
+                  rules={[{ required: true }]}
                 >
-                  <Checkbox disabled={isViewMode}>Is Active</Checkbox>
+                  <Select
+                    placeholder="Select an Employee"
+                    disabled={isViewMode}
+                    showSearch
+                    optionFilterProp="label"
+                    options={category.map((sec: any) => ({
+                      label: sec.EmployeeName,
+                      value: sec.EmployeeID,
+                    }))}
+                  />
                 </Form.Item>
-              </div>
-            </Form>
-          </Modal>
+                <Form.Item
+                  name="PlantCodeId"
+                  label="Plant Code"
+                  rules={[{ required: true }]}
+                >
+                  <Select
+                    placeholder="Select an PlantCode"
+                    disabled={isViewMode}
+                    showSearch
+                    optionFilterProp="label"
+                    options={plantCodes.map((sec: any) => ({
+                      label: sec.PlantCode,
+                      value: sec.PlantCodeId,
+                    }))}
+                  />
+                </Form.Item>
+                <div
+                  style={{ display: "flex", alignItems: "center", gap: "16px" }}
+                >
+                  <Form.Item
+                    name="IsActive"
+                    valuePropName="checked"
+                    style={{ marginBottom: 0 }}
+                  >
+                    <Checkbox disabled={isViewMode}>Is Active</Checkbox>
+                  </Form.Item>
+                </div>
+              </Form>
+            </Modal>
+          </div>
         </div>
       </PageLayout>
     </div>

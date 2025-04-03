@@ -897,19 +897,47 @@ namespace TDSGScrapManagementServices.Controllers
 
         private int GetUserId()
         {
-            return int.Parse(User.Identity.Name);
+            if (int.TryParse(User.Identity.Name, out int userId))
+            {
+                return userId;
+            }
+            else
+            {
+                throw new Exception("Invalid User ID format.");
+            }
         }
 
         private int GetDepartmentId()
         {
-            return int.Parse(User.FindFirst("DepartmentId")?.Value);
+            var departmentClaim = User.FindFirst("DepartmentId")?.Value;
+
+            if (int.TryParse(departmentClaim, out int departmentId))
+            {
+                return departmentId;
+            }
+
+            throw new Exception("Invalid Department ID format or missing claim.");
         }
 
         private void SaveException(Exception ex, string methodName)
         {
-            int userId = GetUserId();
+            int userId = 0;
+
+            try
+            {
+                userId = GetUserId();
+            }
+            catch (Exception parseEx)
+            {
+                // Log the parsing exception separately
+                _exceptionService.CallException(parseEx, "GetUserId", userId);
+
+                // Optionally, set userId to a default value (e.g., system user)
+                userId = -1; // Use -1 or another identifier for unknown users
+            }
 
             _exceptionService.CallException(ex, methodName, userId);
         }
+
     }
 }

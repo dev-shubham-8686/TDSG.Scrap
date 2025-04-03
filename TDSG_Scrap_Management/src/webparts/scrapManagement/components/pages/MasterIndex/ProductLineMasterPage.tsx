@@ -233,89 +233,98 @@ const ProductLineMasterPage: React.FC = () => {
     <div>
       <PageLayout title={"ProductLineCode Master"}>
         <div>
-          <div className="p-4"></div>
-          <div className="flex justify-between items-center mb-3">
-            <Button
-              icon={<LeftCircleFilled />}
-              className="back-button"
-              type="text"
-              onClick={() => navigate(`/masterlist`)}
-              style={{
-                color: "#1E293B",
-                fontSize: "18px",
-                textDecoration: "none solid rgb(30, 41, 59)",
-              }}
-            >
-              Back
-            </Button>
-            <Button type="primary" onClick={handleAdd}>
-              Add New
-            </Button>
-          </div>
-          <Table
-            columns={columns}
-            dataSource={data}
-            rowKey="id"
-            loading={loading}
-            pagination={{
-              pageSize: 10,
-              showTotal: () => (
-                <div className="d-flex align-items-center gap-3">
-                  <span style={{ marginRight: "auto" }}>
-                    Total {data.length} items
-                  </span>
-                </div>
-              ),
-            }}
-          />
-          <Modal
-            title={editingItem ? "Edit Item" : "Add Item"}
-            open={modalVisible}
-            onCancel={() => setModalVisible(false)}
-            onOk={() => !isViewMode && form.submit()}
-            okButtonProps={{ disabled: isViewMode }}
-          >
-            <Form
-              form={form}
-              layout="vertical"
-              onFinish={handleSave}
-              initialValues={{
-                ProductLineName: "",
-                ProductLineCode: "",
-                IsActive: true,
-              }}
-            >
-              <Form.Item
-                name="ProductLineName"
-                label="ProductLine Name"
-                rules={[
-                  { required: true, message: "Please enter ProductLine Name" },
-                ]}
+          <div className="p-4">
+            <div className="flex justify-between items-center mb-3">
+              <Button
+                icon={<LeftCircleFilled />}
+                className="back-button"
+                type="text"
+                onClick={() => navigate(`/masterlist`)}
+                style={{
+                  color: "#1E293B",
+                  fontSize: "18px",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "5px",
+                }}
               >
-                <Input type="text" disabled={isViewMode} />
-              </Form.Item>
-              <Form.Item
-                name="ProductLineCode"
-                label="ProductLineCode"
-                rules={[
-                  { required: true, message: "Please enter ProductLineCode" },
-                ]}
-              >
-                <Input type="text" disabled={isViewMode} />
-              </Form.Item>
-              <div
-                style={{ display: "flex", alignItems: "center", gap: "16px" }}
+                Back
+              </Button>
+              <Button type="primary" onClick={handleAdd}>
+                Add New
+              </Button>
+            </div>
+            <Table
+              columns={columns}
+              dataSource={data}
+              rowKey="id"
+              loading={loading}
+              pagination={{
+                pageSize: 10,
+                showTotal: () => (
+                  <div className="d-flex align-items-center gap-3">
+                    <span style={{ marginRight: "auto" }}>
+                      Total {data.length} items
+                    </span>
+                  </div>
+                ),
+              }}
+            />
+            <Modal
+              title={editingItem ? "Edit Item" : "Add Item"}
+              open={modalVisible}
+              onCancel={() => setModalVisible(false)}
+              onOk={() => !isViewMode && form.submit()}
+              okButtonProps={{ disabled: isViewMode }}
+            >
+              <Form
+                form={form}
+                layout="vertical"
+                onFinish={handleSave}
+                initialValues={{
+                  ProductLineName: "",
+                  ProductLineCode: "",
+                  IsActive: true,
+                }}
               >
                 <Form.Item
-                  name="IsActive"
-                  valuePropName="checked"
-                  style={{ marginBottom: 0 }}
+                  name="ProductLineName"
+                  label="ProductLine Name"
+                  rules={[
+                    {
+                      required: true,
+                      max: 100,
+                    },
+                  ]}
                 >
-                  <Checkbox disabled={isViewMode}>Is Active</Checkbox>
+                  <Input type="text" disabled={isViewMode} />
                 </Form.Item>
-              </div>
-            </Form>
-          </Modal>
+                <Form.Item
+                  name="ProductLineCode"
+                  label="ProductLineCode"
+                  rules={[
+                    {
+                      required: true,
+                      max: 100,
+                    },
+                  ]}
+                >
+                  <Input type="text" disabled={isViewMode} />
+                </Form.Item>
+                <div
+                  style={{ display: "flex", alignItems: "center", gap: "16px" }}
+                >
+                  <Form.Item
+                    name="IsActive"
+                    valuePropName="checked"
+                    style={{ marginBottom: 0 }}
+                  >
+                    <Checkbox disabled={isViewMode}>Is Active</Checkbox>
+                  </Form.Item>
+                </div>
+              </Form>
+            </Modal>
+          </div>
         </div>
       </PageLayout>
     </div>
