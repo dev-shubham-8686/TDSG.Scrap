@@ -210,6 +210,11 @@ p.text-cell {
     background-color: $green-bg;
   }
 
+  td.status-cell-autoapproved {
+    color: $green-1;
+    background-color: $green-bg;
+  }
+
   td.status-cell-underamendment {
     color: $warning;
     background-color: rgba($warning, 0.1);
@@ -253,17 +258,17 @@ p.text-cell {
       min-width: 12rem;
       max-width: 12rem;
 
-      &:nth-child(1){
+      &:nth-child(1) {
         min-width: 12rem;
         max-width: 12rem;
         padding-left: 16px !important;
       }
- 
+
       &:nth-child(2) {
         min-width: 16rem;
         max-width: 16rem;
       }
- 
+
       &:nth-child(3) {
         min-width: 12rem;
         max-width: 12rem;

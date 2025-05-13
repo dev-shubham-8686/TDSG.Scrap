@@ -27,7 +27,7 @@ import {
 import { REQUEST_STATUS } from "../../GLOBAL_CONSTANT";
 import displayjsx from "../../utils/displayjsx";
 import { useActionGenerateRingi } from "../../api/command/actionGenerateRingi";
-import ExportToExcel from "../common/exportToExcel";
+import ExportToExcel from "../common/ExportToExcel";
 import { useActionExportToExcelOnScrapSelection } from "../../api/command/actionExportToExcelOnScrapSelection";
 import { downloadExcelFile } from "../../api/utility/utility";
 import { HelperMessages } from "../../utils/helper";
