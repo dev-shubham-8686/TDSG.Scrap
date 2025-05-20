@@ -2041,7 +2041,7 @@ namespace TDSGScrapManagement.Data.Repositories
                         {
                             foreach (var nextTask in nextApproveTask)
                             {
-                                if(nextTask.AssignedToUserId != null && nextTask.AssignedToUserId == currentUserId)
+                                if (nextTask.AssignedToUserId != null && nextTask.AssignedToUserId == currentUserId)
                                 {
                                     nextTask.ActionTakenBy = userId;
                                     nextTask.ActionTakenOn = DateTime.Now;
@@ -2050,7 +2050,7 @@ namespace TDSGScrapManagement.Data.Repositories
                                     nextTask.UpdatedBy = userId;
                                     nextTask.Comments = comment;
                                     await _context.SaveChangesAsync();
-                                   
+
                                     //-> send Notification AutoApproved
                                     var sendNotification2 = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.AutoApproved, comment, nextTask.WorkflowId);
                                 }
@@ -2588,9 +2588,17 @@ namespace TDSGScrapManagement.Data.Repositories
                             if (!columnsToExclude.Contains(Array.IndexOf(properties, property)))
                             {
                                 var value = property.GetValue(item, null);
-                                string stringValue = value != null ? value.ToString() : string.Empty;
+                                var cell = worksheet.Cell(i + 2, columnIndex);
 
-                                worksheet.Cell(i + 2, columnIndex).Value = stringValue;
+                                if (property.Name == "Quantity" && value != null && int.TryParse(value.ToString(), out int intValue))
+                                {
+                                    cell.Value = intValue;
+                                }
+                                else
+                                {
+                                    cell.Value = value != null ? value.ToString() : string.Empty;
+                                }
+
                                 columnIndex++;
                             }
                         }
@@ -3698,7 +3706,8 @@ namespace TDSGScrapManagement.Data.Repositories
 
             // Table Header
             table.Append("<tr>");
-            string[] headers = { "Sr.No", "Department", "Scrap Ticket No.", "Category", "Sum of Qty", "Sum of Amt", "Amt. in Mn INR" };
+            string[] headers = { "Sr.No", "Department", //"Scrap Ticket No.",
+                                                        "Category", "Sum of Qty", "Sum of Amt", "Amt. in Mn INR" };
             foreach (var header in headers)
             {
                 table.Append($"<th style='border: 1px solid black; padding: 5px; text-align: center;'>{header}</th>");
@@ -3726,7 +3735,7 @@ namespace TDSGScrapManagement.Data.Repositories
                         isFirstRow = false;
                     }
 
-                    table.Append($"<td style='border: 1px solid black; text-align: center;'>{item.ScrapTicketNo}</td>");
+                    // table.Append($"<td style='border: 1px solid black; text-align: center;'>{item.ScrapTicketNo}</td>");
                     table.Append($"<td style='border: 1px solid black; text-align: center;'>{item.Category}</td>");
                     table.Append($"<td style='border: 1px solid black; text-align: center;'>{item.SumQty}</td>");
                     table.Append($"<td style='border: 1px solid black;'></td>");
@@ -3883,7 +3892,8 @@ namespace TDSGScrapManagement.Data.Repositories
 
             // Table Header
             table.Append("<tr>");
-            string[] headers = { "Sr.No", "Department", "Scrap Ticket No.", "Category", "Sum of Qty", "Sum of Amt", "Amt. in Mn INR" };
+            string[] headers = { "Sr.No", "Department", //"Scrap Ticket No.",
+                                                        "Category", "Sum of Qty", "Sum of Amt", "Amt. in Mn INR" };
             foreach (var header in headers)
             {
                 table.Append($"<th style='border: 1px solid black; padding: 5px; text-align: center;'>{header}</th>");
@@ -3916,7 +3926,7 @@ namespace TDSGScrapManagement.Data.Repositories
                         table.Append($"<td rowspan='{departmentRowCount}' style='border: 1px solid black; text-align: center;'>{item.Department}</td>");
                         isFirstRow = false;
                     }
-                    table.Append($"<td rowspan='2' style='border: 1px solid black; text-align: center;'>{item.ScrapTicketNo}</td>");
+                    //table.Append($"<td rowspan='2' style='border: 1px solid black; text-align: center;'>{item.ScrapTicketNo}</td>");
                     table.Append($"<td style='border: 1px solid black; text-align: center;'>{item.Category}</td>");
                     table.Append($"<td style='border: 1px solid black; text-align: center;'>{formattedMinusQty}</td>");
                     table.Append("<td style='border: 1px solid black;'></td>");
