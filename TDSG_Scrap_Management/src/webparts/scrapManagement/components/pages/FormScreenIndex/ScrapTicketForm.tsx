@@ -20,6 +20,7 @@ import { FileTextOutlined, UploadOutlined } from "@ant-design/icons";
 const { Option } = Select;
 import { v4 as uuidv4 } from "uuid"; // For generating unique IDs
 import {
+  faDownload,
   faEye,
   faFileUpload,
   faPlusCircle,
@@ -55,6 +56,7 @@ import { validateSerialFile } from "../../common/serialFileHelper";
 import { useExportExcelSerialSample } from "../../../api/query/getExportExcelSerialSample";
 import { useGetAutocompleteMaterial } from "../../../api/query/getAutocompleteMaterial";
 import DeleteModal from "../../common/deleteModal";
+import { useDownloadSerialNumbers } from "../../../api/query/getDownloadSerialNumber";
 
 interface IScrapTicketFormProps {
   form: FormInstance<any>;
@@ -122,6 +124,10 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
 
   const user = React.useContext(UserContext);
   const [loading, setLoading] = React.useState<boolean>(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [selectedMaterialTypeName, setSelectedMaterialTypeName] =
+    React.useState<string | null>(null);
   const webPartContext = React.useContext(WebPartContext);
   const data = {
     ScrapTicketNo: null,
@@ -178,6 +184,16 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     form.getFieldValue("SubCategoryId"),
   ]); // Depend directly on the form field
 
+  const materialTypeId = Form.useWatch("MaterialTypeId", form);
+
+  React.useEffect(() => {
+    const selectedMaterialType = masters?.MaterialTypeMasterSelView?.filter(
+      (c) => !c.IsDeleted || c.MaterialTypeId === materialTypeId
+    ).find((item) => item.MaterialTypeId === materialTypeId);
+
+    setSelectedMaterialTypeName(selectedMaterialType?.MaterialTypeName ?? null);
+  }, [materialTypeId, masters]);
+
   const handleMovementTypeChange = (value: any) => {
     setShowOtherMovement(value === -1);
     if (value !== -1) {
@@ -211,6 +227,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
 
   const useExportExcelSerialSampleMutation = useExportExcelSerialSample();
 
+  const useDownloadSerialNumber = useDownloadSerialNumbers();
+
   const handleView = async (record: any) => {
     try {
       setLoading(true);
@@ -239,6 +257,23 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       .catch((err) => {
         setLoading(false);
       });
+  };
+
+  const handleDownloadSerialNumber = async (record: any) => {
+    try {
+      setLoading(true);
+      const data = await useDownloadSerialNumber.mutateAsync(
+        record.ScrapDetailsId
+      );
+
+      const fileName = generateShortFilename();
+      downloadExcelFile(data.Data, fileName);
+      void displayjsx.showSuccess("File downloaded successfully.");
+    } catch (error) {
+      console.error("Error fetching serial numbers:", error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   //#region Form Category And Handle Changes
@@ -368,7 +403,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
   };
 
   const mapSerialNumFilesAttachments = (attachments: any): any[] => {
-    debugger;
     return attachments.map((fileObj: any) => {
       return {
         uid: fileObj.ScrapDetailsAttachmentId, // Unique ID of the file
@@ -437,14 +471,13 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           setLoading(true);
 
           // Check and create folder if necessary
-          const isValidFolder = await checkAndCreateFolder(
+          await checkAndCreateFolder(
             webPartContext,
             DOCUMENT_LIBRARIES.Scrap_Doc_Dir,
             folderName,
             DOCUMENT_LIBRARIES.Scrap_Details_SerialNumAttachment
           );
 
-          console.log(isValidFolder);
           // Upload the file
           await uploadFile(
             webPartContext,
@@ -503,14 +536,13 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
         try {
           setLoading(true);
           // Check and create folder if necessary
-          const isValidFolder = await checkAndCreateFolder(
+          await checkAndCreateFolder(
             webPartContext,
             DOCUMENT_LIBRARIES.Scrap_Doc_Dir,
             folderName,
             DOCUMENT_LIBRARIES.Scrap_Details_SerialNumAttachment
           );
 
-          console.log(isValidFolder);
           // Upload the file
           await uploadFile(
             webPartContext,
@@ -707,7 +739,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
   };
 
   const handleSave = () => {
-    console.log("Saved Serial Numbers:", serialNumList);
     setIsSerialModalVisible(false);
   };
 
@@ -730,7 +761,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
         (serialNum: any) => serialNum.SerialNumId != serialNumId
       );
     });
-    console.log(deletedSerialNumList);
   };
 
   //#endregion
@@ -823,7 +853,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     )?.item;
 
     if (selectedItem) {
-      debugger;
       setScrapDetails(
         scrapDetails.map((row: any) =>
           row.ScrapDetailsId === id
@@ -1067,7 +1096,10 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     {
       title: (
         <span>
-          <span style={{ color: "red" }}>*</span> Serial Numbers{" "}
+          {selectedMaterialTypeName !== "RM" && (
+            <span style={{ color: "red" }}>*</span>
+          )}{" "}
+          Serial Numbers{" "}
           <Tooltip title="Download Sample File">
             <FileTextOutlined
               style={{ cursor: "pointer", marginLeft: 8 }}
@@ -1107,6 +1139,15 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 className="action-btn"
                 icon={<FontAwesomeIcon title="View" icon={faEye} />}
                 onClick={() => handleView(record)}
+              />
+            )}
+
+            {!record.IsNew && (
+              <Button
+                title="Download"
+                className="action-btn"
+                icon={<FontAwesomeIcon title="Download" icon={faDownload} />}
+                onClick={() => handleDownloadSerialNumber(record)}
               />
             )}
           </div>
@@ -1494,7 +1535,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 rules={[
                   {
                     required: true,
-                    max: 100
+                    max: 100,
                   },
                 ]}
               >
@@ -1542,7 +1583,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 rules={[
                   {
                     required: true,
-                    max: 100
+                    max: 100,
                   },
                 ]}
               >
@@ -1937,6 +1978,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           open={isSerialModalVisible}
           onOk={handleSave}
           onCancel={() => setIsSerialModalVisible(false)}
+          maskClosable={false}
         >
           <Form layout="vertical">
             {serialNumList
@@ -1994,6 +2036,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
               Cancel
             </Button>,
           ]}
+          maskClosable={false}
         >
           {selectedRecord && (
             <Upload
@@ -2048,18 +2091,31 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
         <Modal
           title="Serial Numbers"
           open={isModalVisible}
-          onCancel={() => setIsModalVisible(false)}
+          onCancel={() => {
+            setIsModalVisible(false);
+            setCurrentPage(1);
+          }}
           footer={null}
+          maskClosable={false}
         >
           <Table
             dataSource={serialApiNumData}
             rowKey="SerialNumId"
-            //pagination={{ pageSize: 5 }} // Set pagination with 5 items per page
+            pagination={{
+              current: currentPage,
+              pageSize,
+              onChange: (page, pageSize) => {
+                setCurrentPage(page);
+                setPageSize(pageSize);
+              },
+            }}
           >
             <Table.Column
               title="No."
               key="index"
-              render={(_, __, index) => index + 1} // Index starts from 1
+              render={(_, __, index) =>
+                (currentPage - 1) * pageSize + index + 1
+              }
             />
             <Table.Column
               title="Serial Number"

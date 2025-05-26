@@ -14,14 +14,12 @@ interface IResponse {
   totalCount: number;
 }
 
-
 const getGridData = async (param: IGridParams) => {
   if (!param.url) return;
 
   const response = await http.get<any>(param.url, {
     params: { ...param.params },
   });
-  console.log(response);
   if (response?.data?.length > 0) {
     return { data: response.data, totalCount: response?.data[0].totalCount };
   } else {

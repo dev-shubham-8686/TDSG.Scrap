@@ -1,13 +1,5 @@
-import React, { useState, useEffect } from "react";
-import {
-  Table,
-  Button,
-  Modal,
-  Form,
-  Checkbox,
-  Select,
-  //  Popconfirm
-} from "antd";
+import React, { useState, useEffect, useCallback } from "react";
+import { Table, Button, Modal, Form, Checkbox, Select } from "antd";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEdit, faEye } from "@fortawesome/free-solid-svg-icons";
 import { UserContext } from "../../../context/userContext";
@@ -17,6 +9,7 @@ import displayjsx from "../../../utils/displayjsx";
 import { useGetAppMaster } from "../../../api/query/getAppMaster";
 import { useAddOrUpdateAppMaster } from "../../../api/command/addOrUpdateAppMaster";
 import PageLayout from "../../pageLayout/PageLayout";
+import { DefaultOptionType } from "antd/es/select";
 
 interface IMaster {
   Id: number;
@@ -29,9 +22,19 @@ interface IMaster {
   IsActive?: boolean | null;
 }
 
+const DEFAULT_PAGE_SIZE = 10;
+export const pageSizeOptions: DefaultOptionType[] = [
+  { label: "10 / page", value: 10 },
+  { label: "20 / page", value: 20 },
+  { label: "50 / page", value: 50 },
+  { label: "100 / page", value: 100 },
+];
+
 const IgMemberMasterPage: React.FC = () => {
   const [data, setData] = useState<IMaster[]>([]);
   const [loading, setLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const navigate = useNavigate();
   const [modalVisible, setModalVisible] = useState(false);
   const [editingItem, setEditingItem] = useState<IMaster | null>(null);
@@ -156,6 +159,11 @@ const IgMemberMasterPage: React.FC = () => {
     }
   };
 
+  const onPaginationChange = useCallback((page: number, pageSize: number) => {
+    setCurrentPage(page);
+    setPageSize(pageSize);
+  }, []);
+
   useEffect(() => {
     fetchData();
   }, []);
@@ -229,22 +237,48 @@ const IgMemberMasterPage: React.FC = () => {
               rowKey="id"
               loading={loading}
               pagination={{
-                pageSize: 10,
-                showTotal: () => (
-                  <div className="d-flex align-items-center gap-3">
-                    <span style={{ marginRight: "auto" }}>
-                      Total {data.length} items
+                current: currentPage,
+                pageSize: pageSize,
+                total: data?.length,
+                showSizeChanger: false,
+                onChange: onPaginationChange,
+                showTotal: (total, range) => (
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      padding: "0 16px", // Optional horizontal padding
+                      gap: 16, // Ensures space between elements
+                    }}
+                  >
+                    <span style={{ flex: 1 }}>
+                      Showing {range[0]}–{range[1]} of {total} items
                     </span>
+                    <Select
+                      style={{ width: 120 }}
+                      value={pageSize}
+                      onChange={(value) => setPageSize(value)}
+                      options={pageSizeOptions}
+                    />
                   </div>
                 ),
               }}
             />
             <Modal
-              title={editingItem ? "Edit Item" : "Add Item"}
+              title={
+                isViewMode
+                  ? "View Item"
+                  : editingItem
+                  ? "Edit Item"
+                  : "Add Item"
+              }
               open={modalVisible}
               onCancel={() => setModalVisible(false)}
               onOk={() => !isViewMode && form.submit()}
               okButtonProps={{ disabled: isViewMode }}
+              okText="Save"
+              maskClosable={false}
             >
               <Form
                 form={form}
@@ -257,11 +291,13 @@ const IgMemberMasterPage: React.FC = () => {
               >
                 <Form.Item
                   name="UserId"
-                  label="Employee"
-                  rules={[{ required: true }]}
+                  label="IG Member Name"
+                  rules={[
+                    { required: true, message: "Please select IG Member Name" },
+                  ]}
                 >
                   <Select
-                    placeholder="Select an Employee"
+                    placeholder="Select IG Member Name"
                     showSearch
                     optionFilterProp="label"
                     disabled={isViewMode}

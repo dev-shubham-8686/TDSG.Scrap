@@ -87,6 +87,7 @@ const ExportToExcel = forwardRef(({ type }: ExportToExcelProps, ref) => {
         confirmLoading={excelLoading}
         okText="Submit"
         cancelText="Cancel"
+        maskClosable={false}
       >
         <Form form={form} layout="vertical">
           <Row gutter={16}>

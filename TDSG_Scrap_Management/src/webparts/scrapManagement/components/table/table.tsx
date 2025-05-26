@@ -222,7 +222,6 @@ const Table: React.FC<ITable> = ({
     selectedKeys: React.Key[],
     selectedRows: any[]
   ) => {
-    debugger;
     if (selectedRows.length === 0) {
       // If no rows selected, reset state
       setSelectedPlantId(null);

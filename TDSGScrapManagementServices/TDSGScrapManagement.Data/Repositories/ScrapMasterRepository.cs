@@ -277,6 +277,7 @@ namespace TDSGScrapManagement.Data.Repositories
         {
             try
             {
+                var materialTypeName = await _context.MaterialTypeMasters.Where(x => x.MaterialTypeId == scrapMasterAddOrUpdateDto.MaterialTypeId).Select(x => x.MaterialTypeName).FirstOrDefaultAsync();
                 if (Created)
                 {
                     if (scrapMasterAddOrUpdateDto.ScrapMasterDetailsAdds != null && scrapMasterAddOrUpdateDto.ScrapMasterDetailsAdds.Count > 0)
@@ -334,7 +335,7 @@ namespace TDSGScrapManagement.Data.Repositories
                             }
 
                             // Validate total serials count matches quantity
-                            if (totalSerialsCount != quantity)
+                            if ((materialTypeName.ToLower() != "rm") && totalSerialsCount != quantity)
                             {
                                 return $"Serial number count ({totalSerialsCount}) does not match quantity ({quantity}) for '{description}'.";
                             }
@@ -508,7 +509,7 @@ namespace TDSGScrapManagement.Data.Repositories
                             }
 
                             // Validate total serials count matches quantity
-                            if (totalSerialsCount != quantity)
+                            if ((materialTypeName.ToLower() != "rm") && totalSerialsCount != quantity)
                             {
                                 return $"Serial number count ({totalSerialsCount}) does not match quantity ({quantity}) for '{description}'.";
                             }
@@ -3993,6 +3994,56 @@ namespace TDSGScrapManagement.Data.Repositories
 
             return data;
         }
+
+        public async Task<string> DownloadSerialNumbers(int scrapDetailsId)
+        {
+            try
+            {
+                var serialNumList = await _context.SerialNumMasters
+                    .Where(c => c.ScrapDetailsId == scrapDetailsId && c.IsDeleted == false)
+                    .Select(c => new SerialNumByScrapDetailsIdView
+                    {
+                        SerialNumId = c.SerialNumId,
+                        ScrapDetailsId = c.ScrapDetailsId,
+                        SerialNumText = c.SerialNumText
+                    })
+                    .OrderBy(c => c.SerialNumId)
+                    .ToListAsync();
+
+                string excelTemplate = "ExcelTemplate";
+                string baseDirectory = AppContext.BaseDirectory;
+                string templateFile = "SerialNumberLayout.xlsx";
+                string templateFilePath = Path.Combine(baseDirectory, excelTemplate, templateFile);
+
+                if (!System.IO.File.Exists(templateFilePath))
+                    throw new FileNotFoundException("Template file not found.", templateFilePath);
+
+                byte[] fileBytes = await System.IO.File.ReadAllBytesAsync(templateFilePath);
+
+                using var stream = new MemoryStream(fileBytes);
+                using var package = new OfficeOpenXml.ExcelPackage(stream);
+
+                var worksheet = package.Workbook.Worksheets.First();
+
+                for (int i = 0; i < serialNumList.Count; i++)
+                {
+                    worksheet.Cells[$"A{i + 2}"].Value = serialNumList[i].SerialNumText;
+                }
+
+                using var outputStream = new MemoryStream();
+                package.SaveAs(outputStream);
+                var updatedBytes = outputStream.ToArray();
+                string base64String = Convert.ToBase64String(updatedBytes);
+
+                return base64String;
+            }
+            catch (Exception ex)
+            {
+                CallException(ex, "DownloadSerialNumbers");
+                return "";
+            }
+        }
+
         #endregion
 
     }

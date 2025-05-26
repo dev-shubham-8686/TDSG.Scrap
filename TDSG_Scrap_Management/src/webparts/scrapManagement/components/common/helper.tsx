@@ -81,6 +81,7 @@ export const validateReUseScrapDetails = (
 };
 
 export const validateScrapSerialDetails = (
+  materialType: string | null,
   allScrapDetailsRecords: any[],
   deletedSerialNumList: any[],
   showErrorMsg: (msg: string) => void
@@ -106,7 +107,11 @@ export const validateScrapSerialDetails = (
         .length ?? 0;
 
     // Case 1: Quantity is missing, but serial numbers exist
-    if ((quantityCount == null || quantityCount == 0) && serialNumCount > 0) {
+    if (
+      materialType?.toLowerCase() !== "rm" &&
+      (quantityCount == null || quantityCount == 0) &&
+      serialNumCount > 0
+    ) {
       showErrorMsg(
         `Please enter a quantity for "${Description}" since it has associated serial numbers.`
       );

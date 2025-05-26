@@ -85,5 +85,7 @@ namespace TDSGScrapManagement.BusinessLogic.IService
         Task<ScrapDataChangeTriggerResDto> ScrapDataChangeTrigger(ScrapDataChangeTriggerReqDto scrapDataChangeTriggerReqDto);
 
         Task<int> GetInReviewCountAsync(int employeeId);
+
+        Task<string> DownloadSerialNumbers(int scrapDetailsId);
     }
 }

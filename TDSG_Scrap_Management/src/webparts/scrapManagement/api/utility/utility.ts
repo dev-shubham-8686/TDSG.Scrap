@@ -185,7 +185,6 @@ export const renameFolder = async (
     );
 
     const folderData = await getFolderResponse.json();
-    console.log("folderData", folderData);
     const itemId = folderData.d.Id;
 
     // Rename the folder
@@ -212,7 +211,6 @@ export const renameFolder = async (
       console.error(`Error renaming folder: ${renameResponse.statusText}`);
     }
 
-    console.log("Folder renamed successfully");
   }
 };
 

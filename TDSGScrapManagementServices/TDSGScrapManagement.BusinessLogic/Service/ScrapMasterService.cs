@@ -206,5 +206,10 @@ namespace TDSGScrapManagement.BusinessLogic.Service
         {
             return await _scrapMasterRepository.GetInReviewCountAsync(employeeId);
         }
+
+        public async Task<string> DownloadSerialNumbers(int scrapDetailsId)
+        {
+            return await _scrapMasterRepository.DownloadSerialNumbers(scrapDetailsId);
+        }
     }
 }

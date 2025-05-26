@@ -53,7 +53,6 @@ const MyApproveTab: React.FC = () => {
   };
 
   const handleExportToExcelSingle = (id: string, no: string): void => {
-    debugger;
     setLoading(true);
     useGetExportToExcelSingleMutation
       .mutateAsync(id)

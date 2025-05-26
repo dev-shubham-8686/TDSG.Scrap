@@ -60,6 +60,7 @@ import {
   validateUploadFile,
 } from "../../common/helper";
 import { useActionScrapDataChangeTrigger } from "../../../api/command/actionScrapDataChangeTrigger";
+import useScrapMasterSelection from "../../../api/query/useGetScrapMasterSelection";
 
 const { Option } = Select;
 
@@ -72,15 +73,9 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   const location = useLocation();
   const webPartContext = React.useContext(WebPartContext);
   const user = React.useContext(UserContext);
-  const { isFromMyRequest, isApproverRequest, isFromAllRequest } =
-    location.state || {};
+  const { isApproverRequest, isFromAllRequest } = location.state || {};
 
-  console.log(
-    "FromTabState:::",
-    isFromMyRequest,
-    isApproverRequest,
-    isFromAllRequest
-  );
+  const { data: masters } = useScrapMasterSelection();
 
   const { id } = useParams<{ id: string }>(); // For update/view mode
   const isEditMode = Boolean(id); // Check if we're in edit mode
@@ -406,8 +401,6 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
     await form
       .validateFields()
       .then(() => {
-        console.log("done");
-
         const isReUseMaterialOn =
           form.getFieldValue("IsReUseMaterial") ?? false;
 
@@ -525,16 +518,6 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           ...existingReUseScrapDetailsRecords,
         ];
 
-        //apply validattion
-        const isValidSerial = validateScrapSerialDetails(
-          allScrapDetailsRecords,
-          deletedSerialNumList,
-          displayjsx.showErrorMsg
-        );
-        if (!isValidSerial) {
-          return false;
-        }
-
         const data = {
           ScrapId: id ? parseInt(id, 10) : 0,
           ScrapTicketNo: values.ScrapTicketNo,
@@ -572,6 +555,22 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           Category_Other: values.Category_Other,
           SubCategory_Other: values.SubCategory_Other,
         };
+
+        //apply validattion
+        const selectedMaterialType = masters?.MaterialTypeMasterSelView?.filter(
+          (c) => !c.IsDeleted || c.MaterialTypeId === values.MaterialTypeId
+        ).find((item) => item.MaterialTypeId === values.MaterialTypeId);
+
+        const materialTypeName = selectedMaterialType?.MaterialTypeName ?? null;
+        const isValidSerial = validateScrapSerialDetails(
+          materialTypeName,
+          allScrapDetailsRecords,
+          deletedSerialNumList,
+          displayjsx.showErrorMsg
+        );
+        if (!isValidSerial) {
+          return false;
+        }
 
         useScrapMasterAddOrUpdateMutation
           .mutateAsync(data)
@@ -666,14 +665,13 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
           setLoading(true);
 
           // Check and create folder if necessary
-          const isValidFolder = await checkAndCreateFolder(
+          await checkAndCreateFolder(
             webPartContext,
             DOCUMENT_LIBRARIES.Scrap_Doc_Dir,
             folderName,
             DOCUMENT_LIBRARIES.Scrap_MasterAttchment
           );
 
-          console.log(isValidFolder);
           // Upload the file
           await uploadFile(
             webPartContext,
@@ -726,14 +724,13 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
         try {
           setLoading(true);
           // Check and create folder if necessary
-          const isValidFolder = await checkAndCreateFolder(
+          await checkAndCreateFolder(
             webPartContext,
             DOCUMENT_LIBRARIES.Scrap_Doc_Dir,
             folderName,
             DOCUMENT_LIBRARIES.Scrap_MasterAttchment
           );
 
-          console.log(isValidFolder);
           // Upload the file
           await uploadFile(
             webPartContext,
@@ -1343,6 +1340,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
             Submit
           </Button>,
         ]}
+        maskClosable={false}
       >
         {/* Plant Code Selection */}
         <div>

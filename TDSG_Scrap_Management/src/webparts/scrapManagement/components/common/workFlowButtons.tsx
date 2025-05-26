@@ -37,7 +37,7 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
   onDelegate,
   isFromAllRequest,
   IsReadAttachedDoc,
-  onReject
+  onReject,
 }) => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -141,8 +141,8 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
         await onPullBack(comment);
       } else if (actionType === "delegate") {
         await onDelegate(selectedOwner?.toString() ?? "", comment);
-      }else if (actionType === "reject") {
-        await  onReject(comment);
+      } else if (actionType === "reject") {
+        await onReject(comment);
       }
     } catch (errorInfo) {
       console.log("Validation Failed:", errorInfo); // Handle validation failure
@@ -291,43 +291,47 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
         confirmLoading={loading}
         okText={getOkText()} // Dynamic okText based on action type
         cancelText="Cancel"
+        maskClosable={false}
       >
         <Form form={form} layout="vertical">
           {empVisibale && (
             <Form.Item
-            label="Select Delegate User"
-            rules={[{ required: true, message: "Please select an option!" }]}
-          >
-            <Select
-              placeholder="Search by Name, Email, or Employee Code"
-              value={selectedOwner}
-              onChange={(value: number) => setSelectedOwner(value)}
-              showSearch
-              filterOption={(input, option: any) => {
-                const searchText = input.toLowerCase();
-                return (
-                  option?.["data-empname"]?.toLowerCase().includes(searchText) ||
-                  option?.["data-empemail"]?.toLowerCase().includes(searchText) ||
-                  option?.["data-empcode"]?.toLowerCase().includes(searchText)
-                );
-              }}
-              optionFilterProp="children"
-              style={{ width: "100%" }}
+              label="Select Delegate User"
+              rules={[{ required: true, message: "Please select an option!" }]}
             >
-              {empData.map((emp) => (
-                <Option
-                  key={emp.EmployeeID}
-                  value={emp.EmployeeID}
-                  data-empname={emp.EmployeeName}
-                  data-empemail={emp.Email}
-                  data-empcode={emp.EmployeeCode}
-                >
-                  {`${emp.EmployeeName} (${emp.Email})`}
-                </Option>
-              ))}
-            </Select>
-          </Form.Item>
-          
+              <Select
+                placeholder="Search by Name, Email, or Employee Code"
+                value={selectedOwner}
+                onChange={(value: number) => setSelectedOwner(value)}
+                showSearch
+                filterOption={(input, option: any) => {
+                  const searchText = input.toLowerCase();
+                  return (
+                    option?.["data-empname"]
+                      ?.toLowerCase()
+                      .includes(searchText) ||
+                    option?.["data-empemail"]
+                      ?.toLowerCase()
+                      .includes(searchText) ||
+                    option?.["data-empcode"]?.toLowerCase().includes(searchText)
+                  );
+                }}
+                optionFilterProp="children"
+                style={{ width: "100%" }}
+              >
+                {empData.map((emp) => (
+                  <Option
+                    key={emp.EmployeeID}
+                    value={emp.EmployeeID}
+                    data-empname={emp.EmployeeName}
+                    data-empemail={emp.Email}
+                    data-empcode={emp.EmployeeCode}
+                  >
+                    {`${emp.EmployeeName} (${emp.Email})`}
+                  </Option>
+                ))}
+              </Select>
+            </Form.Item>
           )}
           {/* Checkbox for document confirmation */}
 

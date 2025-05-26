@@ -802,6 +802,28 @@ namespace TDSGScrapManagementServices.Controllers
             }
         }
 
+        [HttpGet("DownloadSerialNumbers")]
+        public async Task<IActionResult> DownloadSerialNumbers(int scrapDetailsId)
+        {
+            try
+            {
+                var response = new ResponseModel();
+
+                var action = await _scrapMasterService.DownloadSerialNumbers(scrapDetailsId);
+
+                response.Data = action;
+
+                response.Message = ApiMessages.FetchSuccess;
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                SaveException(ex, "DownloadSerialNumbers");
+                return BadRequest(ResponseModel.ErrorResponse(ex.Message));
+            }
+        }
+
         [HttpPost("ExportToExcelOnScrapSelection")]
         public async Task<IActionResult> ExportToExcelOnScrapSelection(GenerateScrapExcelAdd generateScrapExcelAdd)
         {

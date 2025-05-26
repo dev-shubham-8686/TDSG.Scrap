@@ -12,78 +12,80 @@ namespace TDSGScrapManagement.Data.IRepositories
 {
     public interface IScrapMasterRepository
     {
-       Task<string> GetScrapMasterListByUser(int createdBy, int skip, int take, string order, string orderBy, string searchColumn, string searchValue, string divisionID, string departmentID);
+        Task<string> GetScrapMasterListByUser(int createdBy, int skip, int take, string order, string orderBy, string searchColumn, string searchValue, string divisionID, string departmentID);
 
-       Task<string> GetScrapMasterList(int createdBy, int skip, int take, string order, string orderBy, string searchColumn, string searchValue, string divisionID, string departmentID);
+        Task<string> GetScrapMasterList(int createdBy, int skip, int take, string order, string orderBy, string searchColumn, string searchValue, string divisionID, string departmentID);
 
-       Task<string> GetScrapMasterApproverList(int employeeId, int skip, int take, string order, string orderBy, string searchColumn, string searchValue, string divisionID, string departmentID);
-       
-       Task<ScrapMasterViewModel> GetScrapMasterById(int ScrapId);
+        Task<string> GetScrapMasterApproverList(int employeeId, int skip, int take, string order, string orderBy, string searchColumn, string searchValue, string divisionID, string departmentID);
 
-       Task<ScrapMasterAddOrUpdateDto> ScrapMasterAddOrUpdate(ScrapMasterAddOrUpdateDto scrapMasterAddOrUpdateDto);
+        Task<ScrapMasterViewModel> GetScrapMasterById(int ScrapId);
 
-       Task<bool> ScrapMasterDelete(int ScrapId);
+        Task<ScrapMasterAddOrUpdateDto> ScrapMasterAddOrUpdate(ScrapMasterAddOrUpdateDto scrapMasterAddOrUpdateDto);
 
-       Task<GetScrapMasterSelectionViewModel> GetScrapMasterSelection();
+        Task<bool> ScrapMasterDelete(int ScrapId);
 
-       Task<bool> AddScrapMasterAttchment(ScrapMasterAttachmentAdd scrapMasterAttachmentAdd, int UserId);
+        Task<GetScrapMasterSelectionViewModel> GetScrapMasterSelection();
 
-       Task<bool> DeleteScrapMasterAttchment(int ScrapAttachmentId);
+        Task<bool> AddScrapMasterAttchment(ScrapMasterAttachmentAdd scrapMasterAttachmentAdd, int UserId);
 
-       Task<bool> DeleteScrapDetails(int ScrapDetailsId);
+        Task<bool> DeleteScrapMasterAttchment(int ScrapAttachmentId);
 
-       Task<bool> DeleteReUseScrapDetails(int ReUseScrapDetailsId);
+        Task<bool> DeleteScrapDetails(int ScrapDetailsId);
 
-       Task<bool> DeleteScrapSerialAttchment(int ScrapDetailsAttachmentId);
+        Task<bool> DeleteReUseScrapDetails(int ReUseScrapDetailsId);
 
-       Task<List<ScrapMasterDetailsAttachmentView>> AddScrapSerialAttchment(ScrapMasterDetailsAttachmentAdd scrapMasterDetailsAttachmentAdd, int UserId);
+        Task<bool> DeleteScrapSerialAttchment(int ScrapDetailsAttachmentId);
 
-       Task<List<SerialNumByScrapDetailsIdView>> GetSerialNumByScrapDetailsId(int ScrapDetailsId);
+        Task<List<ScrapMasterDetailsAttachmentView>> AddScrapSerialAttchment(ScrapMasterDetailsAttachmentAdd scrapMasterDetailsAttachmentAdd, int UserId);
 
-       Task<List<DivisionViewDto>> GetDivision();
+        Task<List<SerialNumByScrapDetailsIdView>> GetSerialNumByScrapDetailsId(int ScrapDetailsId);
 
-       Task<List<DepartmentViewDto>> GetDepartment();
+        Task<List<DivisionViewDto>> GetDivision();
 
-       Task<bool> UpdateApproveAskToAmend(int workflowId, int userId, ApprovalStatus type, string comment, int scrapId, bool? isSapReversal);
+        Task<List<DepartmentViewDto>> GetDepartment();
 
-       Task<bool> UpdateApproveAskToAmendv2(int workflowId, int userId, ApprovalStatus type, string comment, int scrapId, bool? isSapReversal);
+        Task<bool> UpdateApproveAskToAmend(int workflowId, int userId, ApprovalStatus type, string comment, int scrapId, bool? isSapReversal);
 
-       Task<bool> PullBackRequest(int scrapId, int userId, string comments);
+        Task<bool> UpdateApproveAskToAmendv2(int workflowId, int userId, ApprovalStatus type, string comment, int scrapId, bool? isSapReversal);
 
-       Task<List<ScrapWorkFlowDetailsViewModel>> GetScrapWorkFlowData(int scrapId);
+        Task<bool> PullBackRequest(int scrapId, int userId, string comments);
 
-       Task<ScrapCurrentApproverViewModel> GetCurrentApproverTask(int scrapId, int userId);
+        Task<List<ScrapWorkFlowDetailsViewModel>> GetScrapWorkFlowData(int scrapId);
 
-       List<ScrapHistroyDataViewModel> GetScrapHistroyData(int scrapId);
+        Task<ScrapCurrentApproverViewModel> GetCurrentApproverTask(int scrapId, int userId);
 
-       List<WorkflowPlQcNaSelViewModel> WorkflowPlQcNaSelection();
+        List<ScrapHistroyDataViewModel> GetScrapHistroyData(int scrapId);
 
-       IQueryable<EmployeeMasterView> GetAllEmployee();
+        List<WorkflowPlQcNaSelViewModel> WorkflowPlQcNaSelection();
 
-       Task<bool> IgSaveOrSubmitAction(IgActionDto IgAction);
+        IQueryable<EmployeeMasterView> GetAllEmployee();
 
-       Task<bool> InsertDelegate(ScrapDelegateUser delegateUser);
+        Task<bool> IgSaveOrSubmitAction(IgActionDto IgAction);
 
-       QcMemberMasterViewModel GetQcMembers();
+        Task<bool> InsertDelegate(ScrapDelegateUser delegateUser);
 
-       Task<string> ExportToExcelSingle(int scrapId);
+        QcMemberMasterViewModel GetQcMembers();
 
-       Task<string> ExportToExcelWithDateRange(DateTime fromDate, DateTime toDate, int employeeId, int type);
+        Task<string> ExportToExcelSingle(int scrapId);
 
-       Task<string> ExportToPdf(int scrapId);
+        Task<string> ExportToExcelWithDateRange(DateTime fromDate, DateTime toDate, int employeeId, int type);
 
-       Task<bool> GenerateRingi(GenerateRingiAdd ringiAdd);
+        Task<string> ExportToPdf(int scrapId);
 
-       Task<string> ExportExcelSerialSample();
+        Task<bool> GenerateRingi(GenerateRingiAdd ringiAdd);
 
-       Task<string> ExportToExcelOnScrapSelection(GenerateScrapExcelAdd generateScrapExcelAdd);
+        Task<string> ExportExcelSerialSample();
 
-       Task<List<SPP_Autocomplete_Material>> AutocompleteMaterial(string? materialCode, string? materialDescription, int? plantCodeId);
+        Task<string> ExportToExcelOnScrapSelection(GenerateScrapExcelAdd generateScrapExcelAdd);
 
-       Task<string> ExportToPdf_V2(int scrapId);
+        Task<List<SPP_Autocomplete_Material>> AutocompleteMaterial(string? materialCode, string? materialDescription, int? plantCodeId);
 
-       Task<ScrapDataChangeTriggerResDto> ScrapDataChangeTrigger(ScrapDataChangeTriggerReqDto scrapDataChangeTriggerReqDto);
+        Task<string> ExportToPdf_V2(int scrapId);
 
-       Task<int> GetInReviewCountAsync(int employeeId);
+        Task<ScrapDataChangeTriggerResDto> ScrapDataChangeTrigger(ScrapDataChangeTriggerReqDto scrapDataChangeTriggerReqDto);
+
+        Task<int> GetInReviewCountAsync(int employeeId);
+
+        Task<string> DownloadSerialNumbers(int scrapDetailsId);
     }
 }

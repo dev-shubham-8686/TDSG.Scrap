@@ -36,7 +36,9 @@ export const API_URL = {
   ExportToExcelSingle: "/api/ScrapMaster/ExportToExcelSingle",
   ExportToPdf: "/api/ScrapMaster/ExportToPdf",
   ExportExcelSerialSample: "api/ScrapMaster/ExportExcelSerialSample",
-  ExportToExcelOnScrapSelection: "api/ScrapMaster/ExportToExcelOnScrapSelection",
+  DownloadSerialNumbers: "/api/ScrapMaster/DownloadSerialNumbers",
+  ExportToExcelOnScrapSelection:
+    "api/ScrapMaster/ExportToExcelOnScrapSelection",
   AutocompleteMaterial: "api/ScrapMaster/AutocompleteMaterial",
-  GetInReviewCountAsync: "api/ScrapMaster/GetInReviewCountAsync"
+  GetInReviewCountAsync: "api/ScrapMaster/GetInReviewCountAsync",
 };
