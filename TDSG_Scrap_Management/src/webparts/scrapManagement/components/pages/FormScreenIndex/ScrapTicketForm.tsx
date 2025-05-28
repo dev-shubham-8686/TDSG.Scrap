@@ -1777,7 +1777,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                   name="IsQcApproval"
                   valuePropName="checked"
                 >
-                  <Switch disabled={isViewMode} />
+                  <Switch disabled={isViewMode || underAmmendment} />
                 </Form.Item>
               </Col>
               <Col span={8}>

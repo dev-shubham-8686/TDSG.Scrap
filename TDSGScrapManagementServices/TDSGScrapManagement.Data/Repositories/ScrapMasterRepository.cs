@@ -337,7 +337,7 @@ namespace TDSGScrapManagement.Data.Repositories
                             // Validate total serials count matches quantity
                             if ((materialTypeName.ToLower() != "rm") && totalSerialsCount != quantity)
                             {
-                                return $"Serial number count ({totalSerialsCount}) does not match quantity ({quantity}) for '{description}'.";
+                                return $"Serial number count : {totalSerialsCount} does not match quantity : {quantity} for '{description}'.";
                             }
                         }
                     }
@@ -511,7 +511,7 @@ namespace TDSGScrapManagement.Data.Repositories
                             // Validate total serials count matches quantity
                             if ((materialTypeName.ToLower() != "rm") && totalSerialsCount != quantity)
                             {
-                                return $"Serial number count ({totalSerialsCount}) does not match quantity ({quantity}) for '{description}'.";
+                                return $"Serial number count : {totalSerialsCount} does not match quantity : {quantity} for '{description}'.";
                             }
                         }
                     }

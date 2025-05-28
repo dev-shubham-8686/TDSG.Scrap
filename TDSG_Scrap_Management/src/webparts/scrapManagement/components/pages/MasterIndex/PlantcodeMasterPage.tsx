@@ -97,8 +97,8 @@ const PlantcodeMasterPage: React.FC = () => {
             IsActive: values.IsActive,
             PlantCodeMasterAddDto: {
               PlantCodeId: editingItem.PlantCodeId,
-              PlantCodeName: values.PlantCodeName,
-              PlantCode: values.PlantCode,
+              PlantCodeName: values.PlantCodeName?.trim(),
+              PlantCode: values.PlantCode?.trim(),
             },
           },
         })
@@ -128,8 +128,8 @@ const PlantcodeMasterPage: React.FC = () => {
             IsActive: values.IsActive,
             PlantCodeMasterAddDto: {
               PlantCodeId: 0,
-              PlantCodeName: values.PlantCodeName,
-              PlantCode: values.PlantCode,
+              PlantCodeName: values.PlantCodeName?.trim(),
+              PlantCode: values.PlantCode?.trim(),
             },
           },
         })

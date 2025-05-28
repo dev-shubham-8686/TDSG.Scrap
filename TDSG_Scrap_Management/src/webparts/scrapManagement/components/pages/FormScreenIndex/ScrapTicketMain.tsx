@@ -1362,10 +1362,10 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
 
         {/* Employee Selection - Disabled if "NA" is selected */}
         <div style={{ marginTop: "15px" }}>
-          <label>Employee</label>
+          <label>QC Member</label>
           <Select
             style={{ width: "100%" }}
-            placeholder="Select an Employee"
+            placeholder="Select QC Member"
             value={selectedEmployee}
             onChange={handleEmployeeSelect}
             disabled={selectedPlant === -1}

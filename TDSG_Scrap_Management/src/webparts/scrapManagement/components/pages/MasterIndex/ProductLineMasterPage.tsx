@@ -97,8 +97,8 @@ const ProductLineMasterPage: React.FC = () => {
             IsActive: values.IsActive,
             ProductLineMasterAddDto: {
               ProductLineId: editingItem.ProductLineId,
-              ProductLineName: values.ProductLineName,
-              ProductLineCode: values.ProductLineCode,
+              ProductLineName: values.ProductLineName?.trim(),
+              ProductLineCode: values.ProductLineCode?.trim(),
             },
           },
         })
@@ -128,8 +128,8 @@ const ProductLineMasterPage: React.FC = () => {
             IsActive: values.IsActive,
             ProductLineMasterAddDto: {
               ProductLineId: 0,
-              ProductLineName: values.ProductLineName,
-              ProductLineCode: values.ProductLineCode,
+              ProductLineName: values.ProductLineName?.trim(),
+              ProductLineCode: values.ProductLineCode?.trim(),
             },
           },
         })

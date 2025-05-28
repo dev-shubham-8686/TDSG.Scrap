@@ -494,7 +494,10 @@ const Table: React.FC<ITable> = ({
               <Select
                 defaultValue={pageSize}
                 value={pageSize}
-                onChange={(value) => setPageSize(value)}
+                onChange={(value) => {
+                  setPageSize(value);
+                  setCurrentPage(1);
+                }}
                 options={pageSizeOptions}
               />
             </div>

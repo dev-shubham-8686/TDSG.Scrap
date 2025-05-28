@@ -94,7 +94,7 @@ const CategoryMasterPage: React.FC = () => {
             IsActive: values.IsActive,
             CategoryMasterAddDto: {
               CategoryId: editingItem.CategoryId,
-              CategoryName: values.CategoryName,
+              CategoryName: values.CategoryName?.trim(),
             },
           },
         })
@@ -124,7 +124,7 @@ const CategoryMasterPage: React.FC = () => {
             IsActive: values.IsActive,
             CategoryMasterAddDto: {
               CategoryId: 0,
-              CategoryName: values.CategoryName,
+              CategoryName: values.CategoryName?.trim(),
             },
           },
         })

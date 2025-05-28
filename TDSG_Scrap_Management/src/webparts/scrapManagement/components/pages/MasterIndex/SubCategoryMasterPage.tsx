@@ -118,7 +118,7 @@ const SubCategoryMasterPage: React.FC = () => {
             SubCategoryMasterAddDto: {
               SubCategoryId: editingItem.SubCategoryId,
               CategoryId: values.CategoryId,
-              SubCategoryName: values.SubCategoryName,
+              SubCategoryName: values.SubCategoryName?.trim(),
             },
           },
         })
@@ -149,7 +149,7 @@ const SubCategoryMasterPage: React.FC = () => {
             SubCategoryMasterAddDto: {
               SubCategoryId: 0,
               CategoryId: values.CategoryId,
-              SubCategoryName: values.SubCategoryName,
+              SubCategoryName: values.SubCategoryName?.trim(),
             },
           },
         })

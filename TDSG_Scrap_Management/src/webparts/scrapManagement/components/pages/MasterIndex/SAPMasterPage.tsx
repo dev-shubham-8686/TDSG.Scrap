@@ -105,7 +105,7 @@ const SAPMasterPage: React.FC = () => {
             IsActive: values.IsActive,
             SAPMasterAddDto: {
               SAPId: editingItem.SAPId,
-              SAPName: values.SAPName,
+              SAPName: values.SAPName?.trim(),
             },
           },
         })
@@ -135,7 +135,7 @@ const SAPMasterPage: React.FC = () => {
             IsActive: values.IsActive,
             SAPMasterAddDto: {
               SAPId: 0,
-              SAPName: values.SAPName,
+              SAPName: values.SAPName?.trim(),
             },
           },
         })

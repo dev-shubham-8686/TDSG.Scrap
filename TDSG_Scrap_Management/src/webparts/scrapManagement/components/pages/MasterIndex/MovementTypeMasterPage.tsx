@@ -96,7 +96,7 @@ const MovementTypeMasterPage: React.FC = () => {
             IsActive: values.IsActive,
             MovementTypeMasterAddDto: {
               MovementTypeId: editingItem.MovementTypeId,
-              MovementTypeName: values.MovementTypeName,
+              MovementTypeName: values.MovementTypeName?.trim(),
             },
           },
         })
@@ -126,7 +126,7 @@ const MovementTypeMasterPage: React.FC = () => {
             IsActive: values.IsActive,
             MovementTypeMasterAddDto: {
               MovementTypeId: 0,
-              MovementTypeName: values.MovementTypeName,
+              MovementTypeName: values.MovementTypeName?.trim(),
             },
           },
         })

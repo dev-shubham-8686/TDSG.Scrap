@@ -96,7 +96,7 @@ const UOMMasterPage: React.FC = () => {
             IsActive: values.IsActive,
             UOMMasterAddDto: {
               UOMId: editingItem.UOMId,
-              UOMName: values.UOMName,
+              UOMName: values.UOMName?.trim(),
             },
           },
         })
@@ -126,7 +126,7 @@ const UOMMasterPage: React.FC = () => {
             IsActive: values.IsActive,
             UOMMasterAddDto: {
               UOMId: 0,
-              UOMName: values.UOMName,
+              UOMName: values.UOMName?.trim(),
             },
           },
         })

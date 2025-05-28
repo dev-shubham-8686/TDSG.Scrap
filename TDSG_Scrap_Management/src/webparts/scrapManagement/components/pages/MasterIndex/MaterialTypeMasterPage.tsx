@@ -96,7 +96,7 @@ const MaterialTypeMasterPage: React.FC = () => {
             IsActive: values.IsActive,
             MaterialTypeMasterAddDto: {
               MaterialTypeId: editingItem.MaterialTypeId,
-              MaterialTypeName: values.MaterialTypeName,
+              MaterialTypeName: values.MaterialTypeName?.trim(),
             },
           },
         })
@@ -126,7 +126,7 @@ const MaterialTypeMasterPage: React.FC = () => {
             IsActive: values.IsActive,
             MaterialTypeMasterAddDto: {
               MaterialTypeId: 0,
-              MaterialTypeName: values.MaterialTypeName,
+              MaterialTypeName: values.MaterialTypeName?.trim(),
             },
           },
         })
