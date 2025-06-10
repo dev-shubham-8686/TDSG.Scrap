@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Form,
   Input,
@@ -57,6 +57,7 @@ import { useExportExcelSerialSample } from "../../../api/query/getExportExcelSer
 import { useGetAutocompleteMaterial } from "../../../api/query/getAutocompleteMaterial";
 import DeleteModal from "../../common/deleteModal";
 import { useDownloadSerialNumbers } from "../../../api/query/getDownloadSerialNumber";
+import { useWatch } from "antd/es/form/Form";
 
 interface IScrapTicketFormProps {
   form: FormInstance<any>;
@@ -91,6 +92,21 @@ interface IScrapTicketFormProps {
   underAmmendment?: boolean;
 }
 
+interface ProductLineMasterSelView {
+  ProductLineId: number;
+  ProductLineName?: string | null;
+  ProductLineCode?: string | null;
+  PlantCodeId?: number | null;
+  IsDeleted?: boolean | null;
+}
+
+interface SAPMasterSelView {
+  SAPId: number;
+  SAPName?: string | null;
+  PlantCodeId?: number | null;
+  IsDeleted?: boolean | null;
+}
+
 const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
   form,
   scrapDetails,
@@ -121,7 +137,9 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
 }) => {
   const { data: masters, isLoading: mastersIsLoading } =
     useScrapMasterSelection();
+  console.log(scrapDetails);
 
+  const plantCodeId = useWatch("PlantCodeId", form);
   const user = React.useContext(UserContext);
   const [loading, setLoading] = React.useState<boolean>(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -158,6 +176,13 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       c.MovementTypeId === selectedMovementTypeId &&
       c.MovementTypeName === "Asset (CWIP) Posting"
   );
+  const [filteredProductLines, setFilteredProductLines] = useState<
+    ProductLineMasterSelView[]
+  >([]);
+
+  const [filteredSAPArea, setfilteredSAPArea] = useState<SAPMasterSelView[]>(
+    []
+  );
 
   React.useEffect(() => {
     // Ensure the state updates when form data is set
@@ -183,6 +208,42 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     form.getFieldValue("CategoryId"),
     form.getFieldValue("SubCategoryId"),
   ]); // Depend directly on the form field
+
+  const prevPlantCodeId = useRef<number | null>(null);
+
+  useEffect(() => {
+    const filtered = masters?.ProductLineMasterSelView.filter(
+      (p) => p.PlantCodeId === plantCodeId
+    );
+    setFilteredProductLines(filtered || []);
+
+    const filteredSAP = masters?.SAPMasterSelView.filter(
+      (p) => p.PlantCodeId === plantCodeId
+    );
+    setfilteredSAPArea(filteredSAP || []);
+
+    const isPlantChanged = prevPlantCodeId.current !== plantCodeId;
+
+    if (isPlantChanged && !isEditMode) {
+      form.setFieldsValue({
+        ProductionLineId: null,
+      });
+    }
+
+    if (isPlantChanged) {
+      setScrapDetails((prev: any) =>
+        prev.map((item: any) => ({
+          ...item,
+          SAPAreaId: null,
+          MaterialCode: null,
+          Description: null,
+        }))
+      );
+    }
+
+    // Update previous value
+    prevPlantCodeId.current = plantCodeId;
+  }, [plantCodeId, masters, isEditMode]);
 
   const materialTypeId = Form.useWatch("MaterialTypeId", form);
 
@@ -311,7 +372,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       (item) => item.PlantCodeId === value
     );
     form.setFieldsValue({
-      PlantNameId: selectedPlant?.PlantCodeId || null, // Set corresponding PlantName
+      PlantNameId: selectedPlant?.PlantCodeId || null,
     });
   };
 
@@ -333,6 +394,19 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       form.setFieldsValue({ Category_Other: null }); // Reset field if not "Other"
       form.setFieldsValue({ SubCategory_Other: null });
     }
+  };
+
+  const handleProductionLineChange = (value: number) => {
+    const selectedLine = masters?.ProductLineMasterSelView.find(
+      (item) => item.ProductLineId === value
+    );
+
+    const plantId = selectedLine?.PlantCodeId;
+
+    form.setFieldsValue({
+      PlantCodeId: plantId || null,
+      PlantNameId: plantId || null,
+    });
   };
 
   //#endregion
@@ -1060,17 +1134,17 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           }
           disabled={isViewMode || (underAmmendment && !IsSapReversal)}
         >
-          {masters?.SAPMasterSelView.filter(
-            (c) => !c.IsDeleted || c.SAPId === SAPAreaId
-          ).map((item) => (
-            <Option
-              key={item.SAPId}
-              value={item.SAPId}
-              disabled={item.IsDeleted === true}
-            >
-              {item.SAPName}
-            </Option>
-          ))}
+          {filteredSAPArea
+            .filter((c) => !c.IsDeleted || c.SAPId === SAPAreaId)
+            .map((item) => (
+              <Option
+                key={item.SAPId}
+                value={item.SAPId}
+                disabled={item.IsDeleted === true}
+              >
+                {item.SAPName}
+              </Option>
+            ))}
         </Select>
       ),
     },
@@ -1657,16 +1731,19 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 disabled={isViewMode || isEditMode}
                 showSearch
                 optionFilterProp="children"
+                onChange={handleProductionLineChange}
               >
-                {masters?.ProductLineMasterSelView.filter(
-                  (c) =>
-                    !c.IsDeleted ||
-                    c.ProductLineId == existingScrapMaster?.ProductionLineId
-                ).map((item) => (
-                  <Option key={item.ProductLineId} value={item.ProductLineId}>
-                    {item.ProductLineName}
-                  </Option>
-                ))}
+                {filteredProductLines
+                  .filter(
+                    (c) =>
+                      !c.IsDeleted ||
+                      c.ProductLineId === form.getFieldValue("ProductionLineId")
+                  )
+                  .map((item) => (
+                    <Option key={item.ProductLineId} value={item.ProductLineId}>
+                      {item.ProductLineName}
+                    </Option>
+                  ))}
               </Select>
             </Form.Item>
           </Col>
@@ -1883,14 +1960,18 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
               <Col style={{ display: "flex", gap: "8px" }}>
                 <Input
                   type="number"
+                  min={1}
                   max={10}
                   onChange={(e) => {
-                    const value = Number(e.target.value);
-                    if (value > 10) {
-                      setNumRows(10);
-                    } else {
-                      setNumRows(value);
+                    let value = Number(e.target.value);
+
+                    if (isNaN(value) || value < 1) {
+                      value = 1;
+                    } else if (value > 10) {
+                      value = 10;
                     }
+
+                    setNumRows(value);
                   }}
                   value={numRows === 0 ? "" : numRows}
                   placeholder="Number of Rows"

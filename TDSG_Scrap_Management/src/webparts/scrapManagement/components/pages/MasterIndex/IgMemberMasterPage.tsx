@@ -268,10 +268,10 @@ const IgMemberMasterPage: React.FC = () => {
             <Modal
               title={
                 isViewMode
-                  ? "View Item"
+                  ? "View IG Member"
                   : editingItem
-                  ? "Edit Item"
-                  : "Add Item"
+                  ? "Edit IG Member"
+                  : "Add IG Member"
               }
               open={modalVisible}
               onCancel={() => setModalVisible(false)}

@@ -442,7 +442,11 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
             SerialNumMasterAdds:
               serialNumList
                 .filter(
-                  (x) => x.IsNew && x.ScrapDetailsId == row.ScrapDetailsId
+                  (x) =>
+                    x.IsNew &&
+                    x.ScrapDetailsId == row.ScrapDetailsId &&
+                    x?.SerialNumText?.trim() !== "" &&
+                    x?.SerialNumText !== null
                 )
                 .map((x) => ({
                   SerialNumId: 0,
@@ -470,7 +474,12 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
                 : [],
             SerialNumMasterAdds:
               serialNumList
-                .filter((x) => x.ScrapDetailsId == row.ScrapDetailsId)
+                .filter(
+                  (x) =>
+                    x.ScrapDetailsId == row.ScrapDetailsId &&
+                    x?.SerialNumText?.trim() !== "" &&
+                    x?.SerialNumText !== null
+                )
                 .map((x) => ({
                   SerialNumId: x.IsNew ? 0 : x.SerialNumId,
                   ScrapDetailsId: x.ScrapDetailsId,
@@ -604,6 +613,13 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
             if (isSaveClick == true) {
               void displayjsx.showSuccess(
                 "Scrap Ticket form saved successfully."
+              );
+            } else if (
+              isSaveClick == false &&
+              submitFormState.IsAmendReSubmitTask
+            ) {
+              void displayjsx.showSuccess(
+                "Scrap Ticket form Resubmitted successfully."
               );
             } else if (isSaveClick == false) {
               void displayjsx.showSuccess(
@@ -793,6 +809,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
         .then((data) => {
           setLoading(false);
           const returnValue = data.Data;
+
           setExistingScrapMaster(returnValue);
           if (returnValue.IsSubmit) {
             setsubmitted(true);
@@ -958,7 +975,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       .then((c) => {
         setLoading(false);
         void displayjsx.showSuccess(
-          "Scrap Ticket has been requested to amend."
+          "Scrap ticket has been successfully sent for Amendment."
         );
         navigateBasedOnRequest(navigate, isFromAllRequest, isApproverRequest);
       })
@@ -977,7 +994,9 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       .mutateAsync(data)
       .then((c) => {
         setLoading(false);
-        void displayjsx.showSuccess("Scrap Ticket has been pulled back.");
+        void displayjsx.showSuccess(
+          "Scrap Ticket has been successfully Pulled Back."
+        );
         navigateBasedOnRequest(navigate, isFromAllRequest, isApproverRequest);
       })
       .catch((c) => {
@@ -1249,7 +1268,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   // Confirm Modal Selection
   const handleModalOk = () => {
     if (selectedPlant !== -1 && !selectedEmployee) {
-      void displayjsx.showErrorMsg("Employee selection is required!");
+      void displayjsx.showErrorMsg("Please Select QC Member!");
       return;
     }
 

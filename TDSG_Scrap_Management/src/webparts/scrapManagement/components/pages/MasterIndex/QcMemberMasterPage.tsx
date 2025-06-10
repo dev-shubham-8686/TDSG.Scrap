@@ -298,10 +298,10 @@ const QcMemberMasterPage: React.FC = () => {
             <Modal
               title={
                 isViewMode
-                  ? "View Item"
+                  ? "View QC Member"
                   : editingItem
-                  ? "Edit Item"
-                  : "Add Item"
+                  ? "Edit QC Member"
+                  : "Add QC Member"
               }
               open={modalVisible}
               onCancel={() => setModalVisible(false)}

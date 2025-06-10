@@ -308,10 +308,10 @@ const PlantcodeMasterPage: React.FC = () => {
             <Modal
               title={
                 isViewMode
-                  ? "View Item"
+                  ? "View PlantCode"
                   : editingItem
-                  ? "Edit Item"
-                  : "Add Item"
+                  ? "Edit PlantCode"
+                  : "Add PlantCode"
               }
               open={modalVisible}
               onCancel={() => setModalVisible(false)}

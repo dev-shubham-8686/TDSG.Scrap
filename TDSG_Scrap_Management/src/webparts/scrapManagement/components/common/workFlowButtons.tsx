@@ -223,17 +223,18 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
           >
             Ask to Amend
           </Button>
-
-          <Button
-            color="primary"
-            variant="solid"
-            onClick={() => {
-              isFormModified && handleClick("reject");
-            }}
-            style={{ marginRight: "10px" }}
-          >
-            Reject
-          </Button>
+          {user?.isFromIGTeam && (
+            <Button
+              color="primary"
+              variant="solid"
+              onClick={() => {
+                isFormModified && handleClick("reject");
+              }}
+              style={{ marginRight: "10px" }}
+            >
+              Reject
+            </Button>
+          )}
         </>
       ) : null}
 

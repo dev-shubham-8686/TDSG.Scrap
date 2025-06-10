@@ -297,11 +297,7 @@ const UOMMasterPage: React.FC = () => {
             />
             <Modal
               title={
-                isViewMode
-                  ? "View Item"
-                  : editingItem
-                  ? "Edit Item"
-                  : "Add Item"
+                isViewMode ? "View UOM" : editingItem ? "Edit UOM" : "Add UOM"
               }
               open={modalVisible}
               onCancel={() => setModalVisible(false)}

@@ -296,10 +296,10 @@ const CategoryMasterPage: React.FC = () => {
             <Modal
               title={
                 isViewMode
-                  ? "View Item"
+                  ? "View Category"
                   : editingItem
-                  ? "Edit Item"
-                  : "Add Item"
+                  ? "Edit Category"
+                  : "Add Category"
               }
               open={modalVisible}
               onCancel={() => setModalVisible(false)}

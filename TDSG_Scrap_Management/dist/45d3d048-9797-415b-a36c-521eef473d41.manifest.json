@@ -38,7 +38,7 @@
     "scriptResources": {
       "scrap-management-web-part": {
         "type": "path",
-        "path": "scrap-management-web-part.js"
+        "path": "scrap-management-web-part_f93960b71d69b8eadc90.js"
       },
       "react": {
         "type": "component",
@@ -67,7 +67,7 @@
       },
       "ScrapManagementWebPartStrings": {
         "type": "path",
-        "path": "ScrapManagementWebPartStrings_en-us.js"
+        "path": "ScrapManagementWebPartStrings_en-us_2851f8dbcb09aba9783c094a9b7e8754.js"
       },
       "@microsoft/sp-http": {
         "type": "component",

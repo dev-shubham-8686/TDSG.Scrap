@@ -16,6 +16,7 @@ interface IMaster {
   ProductLineId: number;
   ProductLineName?: string | null;
   ProductLineCode?: string | null;
+  PlantCodeId?: number | null;
   CreatedAt?: string | null;
   CreatedBy?: number | null;
   UpdatedBy?: number | null;
@@ -43,7 +44,7 @@ const ProductLineMasterPage: React.FC = () => {
   const [form] = Form.useForm();
   const user = React.useContext(UserContext);
   const [isViewMode, setIsViewMode] = useState<boolean>(false);
-
+  const [plantCodes, setPlantCodes] = useState([]);
   const mutation = useAddOrUpdateAppMaster();
   const mutationOfUseGetAppMaster = useGetAppMaster();
 
@@ -54,6 +55,17 @@ const ProductLineMasterPage: React.FC = () => {
       .then((response) => {
         setLoading(false);
         setData(response);
+      })
+      .catch(() => {
+        void displayjsx.showErrorMsg("Error fetching data");
+        setLoading(false);
+      });
+
+    mutationOfUseGetAppMaster
+      .mutateAsync("PlantCodeMaster")
+      .then((response) => {
+        setLoading(false);
+        setPlantCodes(response);
       })
       .catch(() => {
         void displayjsx.showErrorMsg("Error fetching data");
@@ -86,8 +98,6 @@ const ProductLineMasterPage: React.FC = () => {
 
   const handleSave = (values: IMaster) => {
     if (editingItem) {
-      // Update existing record
-
       mutation
         .mutateAsync({
           MasterName: "ProductLineMaster",
@@ -99,6 +109,7 @@ const ProductLineMasterPage: React.FC = () => {
               ProductLineId: editingItem.ProductLineId,
               ProductLineName: values.ProductLineName?.trim(),
               ProductLineCode: values.ProductLineCode?.trim(),
+              PlantCodeId: values.PlantCodeId,
             },
           },
         })
@@ -118,7 +129,6 @@ const ProductLineMasterPage: React.FC = () => {
           void displayjsx.showErrorMsg("Failed to update record");
         });
     } else {
-      // Create new record
       mutation
         .mutateAsync({
           MasterName: "ProductLineMaster",
@@ -130,6 +140,7 @@ const ProductLineMasterPage: React.FC = () => {
               ProductLineId: 0,
               ProductLineName: values.ProductLineName?.trim(),
               ProductLineCode: values.ProductLineCode?.trim(),
+              PlantCodeId: values.PlantCodeId,
             },
           },
         })
@@ -174,6 +185,13 @@ const ProductLineMasterPage: React.FC = () => {
       key: "ProductLineCode",
       sorter: (a: any, b: any) =>
         (a.ProductLineCode || "").localeCompare(b.ProductLineCode || ""),
+    },
+    {
+      title: "Plant Code",
+      dataIndex: "PlantCode",
+      key: "PlantCode",
+      sorter: (a: any, b: any) =>
+        (a.PlantCode || "").localeCompare(b.PlantCode || ""),
     },
     {
       title: "Is Active",
@@ -307,10 +325,10 @@ const ProductLineMasterPage: React.FC = () => {
             <Modal
               title={
                 isViewMode
-                  ? "View Item"
+                  ? "View ProductLine"
                   : editingItem
-                  ? "Edit Item"
-                  : "Add Item"
+                  ? "Edit ProductLine"
+                  : "Add ProductLine"
               }
               open={modalVisible}
               onCancel={() => setModalVisible(false)}
@@ -357,6 +375,24 @@ const ProductLineMasterPage: React.FC = () => {
                   ]}
                 >
                   <Input type="text" disabled={isViewMode} />
+                </Form.Item>
+                <Form.Item
+                  name="PlantCodeId"
+                  label="Plant Code"
+                  rules={[
+                    { required: true, message: "Please select a PlantCode" },
+                  ]}
+                >
+                  <Select
+                    placeholder="Select a PlantCode"
+                    disabled={isViewMode}
+                    showSearch
+                    optionFilterProp="label"
+                    options={plantCodes.map((sec: any) => ({
+                      label: sec.PlantCode,
+                      value: sec.PlantCodeId,
+                    }))}
+                  />
                 </Form.Item>
                 <div
                   style={{ display: "flex", alignItems: "center", gap: "16px" }}

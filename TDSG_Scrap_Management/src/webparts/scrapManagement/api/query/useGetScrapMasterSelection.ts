@@ -51,6 +51,7 @@ export interface ProductLineMasterSelView {
   ProductLineId: number;
   ProductLineName?: string | null;
   ProductLineCode?: string | null;
+  PlantCodeId?: number | null;
   IsDeleted?: boolean | null;
 }
 
@@ -63,6 +64,7 @@ export interface MovementTypeMasterSelView {
 export interface SAPMasterSelView {
   SAPId: number;
   SAPName?: string | null;
+  PlantCodeId?: number | null;
   IsDeleted?: boolean | null;
 }
 

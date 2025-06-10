@@ -42,7 +42,6 @@ const MaterialTypeMasterPage: React.FC = () => {
   const [form] = Form.useForm();
   const user = React.useContext(UserContext);
   const [isViewMode, setIsViewMode] = useState<boolean>(false);
-
   const mutation = useAddOrUpdateAppMaster();
   const mutationOfUseGetAppMaster = useGetAppMaster();
 
@@ -85,8 +84,6 @@ const MaterialTypeMasterPage: React.FC = () => {
 
   const handleSave = (values: IMaster) => {
     if (editingItem) {
-      // Update existing record
-
       mutation
         .mutateAsync({
           MasterName: "MaterialTypeMaster",
@@ -116,7 +113,6 @@ const MaterialTypeMasterPage: React.FC = () => {
           void displayjsx.showErrorMsg("Failed to update record");
         });
     } else {
-      // Create new record
       mutation
         .mutateAsync({
           MasterName: "MaterialTypeMaster",
@@ -298,10 +294,10 @@ const MaterialTypeMasterPage: React.FC = () => {
             <Modal
               title={
                 isViewMode
-                  ? "View Item"
+                  ? "View MaterialType"
                   : editingItem
-                  ? "Edit Item"
-                  : "Add Item"
+                  ? "Edit MaterialType"
+                  : "Add MaterialType"
               }
               open={modalVisible}
               onCancel={() => setModalVisible(false)}

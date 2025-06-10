@@ -298,10 +298,10 @@ const MovementTypeMasterPage: React.FC = () => {
             <Modal
               title={
                 isViewMode
-                  ? "View Item"
+                  ? "View MovementType"
                   : editingItem
-                  ? "Edit Item"
-                  : "Add Item"
+                  ? "Edit MovementType"
+                  : "Add MovementType"
               }
               open={modalVisible}
               onCancel={() => setModalVisible(false)}

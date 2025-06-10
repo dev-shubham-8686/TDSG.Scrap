@@ -1,14 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import {
-  Table,
-  Button,
-  Modal,
-  Form,
-  Input,
-  Checkbox,
-  Select,
-  //  Popconfirm
-} from "antd";
+import { Table, Button, Modal, Form, Input, Checkbox, Select } from "antd";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEdit, faEye } from "@fortawesome/free-solid-svg-icons";
 import { UserContext } from "../../../context/userContext";
@@ -24,6 +15,7 @@ import { DefaultOptionType } from "antd/es/select";
 interface IMaster {
   SAPId: number;
   SAPName?: string | null;
+  PlantCodeId?: number | null;
   CreatedAt?: string | null;
   CreatedBy?: number | null;
   UpdatedBy?: number | null;
@@ -51,7 +43,7 @@ const SAPMasterPage: React.FC = () => {
   const [form] = Form.useForm();
   const user = React.useContext(UserContext);
   const [isViewMode, setIsViewMode] = useState<boolean>(false);
-
+  const [plantCodes, setPlantCodes] = useState([]);
   const mutation = useAddOrUpdateAppMaster();
   const mutationOfUseGetAppMaster = useGetAppMaster();
 
@@ -62,6 +54,17 @@ const SAPMasterPage: React.FC = () => {
       .then((response) => {
         setLoading(false);
         setData(response);
+      })
+      .catch(() => {
+        void displayjsx.showErrorMsg("Error fetching data");
+        setLoading(false);
+      });
+
+    mutationOfUseGetAppMaster
+      .mutateAsync("PlantCodeMaster")
+      .then((response) => {
+        setLoading(false);
+        setPlantCodes(response);
       })
       .catch(() => {
         void displayjsx.showErrorMsg("Error fetching data");
@@ -94,8 +97,6 @@ const SAPMasterPage: React.FC = () => {
 
   const handleSave = (values: IMaster) => {
     if (editingItem) {
-      // Update existing record
-
       mutation
         .mutateAsync({
           MasterName: "SAPMaster",
@@ -106,6 +107,7 @@ const SAPMasterPage: React.FC = () => {
             SAPMasterAddDto: {
               SAPId: editingItem.SAPId,
               SAPName: values.SAPName?.trim(),
+              PlantCodeId: values.PlantCodeId,
             },
           },
         })
@@ -125,7 +127,6 @@ const SAPMasterPage: React.FC = () => {
           void displayjsx.showErrorMsg("Failed to update record");
         });
     } else {
-      // Create new record
       mutation
         .mutateAsync({
           MasterName: "SAPMaster",
@@ -136,6 +137,7 @@ const SAPMasterPage: React.FC = () => {
             SAPMasterAddDto: {
               SAPId: 0,
               SAPName: values.SAPName?.trim(),
+              PlantCodeId: values.PlantCodeId,
             },
           },
         })
@@ -174,6 +176,13 @@ const SAPMasterPage: React.FC = () => {
       key: "SAPName",
       sorter: (a: any, b: any) =>
         (a.SAPName || "").localeCompare(b.SAPName || ""),
+    },
+    {
+      title: "Plant Code",
+      dataIndex: "PlantCode",
+      key: "PlantCode",
+      sorter: (a: any, b: any) =>
+        (a.PlantCode || "").localeCompare(b.PlantCode || ""),
     },
     {
       title: "Is Active",
@@ -306,11 +315,7 @@ const SAPMasterPage: React.FC = () => {
             />
             <Modal
               title={
-                isViewMode
-                  ? "View Item"
-                  : editingItem
-                  ? "Edit Item"
-                  : "Add Item"
+                isViewMode ? "View SAP" : editingItem ? "Edit SAP" : "Add SAP"
               }
               open={modalVisible}
               onCancel={() => setModalVisible(false)}
@@ -340,6 +345,24 @@ const SAPMasterPage: React.FC = () => {
                     disabled={isViewMode}
                     maxLength={100}
                     showCount
+                  />
+                </Form.Item>
+                <Form.Item
+                  name="PlantCodeId"
+                  label="Plant Code"
+                  rules={[
+                    { required: true, message: "Please select a PlantCode" },
+                  ]}
+                >
+                  <Select
+                    placeholder="Select a PlantCode"
+                    disabled={isViewMode}
+                    showSearch
+                    optionFilterProp="label"
+                    options={plantCodes.map((sec: any) => ({
+                      label: sec.PlantCode,
+                      value: sec.PlantCodeId,
+                    }))}
                   />
                 </Form.Item>
                 <div

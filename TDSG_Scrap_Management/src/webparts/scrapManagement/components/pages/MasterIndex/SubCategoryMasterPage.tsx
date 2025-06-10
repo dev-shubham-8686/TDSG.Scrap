@@ -106,8 +106,6 @@ const SubCategoryMasterPage: React.FC = () => {
 
   const handleSave = (values: IMaster) => {
     if (editingItem) {
-      // Update existing record
-
       mutation
         .mutateAsync({
           MasterName: "SubCategoryMaster",
@@ -138,7 +136,6 @@ const SubCategoryMasterPage: React.FC = () => {
           void displayjsx.showErrorMsg("Failed to update record");
         });
     } else {
-      // Create new record
       mutation
         .mutateAsync({
           MasterName: "SubCategoryMaster",
@@ -328,10 +325,10 @@ const SubCategoryMasterPage: React.FC = () => {
             <Modal
               title={
                 isViewMode
-                  ? "View Item"
+                  ? "View SubCategory"
                   : editingItem
-                  ? "Edit Item"
-                  : "Add Item"
+                  ? "Edit SubCategory"
+                  : "Add SubCategory"
               }
               open={modalVisible}
               onCancel={() => setModalVisible(false)}

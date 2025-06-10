@@ -22,10 +22,11 @@ export const validateScrapDetails = (
     //if (!record.GlCode?.trim()) errorMessages.push("GL Code");
     if (!record.Memo?.trim()) errorMessages.push("Memo");
 
+    console.log(missingFields);
+
     if (errorMessages.length > 0) {
-      missingFields.push(
-        `${record.Description || "Row"}: ${errorMessages.join(", ")}`
-      );
+      missingFields.push(`${"Row"}: ${errorMessages.join(", ")}`);
+      console.log(missingFields);
     }
   });
 
@@ -64,9 +65,7 @@ export const validateReUseScrapDetails = (
     if (!record.Memo?.trim()) errorMessages.push("Memo");
 
     if (errorMessages.length > 0) {
-      missingFields.push(
-        `${record.Description || "Row"}: ${errorMessages.join(", ")}`
-      );
+      missingFields.push(`$"Row"}: ${errorMessages.join(", ")}`);
     }
   });
 
@@ -120,7 +119,10 @@ export const validateScrapSerialDetails = (
 
     // Case 2: Quantity and serial numbers do not match
     if (quantityCount > 0 && serialNumCount > 0) {
-      if (quantityCount !== serialNumCount) {
+      if (
+        materialType?.toLowerCase() !== "rm" &&
+        quantityCount !== serialNumCount
+      ) {
         showErrorMsg(
           `The quantity (${quantityCount}) for "${Description}" does not match the number of serial numbers provided (${serialNumCount}). Please adjust the quantity or update the serial numbers.`
         );
@@ -142,7 +144,10 @@ export const validateScrapSerialDetails = (
     }
 
     // Case 4: Valid case, but check for empty or duplicate serial numbers
-    if (quantityCount === serialNumCount) {
+    if (
+      materialType?.toLowerCase() !== "rm" &&
+      quantityCount === serialNumCount
+    ) {
       const chkSerialNum = x.SerialNumMasterAdds;
       if (chkSerialNum) {
         for (const obj of chkSerialNum) {
