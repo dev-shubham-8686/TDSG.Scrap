@@ -87,5 +87,7 @@ namespace TDSGScrapManagement.Data.IRepositories
         Task<int> GetInReviewCountAsync(int employeeId);
 
         Task<string> DownloadSerialNumbers(int scrapDetailsId);
+
+        Task<List<string>> GetPlantCodes();
     }
 }

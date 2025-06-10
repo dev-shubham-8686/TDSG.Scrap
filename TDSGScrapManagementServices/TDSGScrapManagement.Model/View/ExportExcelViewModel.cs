@@ -50,11 +50,11 @@ namespace TDSGScrapManagement.Model.View
         public string? GlCode { get; set; }
         public string? CostCenter { get; set; }
         public string? SerialNumber { get; set; }
-        public string? ReuseSerialNumber { get; set; } //-[x]
+        public string? ReuseSerialNumber { get; set; } 
         public string? RMReuse { get; set; }
-        public string? StorageLocation { get; set; } //-[x]
-        public int? ScrapId { get; set; } //-[x]
-        public string? PlantCode { get; set; } //-[x]
+        public string? StorageLocation { get; set; } 
+        public int? ScrapId { get; set; } 
+        public string? PlantCode { get; set; } 
     }
 
     public class ExportExcelMultipleViewModel
@@ -79,11 +79,11 @@ namespace TDSGScrapManagement.Model.View
         public string? GlCode { get; set; }
         public string? CostCenter { get; set; }
         public string? SerialNumber { get; set; }
-        public string? ReuseSerialNumber { get; set; } //-[x]
+        public string? ReuseSerialNumber { get; set; } 
         public string? RMReuse { get; set; }
-        public string? StorageLocation { get; set; } //-[x]
-        public int? ScrapId { get; set; } //-[x]
-        public string? PlantCode { get; set; } //-[x]
-        public int? ID { get; set; } //-[x]
+        public string? StorageLocation { get; set; } 
+        public int? ScrapId { get; set; } 
+        public string? PlantCode { get; set; } 
+        public int? ID { get; set; } 
     }
 }

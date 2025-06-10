@@ -61,7 +61,7 @@ namespace TDSGScrapManagement.Model.View
 
         public string? UserName { get; set; }
 
-        public int? SeqNumber {  get; set; }
+        public int? SeqNumber { get; set; }
 
         public int? ActiveUserId { get; set; }
 
@@ -114,13 +114,15 @@ namespace TDSGScrapManagement.Model.View
         public string? GlCode { get; set; }
         public string? Memo { get; set; }
 
-        public bool? IsFileUpload { get; set; } 
+        public bool? IsFileUpload { get; set; }
 
         public bool? IsSerialAdd { get; set; }
 
         public List<ScrapMasterDetailsAttachmentView> ScrapMasterDetailsAttachmentView { get; set; } = new();
 
-        public List<SerialNumMasterView> SerialNumMasterView { get; set; } = new(); 
+        public List<SerialNumMasterView> SerialNumMasterView { get; set; } = new();
+
+        public string? ValidationStatus { get; set; }
     }
 
     public class SerialNumMasterView
@@ -187,7 +189,7 @@ namespace TDSGScrapManagement.Model.View
 
     public class CategoryMasterSelView
     {
-        public int CategoryId { get; set; } 
+        public int CategoryId { get; set; }
 
         public string? CategoryName { get; set; }
 
@@ -206,8 +208,9 @@ namespace TDSGScrapManagement.Model.View
         public bool? IsDeleted { get; set; }
     }
 
-    public class MaterialTypeMasterSelView { 
-    
+    public class MaterialTypeMasterSelView
+    {
+
         public int MaterialTypeId { get; set; }
 
         public string? MaterialTypeName { get; set; }
@@ -219,19 +222,20 @@ namespace TDSGScrapManagement.Model.View
     public class MovementTypeMasterSelView
     {
 
-        public int MovementTypeId { get; set; } 
+        public int MovementTypeId { get; set; }
 
-        public string? MovementTypeName { get;set; }
+        public string? MovementTypeName { get; set; }
 
         public bool? IsDeleted { get; set; }
 
     }
 
-    public class PlantCodeMasterSelView { 
-    
+    public class PlantCodeMasterSelView
+    {
+
         public int PlantCodeId { get; set; }
 
-        public string? PlantCodeName { get;set; }
+        public string? PlantCodeName { get; set; }
 
         public string? PlantCode { get; set; }
 
@@ -240,11 +244,13 @@ namespace TDSGScrapManagement.Model.View
 
     public class ProductLineMasterSelView
     {
-        public int ProductLineId { get; set; }  
+        public int ProductLineId { get; set; }
 
         public string? ProductLineName { get; set; }
 
         public string? ProductLineCode { get; set; }
+
+        public int? PlantCodeId { get; set; }
 
         public bool? IsDeleted { get; set; }
     }
@@ -257,7 +263,7 @@ namespace TDSGScrapManagement.Model.View
 
         public bool? IsDeleted { get; set; }
 
-
+        public int? PlantCodeId { get; set; }
     }
 
     public class UOMMasterSelView

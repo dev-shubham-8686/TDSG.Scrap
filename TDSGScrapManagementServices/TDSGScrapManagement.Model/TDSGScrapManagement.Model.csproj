@@ -7,6 +7,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Update\**" />
+    <EmbeddedResource Remove="Update\**" />
+    <None Remove="Update\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Compile Remove="Models\AuthSession.cs" />
     <Compile Remove="Models\ModelMaster.cs" />
     <Compile Remove="Models\UserMaster.cs" />
@@ -21,10 +27,6 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.8" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Update\" />
   </ItemGroup>
 
 </Project>

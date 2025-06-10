@@ -16,6 +16,8 @@ namespace TDSGScrapManagement.Model.Models
 
         public string? SAPName { get; set; }
 
+        public int? PlantCodeId { get; set; }
+
         public bool? IsDeleted { get; set; }
 
         public DateTime? CreatedAt { get; set; }

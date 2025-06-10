@@ -1,13 +1,18 @@
+using Hangfire;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using OfficeOpenXml;
+using Serilog;
 using System.Text;
 using TDSGScrapManagement.BusinessLogic.IService;
 using TDSGScrapManagement.BusinessLogic.Service;
+using TDSGScrapManagement.Data.ApiCalls;
 using TDSGScrapManagement.Data.IRepositories;
 using TDSGScrapManagement.Data.Repositories;
 using TDSGScrapManagement.Model;
+using TDSGScrapManagementServices.Filters;
+using TDSGScrapManagementServices.Jobs;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -38,6 +43,8 @@ builder.Services.AddScoped<IExceptionRepository, ExceptionRepository>();
 builder.Services.AddScoped<INotificationHelperService, NotificationHelperService>();
 builder.Services.AddScoped<INotificationHelperRepository, NotificationHelperRepository>();
 
+builder.Services.AddScoped<ReUseScrapApiCallJob>();
+builder.Services.AddScoped<ApiCallHelper>();
 
 builder.Services.AddDbContext<TDSGScrapManagementDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
@@ -65,22 +72,67 @@ builder.Services.AddAuthentication(option =>
 builder.Services.AddAuthorization();
 
 
-// Add services to the container.
 builder.Services.AddControllers()
      .AddJsonOptions(options =>
      {
-         options.JsonSerializerOptions.PropertyNamingPolicy = null; // Optional: CamelCase property names    
+         options.JsonSerializerOptions.PropertyNamingPolicy = null;
      });
 
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddHangfire(opt =>
+{
+    opt.UseSqlServerStorage(builder.Configuration.GetConnectionString("DefaultConnection"))
+        .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+        .UseSimpleAssemblyNameTypeSerializer()
+        .UseRecommendedSerializerSettings();
+});
+builder.Services.AddHangfireServer();
+builder.Services.AddHttpClient();
+
+var logDirectory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logs");
+
+if (!Directory.Exists(logDirectory))
+{
+    Directory.CreateDirectory(logDirectory);
+}
+
+string logFilePath = Path.Combine(logDirectory, $"log-.txt");
+
+Log.Logger = new LoggerConfiguration()
+    .ReadFrom.Configuration(builder.Configuration)
+    .MinimumLevel.Information()
+    .WriteTo.File(logFilePath, rollingInterval: RollingInterval.Day,
+        rollOnFileSizeLimit: true,
+        retainedFileCountLimit: 7,
+        outputTemplate: "[{Timestamp:yyyy-MM-dd HH:mm:ss}] [{Level:u3}] {Message:lj}{NewLine}{Exception}")
+    .CreateLogger();
+
+builder.Host.UseSerilog();
 
 ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
 
 var app = builder.Build();
+AppBuilderContainer.ServiceProvider = app.Services;
 
-// Configure the HTTP request pipeline.
+app.UseHangfireDashboard("/hangfire", new DashboardOptions
+{
+    Authorization = new[]
+    {
+        new HangfireCustomBasicAuthenticationFilter()
+    }
+});
+
+RecurringJob.AddOrUpdate(
+    "ReUseScrapApiCallJob",
+    () => HangfireJobHelper.RunReUseScrapApiCallJob(),
+    "0 1-22/3 * * *",
+    new RecurringJobOptions
+    {
+        TimeZone = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time")
+    }
+);
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

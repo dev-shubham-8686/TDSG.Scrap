@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace TDSGScrapManagement.Model.Common
+﻿namespace TDSGScrapManagement.Model.Common
 {
     public class CommonStatus
     {
@@ -12,7 +6,7 @@ namespace TDSGScrapManagement.Model.Common
 
     public enum FormType
     {
-        ScrapMenagement = 1
+        ScrapManagement = 1
     }
 
     public enum ApprovalTaskStatus
@@ -137,5 +131,12 @@ namespace TDSGScrapManagement.Model.Common
         AskToAmend = 3,
         LogicalAmendment = 4,
         Comment = 5
+    }
+
+    public enum ValidationStatus
+    {
+        Validated = 1,
+        ValidationFailed = 2,
+        ValidationInProgress = 3,
     }
 }

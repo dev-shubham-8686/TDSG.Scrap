@@ -189,6 +189,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 bool isRequestorinCCEmail = false;
 
                 bool allPersonInCc = false;
+                bool isIGTeaminToEmail = false;
 
                 string? requesterUserName = null;
                 string? requesterUserEmail = null;
@@ -285,7 +286,7 @@ namespace TDSGScrapManagement.Data.Repositories
                             templateFile = "Scrap_Completed.html";
                             emailSubject = string.Format("[Action taken!]  SCRAP_{0} has been Completed", _getScrap.ScrapTicketNo);
                             isRequestorinToEmail = true;
-                            allPersonInCc = true;
+                            isIGTeaminToEmail = true;
                             break;
 
                         case EmailNotificationAction.Rejected:
@@ -471,7 +472,7 @@ namespace TDSGScrapManagement.Data.Repositories
                                     {
                                         emailToAddressList.Add(item.email);
                                     }
-                                    
+
                                 }
                             }
                         }
@@ -522,6 +523,21 @@ namespace TDSGScrapManagement.Data.Repositories
                         }
                     }
 
+                    if (isIGTeaminToEmail)
+                    {
+                        var getIgTeam = await _context.IgMemberMasterViews.Where(c => c.IsActive == true).ToListAsync();
+                        if (getIgTeam != null && getIgTeam.Count > 0)
+                        {
+                            foreach (var ig in getIgTeam)
+                            {
+                                if (!string.IsNullOrEmpty(ig.Email))
+                                {
+                                    emailToAddressList.Add(ig.Email);
+                                }
+                            }
+                        }
+                    }
+
                     if (!string.IsNullOrEmpty(templateFile))
                     {
                         string baseDirectory = AppContext.BaseDirectory;
@@ -552,17 +568,17 @@ namespace TDSGScrapManagement.Data.Repositories
                                 docLink = documentLink + "form/view/" + requestId;
                             }
 
-                           
-                                emailBody = emailBody.Replace("#Requestor#", requesterUserName);
-                                emailBody = emailBody.Replace("#RequestorName#", reqName);
-                                emailBody = emailBody.Replace("#RequestorDiv#", reqDiv);
-                                emailBody = emailBody.Replace("#RequestorDept#", reqDept);
-                                emailBody = emailBody.Replace("#RequestNumber#", _getScrap.ScrapTicketNo);
-                                emailBody = emailBody.Replace("#Comment#", comment);
-                                emailBody = emailBody.Replace("#ScrapLink#", docLink);
-                                emailBody = emailBody.Replace("#AdminEmailID#", adminEmailNotification);
-                           
-                            
+
+                            emailBody = emailBody.Replace("#Requestor#", requesterUserName);
+                            emailBody = emailBody.Replace("#RequestorName#", reqName);
+                            emailBody = emailBody.Replace("#RequestorDiv#", reqDiv);
+                            emailBody = emailBody.Replace("#RequestorDept#", reqDept);
+                            emailBody = emailBody.Replace("#RequestNumber#", _getScrap.ScrapTicketNo);
+                            emailBody = emailBody.Replace("#Comment#", comment);
+                            emailBody = emailBody.Replace("#ScrapLink#", docLink);
+                            emailBody = emailBody.Replace("#AdminEmailID#", adminEmailNotification);
+
+
 
                             emailSent = SendEmailNotification(emailToAddressList.Distinct().ToList(), emailCCAddressList.Distinct().ToList(), emailBody, emailSubject);
 
@@ -616,7 +632,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 string? documentationLink = null;
 
                 // Mapping formType to the appropriate URL
-                if (formType == FormType.ScrapMenagement.ToString())
+                if (formType == FormType.ScrapManagement.ToString())
                 {
                     documentationLink = baseUrl + _configuration["SCRAPURL"];
                 }
@@ -644,7 +660,7 @@ namespace TDSGScrapManagement.Data.Repositories
                         {
                             string docLink = "";
 
-                            if (formType == FormType.ScrapMenagement.ToString())
+                            if (formType == FormType.ScrapManagement.ToString())
                             {
                                 docLink = documentationLink.Replace("#", "?action=approval#") + "form/view/" + requestId;
                             }
@@ -696,7 +712,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 string? templateFilePath = null;
                 string? adminEmailNotification = _configuration["AdminEmailNotification"];
                 string? documentLink = _configuration["SPSiteUrl"] + _configuration["SCRAPURL"];
-               
+
 
                 bool isRingiMail = true;
 
@@ -764,7 +780,8 @@ namespace TDSGScrapManagement.Data.Repositories
 
                 }
             }
-            catch (Exception ex) {
+            catch (Exception ex)
+            {
                 CallException(ex, "SendRingiEmail");
                 return false;
             }

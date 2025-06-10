@@ -1,10 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace TDSGScrapManagement.Model.Create
 {
@@ -55,6 +50,7 @@ namespace TDSGScrapManagement.Model.Create
         public List<ScrapMasterDetailsAdd> ScrapMasterDetailsAdds { get; set; } = new();
 
         public List<ReUseScrapMasterDetailsAdd> ReUseScrapMasterDetailsAdds { get; set; } = new();
+
         public List<SerialNumMasterDelete> SerialNumMasterDeletes { get; set; } = new();
 
         public List<int> DeletedScrapDetailsAttachmentIds { get; set; } = new();
@@ -84,7 +80,6 @@ namespace TDSGScrapManagement.Model.Create
         public string? SubCategory_Other { get; set; }
     }
 
-
     public class ScrapMasterAttachmentAdd
     {
         public int ScrapAttachmentId { get; set; }
@@ -113,14 +108,15 @@ namespace TDSGScrapManagement.Model.Create
         public int? UOMId { get; set; }
 
         public int? SAPAreaId { get; set; }
+
         [NotMapped]
         public string? GlCode { get; set; }
+
         public string? Memo { get; set; }
+
         public List<ScrapMasterDetailsAttachmentAdd> ScrapMasterDetailsAttachmentAdds { get; set; } = new();
 
         public List<SerialNumMasterAdd> SerialNumMasterAdds { get; set; } = new();
-
-
     }
 
     public class ReUseScrapMasterDetailsAdd
@@ -140,8 +136,10 @@ namespace TDSGScrapManagement.Model.Create
         public int? UOMId { get; set; }
 
         public int? SAPAreaId { get; set; }
+
         [NotMapped]
         public string? GlCode { get; set; }
+
         public string? Memo { get; set; }
     }
 
@@ -158,13 +156,11 @@ namespace TDSGScrapManagement.Model.Create
         public string? FileBaseString { get; set; }
     }
 
-
     public class GeneratScrapMaster_ScrapTicketNo_Result
     {
         [Key]
         public string? ScrapTicketNo { get; set; }
     }
-
 
     public class SerialNumMasterAdd
     {
@@ -195,7 +191,6 @@ namespace TDSGScrapManagement.Model.Create
         public string? RingiNo { get; set; }
     }
 
-
     public class  GenerateRingiAdd
     {
         public List<int> ScrapIds { get; set; } = new();
@@ -206,7 +201,6 @@ namespace TDSGScrapManagement.Model.Create
 
         public int DepartmentId { get; set; }
     }
-
 
     public class GenerateScrapExcelAdd
     {
@@ -238,7 +232,6 @@ namespace TDSGScrapManagement.Model.Create
         public int? ScrapId { get; set; }
 
         public double? Quantity { get; set; }
-       
     }
 
     public class ReUseScrapMasterDetailsDataChangeDto
@@ -248,6 +241,5 @@ namespace TDSGScrapManagement.Model.Create
         public int? ScrapId { get; set; }
 
         public double? Quantity { get; set; }
-
     }
 }

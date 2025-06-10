@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace TDSGScrapManagement.Model.Create
+﻿namespace TDSGScrapManagement.Model.Create
 {
     public enum EMasterName
     {
@@ -39,7 +33,6 @@ namespace TDSGScrapManagement.Model.Create
         public SAPMasterAddDto? SAPMasterAddDto { get; set; } = null;
 
         public UOMMasterAddDto? UOMMasterAddDto { get; set; } = null;
-
         public MovementTypeMasterAddDto? MovementTypeMasterAddDto { get; set; } = null;
 
         public ProductLineMasterAddDto? ProductLineMasterAddDto { get; set; } = null;
@@ -47,7 +40,6 @@ namespace TDSGScrapManagement.Model.Create
         public IgMemberMasterAddDto? IgMemberMasterAddDto { get; set; } = null;
 
         public QcMemberMasterAddDto? QcMemberMasterAddDto { get; set; } = null;
-
     }
 
     public class CategoryMasterAddDto
@@ -55,7 +47,6 @@ namespace TDSGScrapManagement.Model.Create
         public int CategoryId { get; set; }
 
         public string? CategoryName { get; set; }
-
     }
 
     public class SubCategoryMasterAddDto
@@ -72,6 +63,8 @@ namespace TDSGScrapManagement.Model.Create
         public int MaterialTypeId { get; set; }
 
         public string? MaterialTypeName { get; set; }
+
+        public int PlantCodeId { get; set; }
     }
 
     public class PlantCodeMasterAddDto
@@ -90,6 +83,8 @@ namespace TDSGScrapManagement.Model.Create
         public string? ProductLineName { get; set; }
 
         public string? ProductLineCode { get; set; }
+
+        public int PlantCodeId { get; set; }
     }
 
     public class SAPMasterAddDto
@@ -97,6 +92,8 @@ namespace TDSGScrapManagement.Model.Create
         public int SAPId { get; set; }
 
         public string? SAPName { get; set; }
+
+        public int PlantCodeId { get; set; }
     }
 
     public class UOMMasterAddDto
@@ -106,7 +103,7 @@ namespace TDSGScrapManagement.Model.Create
         public string? UOMName { get; set; }
     }
 
-    public class  MovementTypeMasterAddDto
+    public class MovementTypeMasterAddDto
     {
         public int MovementTypeId { get; set; }
 
@@ -117,7 +114,6 @@ namespace TDSGScrapManagement.Model.Create
     {
         public int Id { get; set; }
         public int UserId { get; set; }
-       
     }
 
     public class QcMemberMasterAddDto
@@ -127,6 +123,5 @@ namespace TDSGScrapManagement.Model.Create
         public int PlantCodeId { get; set; }
 
         public int UserId { get; set; }
-
     }
 }

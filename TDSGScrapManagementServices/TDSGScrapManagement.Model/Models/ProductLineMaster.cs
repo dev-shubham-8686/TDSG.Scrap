@@ -18,6 +18,8 @@ namespace TDSGScrapManagement.Model.Models
 
         public string? ProductLineCode { get; set; }
 
+        public int? PlantCodeId { get; set; }
+
         public bool? IsDeleted { get; set; }
 
         public DateTime? CreatedAt { get; set; }

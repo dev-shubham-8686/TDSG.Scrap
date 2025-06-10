@@ -1,19 +1,16 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using TDSGScrapManagement.Data.Extensions;
 using TDSGScrapManagement.Data.IRepositories;
-using TDSGScrapManagement.Model.View;
-using static TDSGScrapManagement.Model.Common.Enums;
 using TDSGScrapManagement.Model;
 using TDSGScrapManagement.Model.Models;
+using TDSGScrapManagement.Model.View;
 
 namespace TDSGScrapManagement.Data.Repositories
 {
-    public class AuthRepository: IAuthRepository
+    public class AuthRepository : IAuthRepository
     {
         #region Properties
         private readonly TDSGScrapManagementDbContext _context;
@@ -52,7 +49,7 @@ namespace TDSGScrapManagement.Data.Repositories
 
                 var getRole = _context.RoleMasters.Where(c => c.RoleCode == "user").FirstOrDefault();
 
-                if(getRole == null)
+                if (getRole == null)
                 {
                     var addRole = new RoleMaster { RoleCode = "user", RoleName = "User" };
 
@@ -66,23 +63,27 @@ namespace TDSGScrapManagement.Data.Repositories
                     roleId = getRole.RoleId;
                 }
 
-                if(chkUserEntry == null)
+                if (chkUserEntry == null)
                 {
                     _context.UserRoleMasters.Add(new UserRoleMaster { EmployeeId = employee.EmployeeID, RoleId = roleId });
                     _context.SaveChanges();
                 }
 
-                // Retrieve the role using LINQ to join tables
-                var role = (from userRoleMaster in _context.UserRoleMasters
-                            join roleMaster in _context.RoleMasters on userRoleMaster.RoleId equals roleMaster.RoleId
-                            where userRoleMaster.EmployeeId == employee.EmployeeID
-                            select new
-                            {
-                                RoleId = roleMaster.RoleId,
-                                RoleName = roleMaster.RoleName,
-                                RoleCode = roleMaster.RoleCode,
-                            }).FirstOrDefault();
-
+                var role = _context.UserRoleMasters
+                    .Join(
+                        _context.RoleMasters,
+                        userRole => userRole.RoleId,
+                        role => role.RoleId,
+                        (userRole, role) => new { userRole, role }
+                    )
+                    .Where(x => x.userRole.EmployeeId == employee.EmployeeID)
+                    .Select(x => new
+                    {
+                        RoleId = x.role.RoleId,
+                        RoleName = x.role.RoleName,
+                        RoleCode = x.role.RoleCode
+                    })
+                    .FirstOrDefault();
                 if (role == null)
                 {
                     throw new Exception("User does not assign any role.");
@@ -90,7 +91,7 @@ namespace TDSGScrapManagement.Data.Repositories
 
                 var memberOfIG = _context.IgMemberMasters.Where(c => c.UserId == employee.EmployeeID && c.IsActive == true).FirstOrDefault();
 
-                
+
 
                 var key = _configuration.GetValue<string>("JwtConfig:Key");
                 var keyBytes = Encoding.UTF8.GetBytes(key);
@@ -122,12 +123,12 @@ namespace TDSGScrapManagement.Data.Repositories
                     EmployeeDivision = employee.Division,
                     DepartmentId = employee.DepartmentID,
                     DivisionId = employee.DivisionID,
-                    IsAdmin = role.RoleCode == "admin" ? true : false,
-                    IsFromIGTeam = (memberOfIG != null && memberOfIG.Id > 0) ? true : false
+                    IsAdmin = role.RoleCode == "admin",
+                    IsFromIGTeam = (memberOfIG != null && memberOfIG.Id > 0)
                 };
 
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 _exceptionRepository.CallException(ex, "Login", userId);
                 return null;
