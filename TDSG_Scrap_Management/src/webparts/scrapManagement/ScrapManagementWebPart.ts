@@ -35,12 +35,15 @@ export default class ScrapManagementWebPart extends BaseClientSideWebPart<IScrap
         //userEmail: "rparmar@synoptek.com",
         //userEmail: "ShyamKanojia@synopsandbox.onmicrosoft.com",
         //userEmail: "dparikh@synoptek.com",
-        //userEmail: "BSankhat@synoptek_11111.com", 
+        //userEmail: "SPO_TEST001@tdsgj.co.in",
+        //userEmail: "BSankhat@synoptek_11111.com",
         //userEmail: "amrut@synopsandbox.onmicrosoft.com",
         //userEmail: "pacharya@synoptek.com",
         //userEmail: "sarpatel@synoptek.com",
-        userEmail: this.context.pageContext.user.email || this.context.pageContext.user.loginName,
-        
+        userEmail:
+          this.context.pageContext.user.email ||
+          this.context.pageContext.user.loginName,
+
         context: this.context,
       });
 

@@ -123,6 +123,8 @@ namespace TDSGScrapManagement.Model.View
         public List<SerialNumMasterView> SerialNumMasterView { get; set; } = new();
 
         public string? ValidationStatus { get; set; }
+
+        public string? ValidationErrors { get; set; }
     }
 
     public class SerialNumMasterView

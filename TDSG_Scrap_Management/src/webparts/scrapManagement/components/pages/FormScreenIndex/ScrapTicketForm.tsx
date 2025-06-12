@@ -241,6 +241,17 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       );
     }
 
+    if (isPlantChanged) {
+      setReUseScrapDetail((prev: any) =>
+        prev.map((item: any) => ({
+          ...item,
+          SAPAreaId: null,
+          MaterialCode: null,
+          Description: null,
+        }))
+      );
+    }
+
     // Update previous value
     prevPlantCodeId.current = plantCodeId;
   }, [plantCodeId, masters, isEditMode]);
@@ -1416,17 +1427,17 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           }
           disabled={isViewMode || (underAmmendment && !IsSapReversal)}
         >
-          {masters?.SAPMasterSelView.filter(
-            (c) => !c.IsDeleted || c.SAPId === SAPAreaId
-          ).map((item) => (
-            <Option
-              key={item.SAPId}
-              value={item.SAPId}
-              disabled={item.IsDeleted === true}
-            >
-              {item.SAPName}
-            </Option>
-          ))}
+          {filteredSAPArea
+            .filter((c) => !c.IsDeleted || c.SAPId === SAPAreaId)
+            .map((item) => (
+              <Option
+                key={item.SAPId}
+                value={item.SAPId}
+                disabled={item.IsDeleted === true}
+              >
+                {item.SAPName}
+              </Option>
+            ))}
         </Select>
       ),
     },

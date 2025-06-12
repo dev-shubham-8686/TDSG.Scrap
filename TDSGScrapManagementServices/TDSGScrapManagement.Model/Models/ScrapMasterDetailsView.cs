@@ -29,6 +29,7 @@ namespace TDSGScrapManagement.Model.Models
         public int? SAPAreaId { get; set; }
 
         public string? GlCode { get; set; }
+
         public string? Memo { get; set; }
 
         public bool? IsFileUpload { get; set; }
@@ -44,5 +45,9 @@ namespace TDSGScrapManagement.Model.Models
         public int? CreatedBy { get; set; }
 
         public int? UpdatedBy { get; set; }
+
+        public string? ValidationStatus { get; set; }
+
+        public string? ValidationErrors { get; set; }
     }
 }

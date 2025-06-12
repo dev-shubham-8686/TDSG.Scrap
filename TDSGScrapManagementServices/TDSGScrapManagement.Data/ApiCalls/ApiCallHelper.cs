@@ -87,9 +87,8 @@ namespace TDSGScrapManagement.Data.ApiCalls
             string plantCode,
             string materialCode,
             string storageLocation,
-            int quantity,
+            string quantity,
             string flag,
-            string requesterID,
             string serialNumber = "X",
             string batch = "X",
             string valuation = "X",
@@ -111,24 +110,24 @@ namespace TDSGScrapManagement.Data.ApiCalls
 
                     var payload = new
                     {
-                        ZSCR_TICKET_NO = scrapTicketNo,
-                        PLANT = plantCode,
-                        MATERIAL = materialCode,
-                        LGORT = storageLocation,
-                        MATERIAL_QTY = quantity,
-                        FLAG = flag,
-                        SERIALNO = serialNumber,
-                        BATCH = batch,
-                        VALUATION = valuation,
-                        GL_ACCOUNT = gLCode,
-                        COSTCENTER = costCenter,
-                        ASSET_CODE = assetCode,
-                        REQUESTER_ID = requesterID
+                        zscr_ticket_no = scrapTicketNo,
+                        plant = plantCode,
+                        material = materialCode,
+                        lgort = storageLocation,
+                        material_qty = quantity,
+                        flag,
+                        serial_no = serialNumber,
+                        batch,
+                        valuation,
+                        gl_code = gLCode,
+                        cost_center = costCenter,
+                        asset_code = assetCode,
+                        requester_id = _configuration["RequesterId"],
                     };
 
                     request.Content = new StringContent(JsonConvert.SerializeObject(payload), Encoding.UTF8, "application/json");
 
-                    _logger.LogInformation("F-47 Post Request Sent");
+                    _logger.LogInformation("Post Request Sent");
 
                     var response = await httpClient.SendAsync(request);
                     response.EnsureSuccessStatusCode();
@@ -136,7 +135,7 @@ namespace TDSGScrapManagement.Data.ApiCalls
                     {
 
                         var result = await response.Content.ReadAsStringAsync();
-                        _logger.LogInformation("F-47 Post Response Received");
+                        _logger.LogInformation("Post Response Received");
 
                         var postResponse = JsonConvert.DeserializeObject<PostScrapDetailsApiResponse>(result);
                         _logger.LogInformation($"SAP Message: {postResponse.MESSAGE}");
@@ -148,7 +147,7 @@ namespace TDSGScrapManagement.Data.ApiCalls
                         }
                         else
                         {
-
+                            return string.Empty;
                         }
                     }
                     else
@@ -158,20 +157,17 @@ namespace TDSGScrapManagement.Data.ApiCalls
                         _logger.LogWarning("Response content: {Content}", errorContent);
                         return "POST_FAILED";
                     }
-
-                    return "POST_FAILED";
-
                 }
                 else
                 {
                     _logger.LogInformation("CSRF token is empty.");
-                    return "CSRF_FAILED";
+                    return string.Empty;
                 }
             }
             catch (Exception ex)
             {
                 _logger.LogError($"PostScrapDetails Error: {ex}");
-                return "EXCEPTION";
+                return string.Empty;
             }
         }
     }

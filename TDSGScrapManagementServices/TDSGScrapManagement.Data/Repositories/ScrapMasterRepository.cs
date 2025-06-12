@@ -203,7 +203,9 @@ namespace TDSGScrapManagement.Data.Repositories
                         GlCode = c.GlCode,
                         Memo = c.Memo,
                         IsFileUpload = c.IsFileUpload,
-                        IsSerialAdd = c.IsSerialAdd
+                        IsSerialAdd = c.IsSerialAdd,
+                        ValidationStatus = c.ValidationStatus,
+                        ValidationErrors = c.ValidationErrors,
                     })
                     .ToListAsync();
 
@@ -265,15 +267,15 @@ namespace TDSGScrapManagement.Data.Repositories
                 {
                     if (scrapMasterAddOrUpdateDto.ScrapMasterDetailsAdds != null && scrapMasterAddOrUpdateDto.ScrapMasterDetailsAdds.Count > 0)
                     {
-                        var allSerialNumbers = new HashSet<string>(); // Store all serial numbers across all files and manually added
+                        var allSerialNumbers = new HashSet<string>();
 
                         foreach (var srpDetailDto in scrapMasterAddOrUpdateDto.ScrapMasterDetailsAdds)
                         {
                             bool IsUploadFile = false;
                             double quantity = srpDetailDto.Quantity ?? 0;
-                            int totalSerialsCount = 0; // Track total serials for validation
+                            int totalSerialsCount = 0;
                             var serialsFromFiles = new HashSet<string>();
-                            var description = srpDetailDto.Description; // Get description
+                            var description = srpDetailDto.Description;
 
                             if (srpDetailDto.ScrapMasterDetailsAttachmentAdds != null && srpDetailDto.ScrapMasterDetailsAttachmentAdds.Count > 0)
                             {
@@ -315,7 +317,6 @@ namespace TDSGScrapManagement.Data.Repositories
                                 }
                             }
 
-                            // Validate total serials count matches quantity
                             if ((materialTypeName.ToLower() != "rm") && totalSerialsCount != quantity)
                             {
                                 return $"Serial number count : {totalSerialsCount} does not match quantity : {quantity} for '{description}'.";
@@ -327,21 +328,20 @@ namespace TDSGScrapManagement.Data.Repositories
                 {
                     if (scrapMasterAddOrUpdateDto.ScrapMasterDetailsAdds != null && scrapMasterAddOrUpdateDto.ScrapMasterDetailsAdds.Count > 0)
                     {
-                        var allSerialNumbers = new HashSet<string>(); // Store all serial numbers across all files and manually added
+                        var allSerialNumbers = new HashSet<string>();
 
                         foreach (var srpDetailDto in scrapMasterAddOrUpdateDto.ScrapMasterDetailsAdds)
                         {
                             bool IsUploadFile = false;
                             double quantity = srpDetailDto.Quantity ?? 0;
-                            int totalSerialsCount = 0; // Track total serials for validation
+                            int totalSerialsCount = 0;
                             var serialsFromFiles = new HashSet<string>();
-                            var description = srpDetailDto.Description; // Get description
+                            var description = srpDetailDto.Description;
                             bool isNewScrapDetail = srpDetailDto.ScrapId > 0;
 
                             if (srpDetailDto.ScrapMasterDetailsAttachmentAdds != null && srpDetailDto.ScrapMasterDetailsAttachmentAdds.Count > 0)
                             {
                                 IsUploadFile = true;
-                                // Check the new file and old file
 
                                 var serialNewFile = srpDetailDto.ScrapMasterDetailsAttachmentAdds.Where(c => c.ScrapDetailsAttachmentId == 0).FirstOrDefault();
 
@@ -462,34 +462,8 @@ namespace TDSGScrapManagement.Data.Repositories
 
                                     #endregion
                                 }
-
-                                //var chkScrapMasterdetails = await _context.ScrapMasterDetails.FindAsync(srpDetailDto.ScrapDetailsId);
-
-                                //if (srpDetailDto.SerialNumMasterAdds != null && srpDetailDto.SerialNumMasterAdds.Count > 0)
-                                //{
-                                //            if (chkScrapMasterdetails != null && chkScrapMasterdetails.IsFileUpload == true)
-                                //            {
-
-                                //            }
-                                //            else
-                                //            {
-                                //                foreach (var manualSerial in srpDetailDto.SerialNumMasterAdds)
-                                //                {
-                                //                    if (allSerialNumbers.Contains(manualSerial.SerialNumText))
-                                //                    {
-                                //                        return $"Duplicate serial number '{manualSerial.SerialNumText}' found in manually added serials for '{description}'.";
-                                //                    }
-                                //                    allSerialNumbers.Add(manualSerial.SerialNumText);
-                                //                }
-                                //                totalSerialsCount += srpDetailDto.SerialNumMasterAdds.Count;
-                                //            }
-
-
-                                //}
-
                             }
 
-                            // Validate total serials count matches quantity
                             if ((materialTypeName.ToLower() != "rm") && totalSerialsCount != quantity)
                             {
                                 return $"Serial number count : {totalSerialsCount} does not match quantity : {quantity} for '{description}'.";
@@ -503,7 +477,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 CallException(ex, "ScrapSerailValidation");
             }
 
-            return null; // Validation passed
+            return null;
         }
 
         public async Task<ScrapMasterAddOrUpdateDto> ScrapMasterAddOrUpdate(ScrapMasterAddOrUpdateDto scrapMasterAddOrUpdateDto)
@@ -594,8 +568,6 @@ namespace TDSGScrapManagement.Data.Repositories
                     {
                         var newScrapMasterDetails = new ScrapMasterDetails();
                         newScrapMasterDetails.MaterialId = srpDetailDto.MaterialId;
-                        //newScrapMasterDetails.Description = srpDetailDto.Description;
-                        //newScrapMasterDetails.MaterialCode = srpDetailDto.MaterialCode;
                         newScrapMasterDetails.Quantity = srpDetailDto.Quantity;
                         newScrapMasterDetails.UOMId = srpDetailDto.UOMId;
                         newScrapMasterDetails.SAPAreaId = srpDetailDto.SAPAreaId;
@@ -631,7 +603,6 @@ namespace TDSGScrapManagement.Data.Repositories
                             await _context.ScrapMasterDetailsAttachments.AddRangeAsync(objs);
                             await _context.SaveChangesAsync();
 
-                            //import excel
                             foreach (var serialFile in objs)
                             {
                                 var importExcel = await ImportExcel(serialFile.FileBaseString);
@@ -659,7 +630,6 @@ namespace TDSGScrapManagement.Data.Repositories
                                     }
                                 }
                             }
-
                         }
 
                         if (IsUploadFile == false)
@@ -682,7 +652,6 @@ namespace TDSGScrapManagement.Data.Repositories
 
                             }
                         }
-
                     }
                 }
 
@@ -692,8 +661,6 @@ namespace TDSGScrapManagement.Data.Repositories
                     {
                         var objs = scrapMasterAddOrUpdateDto.ReUseScrapMasterDetailsAdds.Select(c => new ReUseScrapMasterDetails
                         {
-                            //Description = c.Description,
-                            //MaterialCode = c.MaterialCode,
                             MaterialId = c.MaterialId,
                             Quantity = c.Quantity,
                             UOMId = c.UOMId,
@@ -707,7 +674,6 @@ namespace TDSGScrapManagement.Data.Repositories
                         }).ToList();
 
                         _context.ReUseScrapMasterDetails.AddRange(objs);
-
                     }
                 }
 
@@ -715,19 +681,19 @@ namespace TDSGScrapManagement.Data.Repositories
 
                 #endregion
 
-                if (scrapMasterAddOrUpdateDto.IsSubmit == true && scrapMasterAddOrUpdateDto.IsAmendReSubmitTask == false)
-                {
-                    var data = await SubmitRequest(ScrapId, scrapMasterAddOrUpdateDto.UserId ?? 0, scrapMasterAddOrUpdateDto.SelectedUserId, scrapMasterAddOrUpdateDto.IsNa);
-                }
-                else if (scrapMasterAddOrUpdateDto.IsSubmit == true && scrapMasterAddOrUpdateDto.IsAmendReSubmitTask == true)
-                {
-                    await ReSubmitRequest(ScrapId, scrapMasterAddOrUpdateDto.UserId ?? 0, scrapMasterAddOrUpdateDto.WorkflowComments ?? "ReSubmit Request", scrapMasterAddOrUpdateDto.SelectedUserId, scrapMasterAddOrUpdateDto.IsNa);
-                }
-                else
-                {
-                    await InsertHistoryData(ScrapId, FormType.ScrapManagement.ToString(), "Requestor", "Update Status as Draft", "Draft", scrapMasterAddOrUpdateDto.UserId ?? 0, HistoryAction.Save.ToString(), 0);
-                    //await ValidateSerialNumber(ScrapId);
-                }
+                //if (scrapMasterAddOrUpdateDto.IsSubmit == true && scrapMasterAddOrUpdateDto.IsAmendReSubmitTask == false)
+                //{
+                //    var data = await SubmitRequest(ScrapId, scrapMasterAddOrUpdateDto.UserId ?? 0, scrapMasterAddOrUpdateDto.SelectedUserId, scrapMasterAddOrUpdateDto.IsNa);
+                //}
+                //else if (scrapMasterAddOrUpdateDto.IsSubmit == true && scrapMasterAddOrUpdateDto.IsAmendReSubmitTask == true)
+                //{
+                //    await ReSubmitRequest(ScrapId, scrapMasterAddOrUpdateDto.UserId ?? 0, scrapMasterAddOrUpdateDto.WorkflowComments ?? "ReSubmit Request", scrapMasterAddOrUpdateDto.SelectedUserId, scrapMasterAddOrUpdateDto.IsNa);
+                //}
+                //else
+                //{
+                await InsertHistoryData(ScrapId, FormType.ScrapManagement.ToString(), "Requestor", "Update Status as Draft", "Draft", scrapMasterAddOrUpdateDto.UserId ?? 0, HistoryAction.Save.ToString(), 0);
+                await ValidateSerialNumber(ScrapId);
+                //}
 
                 return scrapMasterAddOrUpdateDto;
             }
@@ -787,7 +753,6 @@ namespace TDSGScrapManagement.Data.Repositories
                 if (scrapMasterAddOrUpdateDto.ScrapMasterDetailsAdds != null && scrapMasterAddOrUpdateDto.ScrapMasterDetailsAdds.Count > 0)
                 {
                     #region Add Records
-                    // Add new records
                     var newRecords = scrapMasterAddOrUpdateDto.ScrapMasterDetailsAdds
                         .Where(c => c.ScrapDetailsId == 0)
                         .ToList();
@@ -795,8 +760,6 @@ namespace TDSGScrapManagement.Data.Repositories
                     foreach (var srpDetailDto in newRecords)
                     {
                         var newScrapMasterDetails = new ScrapMasterDetails();
-                        //newScrapMasterDetails.Description = srpDetailDto.Description;
-                        //newScrapMasterDetails.MaterialCode = srpDetailDto.MaterialCode;
                         newScrapMasterDetails.MaterialId = srpDetailDto.MaterialId;
                         newScrapMasterDetails.Quantity = srpDetailDto.Quantity;
                         newScrapMasterDetails.UOMId = srpDetailDto.UOMId;
@@ -810,8 +773,6 @@ namespace TDSGScrapManagement.Data.Repositories
 
                         await _context.ScrapMasterDetails.AddAsync(newScrapMasterDetails);
                         await _context.SaveChangesAsync();
-
-
 
                         bool IsUploadFile = false;
 
@@ -835,11 +796,8 @@ namespace TDSGScrapManagement.Data.Repositories
                             await _context.ScrapMasterDetailsAttachments.AddRangeAsync(objs);
                             await _context.SaveChangesAsync();
 
-                            //import excel
                             foreach (var serialFile in objs)
                             {
-
-
                                 var importExcel = await ImportExcel(serialFile.FileBaseString);
 
                                 if (importExcel != null)
@@ -887,7 +845,6 @@ namespace TDSGScrapManagement.Data.Repositories
 
                             }
                         }
-
                     }
 
                     #endregion
@@ -906,8 +863,6 @@ namespace TDSGScrapManagement.Data.Repositories
                         if (existingRecord != null)
                         {
                             existingRecord.MaterialId = updateRecord.MaterialId;
-                            //existingRecord.Description = updateRecord.Description;
-                            //existingRecord.MaterialCode = updateRecord.MaterialCode;
                             existingRecord.Quantity = updateRecord.Quantity;
                             existingRecord.UOMId = updateRecord.UOMId;
                             existingRecord.SAPAreaId = updateRecord.SAPAreaId;
@@ -1027,7 +982,6 @@ namespace TDSGScrapManagement.Data.Repositories
                         }
                     }
 
-                    // Save changes to the database
                     await _context.SaveChangesAsync();
 
                     #endregion
@@ -1042,8 +996,6 @@ namespace TDSGScrapManagement.Data.Repositories
                             .Select(c => new ReUseScrapMasterDetails
                             {
                                 MaterialId = c.MaterialId,
-                                //Description = c.Description,
-                                //MaterialCode = c.MaterialCode,
                                 Quantity = c.Quantity,
                                 UOMId = c.UOMId,
                                 SAPAreaId = c.SAPAreaId,
@@ -1068,8 +1020,6 @@ namespace TDSGScrapManagement.Data.Repositories
                             if (existingRecord != null)
                             {
                                 existingRecord.MaterialId = updateRecord.MaterialId;
-                                //existingRecord.Description = updateRecord.Description;
-                                //existingRecord.MaterialCode = updateRecord.MaterialCode;
                                 existingRecord.Quantity = updateRecord.Quantity;
                                 existingRecord.UOMId = updateRecord.UOMId;
                                 existingRecord.SAPAreaId = updateRecord.SAPAreaId;
@@ -1113,9 +1063,9 @@ namespace TDSGScrapManagement.Data.Repositories
                     else
                     {
                         await InsertHistoryData(ScrapId, FormType.ScrapManagement.ToString(), "Requestor", "Update Status as Draft", "Draft", scrapMasterAddOrUpdateDto.UserId ?? 0, HistoryAction.Save.ToString(), 0);
+                        await ValidateSerialNumber(ScrapId);
                     }
                 }
-
             }
 
             return scrapMasterAddOrUpdateDto;
@@ -1345,7 +1295,6 @@ namespace TDSGScrapManagement.Data.Repositories
                 if (scrapDataChangeTriggerReqDto.ScrapMasterDetailsDataChangeDtos != null && scrapDataChangeTriggerReqDto.ScrapMasterDetailsDataChangeDtos.Count > 0)
                 {
                     #region Add Records
-                    // Add new records
                     var newRecords = scrapDataChangeTriggerReqDto.ScrapMasterDetailsDataChangeDtos
                         .Where(c => c.ScrapDetailsId == 0)
                         .ToList();
@@ -1354,7 +1303,7 @@ namespace TDSGScrapManagement.Data.Repositories
                     {
                         if (srpDetailDto.Quantity > 0)
                         {
-                            isAnyQtyAddOrUpdate = true; //<AskToAmend For Qty Trak>
+                            isAnyQtyAddOrUpdate = true;
                         }
                     }
 
@@ -1362,7 +1311,6 @@ namespace TDSGScrapManagement.Data.Repositories
 
                     #region Update Records
 
-                    // Update existing records
                     var updateRecords = scrapDataChangeTriggerReqDto.ScrapMasterDetailsDataChangeDtos
                         .Where(c => c.ScrapDetailsId > 0)
                         .ToList();
@@ -1376,61 +1324,13 @@ namespace TDSGScrapManagement.Data.Repositories
                         {
                             if (existingRecord.Quantity != updateRecord.Quantity)
                             {
-                                isAnyQtyAddOrUpdate = true; //<AskToAmend For Qty Trak>
+                                isAnyQtyAddOrUpdate = true;
                             }
 
                         }
                     }
                     #endregion
                 }
-
-                //if (scrapDataChangeTriggerReqDto.IsReUseMaterial == true)
-                //{
-                //    if (scrapDataChangeTriggerReqDto.ReUseScrapMasterDetailsDataChangeDtos != null && scrapDataChangeTriggerReqDto.ReUseScrapMasterDetailsDataChangeDtos.Count > 0)
-                //    {
-
-                //        #region Add Records
-
-                //        var newRecords = scrapDataChangeTriggerReqDto.ReUseScrapMasterDetailsDataChangeDtos
-                //            .Where(c => c.ReUseScrapDetailsId == 0)
-                //            .ToList();
-
-                //        foreach(var r in newRecords)
-                //        {
-                //            if(r.Quantity > 0)
-                //            {
-                //                isAnyQtyAddOrUpdate = true; //<AskToAmend For Qty Trak>
-                //            }
-                //        }
-
-                //        #endregion
-
-                //        #region Update Records
-
-                //        // Update existing records
-                //        var updateRecords = scrapDataChangeTriggerReqDto.ReUseScrapMasterDetailsDataChangeDtos
-                //            .Where(c => c.ReUseScrapDetailsId > 0)
-                //            .ToList();
-
-                //        foreach (var updateRecord in updateRecords)
-                //        {
-                //            var existingRecord = await _context.ReUseScrapMasterDetails
-                //                .SingleOrDefaultAsync(r => r.ReUseScrapDetailsId == updateRecord.ReUseScrapDetailsId);
-
-                //            if (existingRecord != null)
-                //            {
-                //                if (existingRecord.Quantity != updateRecord.Quantity)
-                //                {
-                //                    isAnyQtyAddOrUpdate = true; //<AskToAmend For Qty Trak>
-                //                }
-
-                //            }
-                //        }
-
-                //        #endregion
-
-                //    }
-                //}
             }
 
             if (isAnyQtyAddOrUpdate == true)
@@ -1663,6 +1563,14 @@ namespace TDSGScrapManagement.Data.Repositories
                     await ScrapApproverMatrix(userId, formId, selectedUserId, IsNa);
                     await _notificationHelperRepository.SendScrapEmail(formId, EmailNotificationAction.Submitted, string.Empty, 0);
 
+                    string movementType = await _context.ScrapMaster
+                                    .Join(_context.MovementTypeMasters, sm => sm.MovementTypeId, mtm => mtm.MovementTypeId, (sm, mtm) => new { sm, mtm })
+                                    .Where(x => string.IsNullOrEmpty(x.sm.MovementTypeMaster_Other) && x.sm.ScrapId == formId && (x.sm.IsDeleted == null || x.sm.IsDeleted == false))
+                                    .Select(x => x.mtm.MovementTypeName).FirstOrDefaultAsync();
+                    if (movementType != null)
+                    {
+                        await PostScrapDetails(formId, "A");
+                    }
                     return true;
                 }
             }
@@ -1700,6 +1608,7 @@ namespace TDSGScrapManagement.Data.Repositories
 
                     await InsertHistoryData(formId, FormType.ScrapManagement.ToString(), "Requestor", "ReSubmit the Form", ApprovalTaskStatus.InReview.ToString(), userId, HistoryAction.ReSubmitted.ToString(), 0);
                     await _notificationHelperRepository.SendScrapEmail(formId, EmailNotificationAction.ReSubmitted, "ReSubmit the Form", 0);
+                    await PostScrapDetails(formId, "A");
                 }
             }
             catch (Exception ex)
@@ -1714,12 +1623,10 @@ namespace TDSGScrapManagement.Data.Repositories
         {
             try
             {
-
                 var getScrapMaster = await _context.ScrapMaster.Where(c => c.ScrapId == scrapId && c.IsDeleted == false).SingleOrDefaultAsync();
 
                 if (getScrapMaster != null)
                 {
-
                     getScrapMaster.IsSubmit = false;
                     getScrapMaster.Status = ApprovalTaskStatus.Draft.ToString();
                     getScrapMaster.UpdatedBy = userId;
@@ -1727,7 +1634,6 @@ namespace TDSGScrapManagement.Data.Repositories
                     await _context.SaveChangesAsync();
                     await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), "Requestor", comments, ApprovalTaskStatus.ReSubmitted.ToString(), userId, ApprovalTaskStatus.ReSubmitted.ToString(), 0);
 
-                    //-> send Notification
                     var sendNotification = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.ReSubmitted, comments, 0);
 
                     var approverTaskDetails = await _context.WorkflowMasters.Where(x => x.FormId == scrapId).ToListAsync();
@@ -1742,7 +1648,6 @@ namespace TDSGScrapManagement.Data.Repositories
 
                     return true;
                 }
-
             }
             catch (Exception ex)
             {
@@ -1820,12 +1725,10 @@ namespace TDSGScrapManagement.Data.Repositories
 
                     await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), requestTaskData.Role, requestTaskData.Comments, requestTaskData.Status, requestTaskData.UpdatedBy ?? 0, ApprovalTaskStatus.Approved.ToString(), 0);
 
-                    //-> send Notification
                     var sendNotification = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.ApproveInformed, comment, workflowId);
 
                     var currentApproverTask = await _context.WorkflowMasters.Where(x => x.FormId == scrapId
                     && x.IsActive == true && x.WorkflowId == requestTaskData.WorkflowId && x.Status == ApprovalTaskStatus.Approved.ToString()).FirstOrDefaultAsync();
-
 
                     if (currentApproverTask != null)
                     {
@@ -1839,11 +1742,9 @@ namespace TDSGScrapManagement.Data.Repositories
                                 nextTask.Status = ApprovalTaskStatus.InReview.ToString();
                                 nextTask.UpdatedAt = DateTime.Now;
                                 await _context.SaveChangesAsync();
-                                //-> send Notification
                                 var sendNotification2 = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.Approved, null, nextTask.WorkflowId);
 
                                 return true;
-
                             }
                         }
                         else
@@ -1854,13 +1755,31 @@ namespace TDSGScrapManagement.Data.Repositories
                             {
                                 getScrapMaster.Status = ApprovalTaskStatus.Completed.ToString();
                                 await _context.SaveChangesAsync();
-                                //-> send Notification
                                 var sendNotification3 = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.Completed, null, 0);
 
+
+                                string movementType = await _context.ScrapMaster
+                                    .Join(_context.MovementTypeMasters, sm => sm.MovementTypeId, mtm => mtm.MovementTypeId, (sm, mtm) => new { sm, mtm })
+                                    .Where(x => string.IsNullOrEmpty(x.sm.MovementTypeMaster_Other) && x.sm.ScrapId == scrapId && (x.sm.IsDeleted == null || x.sm.IsDeleted == false))
+                                    .Select(x => x.mtm.MovementTypeName).FirstOrDefaultAsync();
+                                if (movementType != null)
+                                {
+                                    if (movementType == "Regular scrap.")
+                                    {
+                                        await PostScrapDetails(scrapId, "C");
+                                    }
+                                    else if (movementType == "Material consumption" || movementType == "Recoverable")
+                                    {
+                                        await PostScrapDetails(scrapId, "E");
+                                    }
+                                    else
+                                    {
+                                        await PostScrapDetails(scrapId, "G");
+                                    }
+                                }
                                 return true;
                             }
                         }
-
                     }
                     else
                     {
@@ -1886,8 +1805,13 @@ namespace TDSGScrapManagement.Data.Repositories
                         getScrapMaster.Status = ApprovalTaskStatus.UnderAmendment.ToString();
                         await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), requestTaskData.Role, requestTaskData.Comments, requestTaskData.Status, userId, ApprovalTaskStatus.UnderAmendment.ToString(), 0);
 
-                        //-> send Notification
                         var sendNotification4 = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.Amended, comment, workflowId);
+
+                        if (isSapReversal == true)
+                        {
+                            await PostScrapDetails(scrapId, "B");
+                        }
+
                         return true;
                     }
                 }
@@ -1909,12 +1833,10 @@ namespace TDSGScrapManagement.Data.Repositories
                         getScrapMaster.Status = ApprovalTaskStatus.Rejected.ToString();
                         await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), requestTaskData.Role, requestTaskData.Comments, requestTaskData.Status, userId, ApprovalTaskStatus.Rejected.ToString(), 0);
 
-                        //-> send Notification
                         var sendNotification4 = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.Rejected, comment, workflowId);
                         return true;
                     }
                 }
-
             }
             catch (Exception ex)
             {
@@ -1955,7 +1877,6 @@ namespace TDSGScrapManagement.Data.Repositories
 
                     await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), requestTaskData.Role, requestTaskData.Comments, requestTaskData.Status, requestTaskData.UpdatedBy ?? 0, ApprovalTaskStatus.Approved.ToString(), 0);
 
-                    //-> send Notification
                     var sendNotification = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.ApproveInformed, comment, workflowId);
 
                     var currentApproverTask = await _context.WorkflowMasters.Where(x => x.FormId == scrapId
@@ -1983,7 +1904,6 @@ namespace TDSGScrapManagement.Data.Repositories
                                     nextTask.Comments = comment;
                                     await _context.SaveChangesAsync();
 
-                                    //-> send Notification AutoApproved
                                     var sendNotification2 = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.AutoApproved, comment, nextTask.WorkflowId);
                                 }
                                 else
@@ -1991,7 +1911,6 @@ namespace TDSGScrapManagement.Data.Repositories
                                     nextTask.Status = ApprovalTaskStatus.InReview.ToString();
                                     nextTask.UpdatedAt = DateTime.Now;
                                     await _context.SaveChangesAsync();
-                                    //-> send Notification Approved
                                     var sendNotification3 = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.Approved, null, nextTask.WorkflowId);
 
                                     break;
@@ -2008,7 +1927,6 @@ namespace TDSGScrapManagement.Data.Repositories
                             {
                                 getScrapMaster.Status = ApprovalTaskStatus.Completed.ToString();
                                 await _context.SaveChangesAsync();
-                                //-> send Notification
                                 var sendNotification3 = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.Completed, null, 0);
 
                                 return true;
@@ -2040,7 +1958,6 @@ namespace TDSGScrapManagement.Data.Repositories
                         getScrapMaster.Status = ApprovalTaskStatus.UnderAmendment.ToString();
                         await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), requestTaskData.Role, requestTaskData.Comments, requestTaskData.Status, userId, ApprovalTaskStatus.UnderAmendment.ToString(), 0);
 
-                        //-> send Notification
                         var sendNotification4 = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.Amended, comment, workflowId);
                         return true;
                     }
@@ -2063,12 +1980,10 @@ namespace TDSGScrapManagement.Data.Repositories
                         getScrapMaster.Status = ApprovalTaskStatus.Rejected.ToString();
                         await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), requestTaskData.Role, requestTaskData.Comments, requestTaskData.Status, userId, ApprovalTaskStatus.Rejected.ToString(), 0);
 
-                        //-> send Notification
                         var sendNotification4 = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.Rejected, comment, workflowId);
                         return true;
                     }
                 }
-
             }
             catch (Exception ex)
             {
@@ -2192,7 +2107,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 if (chkIsNa != null && chkUserInIgMember != null)
                 {
                     data.workflowId = chkIsNa.WorkflowId;
-                    data.userId = chkIsNa.AssignedToUserId ?? userId; //When user assign from deleget so take assign user otherwise take from IG team
+                    data.userId = chkIsNa.AssignedToUserId ?? userId;
                     data.status = chkIsNa.Status;
                     data.seqNumber = chkIsNa.SequenceNo;
                     data.isSubstitute = chkIsNa.IsSubstitute;
@@ -2339,6 +2254,7 @@ namespace TDSGScrapManagement.Data.Repositories
 
             return false;
         }
+
         public IQueryable<EmployeeMasterView> GetAllEmployee()
         {
 
@@ -2551,7 +2467,6 @@ namespace TDSGScrapManagement.Data.Repositories
                             }
                         }
                     }
-
 
                     worksheet.Range(1, 1, 1, columnIndex - 1).SetAutoFilter();
 
@@ -2987,17 +2902,17 @@ namespace TDSGScrapManagement.Data.Repositories
             }
 
             string strScrapDetailsSection = "";
-            double totalQuantity = 0; // Variable to store total quantity
+            double totalQuantity = 0;
 
             if (scrapDetailsView != null && scrapDetailsView.Count > 0)
             {
-                int srIndex = 1; // Serial Number
+                int srIndex = 1;
                 foreach (var sd in scrapDetailsView)
                 {
-                    totalQuantity += sd?.Quantity ?? 0; // Add quantity for total calculation
+                    totalQuantity += sd?.Quantity ?? 0;
 
                     strScrapDetailsSection += "<tr>";
-                    strScrapDetailsSection += $"<td style='width: 8.417%; text-align: center;'>{srIndex}</td>"; // Sr. No
+                    strScrapDetailsSection += $"<td style='width: 8.417%; text-align: center;'>{srIndex}</td>";
                     strScrapDetailsSection += $"<td style='width: 18.1067%; text-align: center;'>{sd?.MaterialCode}</td>";
                     strScrapDetailsSection += $"<td style='width: 19.9074%; text-align: center;'>{sd?.Description}</td>";
                     strScrapDetailsSection += $"<td style='width: 8.5648%; text-align: center;' colspan='2'>{sd?.UOMName}</td>";
@@ -3010,13 +2925,12 @@ namespace TDSGScrapManagement.Data.Repositories
                 }
             }
 
-            // Append Total Row with Total Quantity
             strScrapDetailsSection += "<tr>";
             strScrapDetailsSection += "<td style='width: 8.417%; text-align: center;'><strong>Total</strong></td>";
             strScrapDetailsSection += "<td style='width: 18.1067%;'></td>";
             strScrapDetailsSection += "<td style='width: 19.9074%;'></td>";
             strScrapDetailsSection += "<td style='width: 8.5648%;' colspan='2'></td>";
-            strScrapDetailsSection += $"<td style='width: 10.9838%; text-align: center;'><strong>{(totalQuantity > 0 ? "-" : "")}{totalQuantity}</strong></td>"; // Total Quantity
+            strScrapDetailsSection += $"<td style='width: 10.9838%; text-align: center;'><strong>{(totalQuantity > 0 ? "-" : "")}{totalQuantity}</strong></td>";
             strScrapDetailsSection += "<td style='width: 12.9629%;' colspan='2'></td>";
             strScrapDetailsSection += "<td style='width: 21.2346%;'></td>";
             strScrapDetailsSection += "</tr>";
@@ -3047,13 +2961,13 @@ namespace TDSGScrapManagement.Data.Repositories
             {
                 int totalItems = scrapSerialTextView.Count;
                 int totalPages = (int)Math.Ceiling(totalItems / (double)maxSerialsPerPage);
-                int totalCols = 4; // Number of Sr.No and Serial Number pairs
+                int totalCols = 4;
 
-                for (int page = 0; page < totalPages; page++) // Iterate over pages
+                for (int page = 0; page < totalPages; page++)
                 {
                     if (page > 0)
                     {
-                        strScrapSerialSection += "<div class='page-break'></div>"; // Page break for new page
+                        strScrapSerialSection += "<div class='page-break'></div>";
                     }
 
                     strScrapSerialSection += @"
@@ -3074,36 +2988,33 @@ namespace TDSGScrapManagement.Data.Repositories
                     int serialsOnPage = endIdx - startIdx;
                     int totalRows = (int)Math.Ceiling(serialsOnPage / (double)totalCols);
 
-                    for (int i = 0; i < totalRows; i++) // Iterate over rows
+                    for (int i = 0; i < totalRows; i++)
                     {
-                        strScrapSerialSection += "<tr>"; // Start a new row
+                        strScrapSerialSection += "<tr>";
 
-                        for (int j = 0; j < totalCols; j++) // Iterate over columns
+                        for (int j = 0; j < totalCols; j++)
                         {
-                            int index = startIdx + i + (j * totalRows); // Calculate vertical index
+                            int index = startIdx + i + (j * totalRows);
 
                             if (index < endIdx)
                             {
-                                // Add Sr. No and Serial Number, keeping original widths
                                 strScrapSerialSection += $"<td style='width: 5.3241%; text-align: center; font-weight: normal !important;'>{index + 1}</td>";
                                 strScrapSerialSection += $"<td style='width: 19.6759%; text-align: center; font-weight: normal !important;'>{scrapSerialTextView[index].SerialNumText}</td>";
                             }
                             else
                             {
-                                // Fill empty columns if no data available
                                 strScrapSerialSection += "<td style='width: 5.3241%;'></td><td style='width: 19.6759%;'></td>";
                             }
                         }
 
-                        strScrapSerialSection += "</tr>"; // Close the row
+                        strScrapSerialSection += "</tr>";
                     }
 
-                    strScrapSerialSection += "</table>"; // Close table
+                    strScrapSerialSection += "</table>";
                 }
             }
             else
             {
-                // If there are no serial numbers, create an empty table structure
                 strScrapSerialSection += @"
     <table>
         <tr>
@@ -3143,17 +3054,17 @@ namespace TDSGScrapManagement.Data.Repositories
             sb.Append(htmlTemplate);
 
             string strReUseScrapSection = "";
-            double totalQuantity = 0; // Variable to store total quantity
+            double totalQuantity = 0;
 
             if (scrapReuseDetailsView != null && scrapReuseDetailsView.Count > 0)
             {
-                int srIndex = 1; // Serial Number
+                int srIndex = 1;
                 foreach (var sd in scrapReuseDetailsView)
                 {
-                    totalQuantity += sd?.Quantity ?? 0; // Add quantity for total calculation
+                    totalQuantity += sd?.Quantity ?? 0;
 
                     strReUseScrapSection += "<tr>";
-                    strReUseScrapSection += $"<td style='width: 8.417%; text-align: center;'>{srIndex}</td>"; // Sr. No
+                    strReUseScrapSection += $"<td style='width: 8.417%; text-align: center;'>{srIndex}</td>";
                     strReUseScrapSection += $"<td style='width: 18.1067%; text-align: center;'>{sd?.MaterialCode}</td>";
                     strReUseScrapSection += $"<td style='width: 19.9074%; text-align: center;'>{sd?.Description}</td>";
                     strReUseScrapSection += $"<td style='width: 8.5648%; text-align: center;' colspan='2'>{sd?.UOMName}</td>";
@@ -3165,27 +3076,20 @@ namespace TDSGScrapManagement.Data.Repositories
                     srIndex++;
                 }
             }
-            else
-            {
 
-            }
-
-            // Append Total Row with Total Quantity
             strReUseScrapSection += "<tr>";
             strReUseScrapSection += "<td style='width: 8.417%; text-align: center;'><strong>Total</strong></td>";
             strReUseScrapSection += "<td style='width: 18.1067%;'></td>";
             strReUseScrapSection += "<td style='width: 19.9074%;'></td>";
             strReUseScrapSection += "<td style='width: 8.5648%;' colspan='2'></td>";
-            strReUseScrapSection += $"<td style='width: 10.9838%; text-align: center;'><strong>{totalQuantity}</strong></td>"; // Total Quantity
+            strReUseScrapSection += $"<td style='width: 10.9838%; text-align: center;'><strong>{totalQuantity}</strong></td>";
             strReUseScrapSection += "<td style='width: 12.9629%;' colspan='2'></td>";
             strReUseScrapSection += "<td style='width: 21.2346%;'></td>";
             strReUseScrapSection += "</tr>";
 
-
             sb.Replace("<!--#ReUseScrapDetailsSection#-->", strReUseScrapSection ?? "");
 
             return sb.ToString();
-
         }
 
         private async Task<string> ScrapPage4(int scrapId)
@@ -3277,7 +3181,6 @@ namespace TDSGScrapManagement.Data.Repositories
 
                     var page4 = await ScrapPage4(scrapId);
 
-                    // List of HTML strings for each page
                     List<string> htmlPages = new List<string>
                     {
                         page1,
@@ -3286,22 +3189,21 @@ namespace TDSGScrapManagement.Data.Repositories
                         page4
                     };
 
-                    // Joining all pages into a single HTML string with page breaks
                     string combinedHtml = string.Join(
                         "<div style='page-break-after: always;'></div>", htmlPages);
 
                     var renderer = new HtmlToPdf(new PdfPrintOptions()
                     {
-                        PaperSize = PdfPrintOptions.PdfPaperSize.A4,  // Set A4 standard size
-                        MarginTop = 20,    // Standard margin in millimeters
+                        PaperSize = PdfPrintOptions.PdfPaperSize.A4,
+                        MarginTop = 20,
                         MarginBottom = 20,
                         MarginLeft = 15,
                         MarginRight = 15,
-                        DPI = 300,         // High-resolution output
-                        EnableJavaScript = true, // Allow JS execution if needed
-                        RenderDelay = 500, // Add delay to allow rendering (useful for complex layouts)
-                        CssMediaType = PdfPrintOptions.PdfCssMediaType.Print, // Use Print CSS if available
-                        FitToPaperWidth = true, // Scale to fit page width,
+                        DPI = 300,
+                        EnableJavaScript = true,
+                        RenderDelay = 500,
+                        CssMediaType = PdfPrintOptions.PdfCssMediaType.Print,
+                        FitToPaperWidth = true,
                         Footer = new SimpleHeaderFooter() { RightText = "Page {page} of {total-pages}", FontSize = 8, Spacing = 5 }
                     });
 
@@ -3309,15 +3211,12 @@ namespace TDSGScrapManagement.Data.Repositories
 
                     PdfDocument finalPdf = renderer.RenderHtmlAsPdf(combinedHtml);
 
-                    // Save to temporary file
                     string tempPath = Path.GetTempFileName();
                     finalPdf.SaveAs(tempPath);
 
-                    // Convert to Base64
                     byte[] pdfBytes = File.ReadAllBytes(tempPath);
                     string base64StringPDF = Convert.ToBase64String(pdfBytes);
 
-                    // Clean up the temporary file
                     File.Delete(tempPath);
 
                     return base64StringPDF;
@@ -3392,7 +3291,6 @@ namespace TDSGScrapManagement.Data.Repositories
             string base64String = Convert.ToBase64String(fileBytes);
 
             return base64String;
-
         }
         #endregion
 
@@ -3476,7 +3374,6 @@ namespace TDSGScrapManagement.Data.Repositories
                                 }
                             }
                         }
-
                     }
                     else
                     {
@@ -3489,7 +3386,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 #region Description 2
 
                 description2 += "<table border='1'>";
-                description2 += "<tr><th>S#</th><th>Scrap Ticket No.</th></tr>"; // Table header
+                description2 += "<tr><th>S#</th><th>Scrap Ticket No.</th></tr>";
 
                 int serialNumber = 1;
                 foreach (var srpTicket in scrapTicketNos)
@@ -3510,7 +3407,7 @@ namespace TDSGScrapManagement.Data.Repositories
 
                     if (departmentId > 0)
                     {
-                        int spid = 56; //It is default from sharepoint
+                        int spid = 56;
                         string itemName = "Declaring the assets of the company as surplus, unserviceable, obsolete or scrap";
 
                         var getRingiApproveritem = await _context.MREF_RingiAprovalItemMasterViews
@@ -3548,7 +3445,6 @@ namespace TDSGScrapManagement.Data.Repositories
                             && c.RingiCategoryType == getDefaultCategoryType.RingiCategoryId.ToString()
                             ).FirstOrDefaultAsync();
 
-
                             if (newRingiApproveritem != null)
                             {
                                 ringiApprovalItemId = newRingiApproveritem.RingiApprovalItemId;
@@ -3561,7 +3457,6 @@ namespace TDSGScrapManagement.Data.Repositories
                     CallException("Category 'NON PROCUREMENT ITEM' Is Not Found In Ringi App.");
                 }
 
-                //Generate ringi number
                 var addRingiMaster = new RingiMaster
                 {
                     DepartmentId = departmentId,
@@ -3595,7 +3490,6 @@ namespace TDSGScrapManagement.Data.Repositories
                     TotalAmount_INR = 0,
                     CreatedDate = System.DateTime.Now
                 };
-                //Add record in to the ringi master table
 
                 int? saveRingiId = await InsertRingiAsync(addRingiMaster);
 
@@ -3613,18 +3507,14 @@ namespace TDSGScrapManagement.Data.Repositories
                                                          ringiIdParam, departmentIdParam)
                                            .ToListAsync();
 
-
                     generateRingiNumber = ringiNumberCall?.FirstOrDefault()?.RingiNo ?? "";
 
                     if (!string.IsNullOrEmpty(generateRingiNumber))
                     {
                         var updateRingiNo = await UpdateRingiNoAsync(ringiId, generateRingiNumber);
 
-
                         if (!string.IsNullOrEmpty(updateRingiNo))
                         {
-
-                            //Upadte all scrap tickets
                             foreach (var srpId in ringiAdd.ScrapIds)
                             {
                                 var getSrpMaster = await _context.ScrapMaster.FindAsync(srpId);
@@ -3640,9 +3530,7 @@ namespace TDSGScrapManagement.Data.Repositories
 
                             return true;
                         }
-
                     }
-
                 }
             }
             catch (Exception ex)
@@ -3658,10 +3546,8 @@ namespace TDSGScrapManagement.Data.Repositories
             StringBuilder table = new StringBuilder();
             table.Append("<table style='width: 100%; border-collapse: collapse; border: 1px solid black;'><tbody>");
 
-            // Table Header
             table.Append("<tr>");
-            string[] headers = { "Sr.No", "Department", //"Scrap Ticket No.",
-                                                        "Category", "Sum of Qty", "Sum of Amt", "Amt. in Mn INR" };
+            string[] headers = { "Sr.No", "Department", "Category", "Sum of Qty", "Sum of Amt", "Amt. in Mn INR" };
             foreach (var header in headers)
             {
                 table.Append($"<th style='border: 1px solid black; padding: 5px; text-align: center;'>{header}</th>");
@@ -3681,7 +3567,6 @@ namespace TDSGScrapManagement.Data.Repositories
                 {
                     table.Append("<tr>");
 
-                    // First row contains Sr.No and Department with rowspan
                     if (isFirstRow)
                     {
                         table.Append($"<td rowspan='{rowSpan}' style='border: 1px solid black; text-align: center;'>{srNo}</td>");
@@ -3689,7 +3574,6 @@ namespace TDSGScrapManagement.Data.Repositories
                         isFirstRow = false;
                     }
 
-                    // table.Append($"<td style='border: 1px solid black; text-align: center;'>{item.ScrapTicketNo}</td>");
                     table.Append($"<td style='border: 1px solid black; text-align: center;'>{item.Category}</td>");
                     table.Append($"<td style='border: 1px solid black; text-align: center;'>{item.SumQty}</td>");
                     table.Append($"<td style='border: 1px solid black;'></td>");
@@ -3700,7 +3584,6 @@ namespace TDSGScrapManagement.Data.Repositories
                     departmentTotalQty += Convert.ToInt32(item.SumQty);
                 }
 
-                // Department Total Row
                 table.Append("<tr>");
                 table.Append($"<td style='border: 1px solid black; font-weight: bold;'> {department.Key} Total</td>");
                 table.Append($"<td style='border: 1px solid black;'></td>");
@@ -3714,7 +3597,6 @@ namespace TDSGScrapManagement.Data.Repositories
                 srNo++;
             }
 
-            // Grand Total Row
             table.Append("<tr>");
             table.Append("<td style='border: 1px solid black; font-weight: bold;'>Grand Total</td>");
             table.Append("<td style='border: 1px solid black;'></td>");
@@ -3743,7 +3625,6 @@ namespace TDSGScrapManagement.Data.Repositories
                     {
                         command.CommandType = CommandType.StoredProcedure;
 
-                        // Add input parameters
                         command.Parameters.Add(new SqlParameter("@DepartmentId", ringi.DepartmentId.HasValue ? (object)ringi.DepartmentId.Value : DBNull.Value));
                         command.Parameters.Add(new SqlParameter("@RingiApprovalItemId", ringi.RingiApprovalItemId.HasValue ? (object)ringi.RingiApprovalItemId.Value : DBNull.Value));
                         command.Parameters.Add(new SqlParameter("@RingiNo", ringi.RingiNo ?? (object)DBNull.Value));
@@ -3775,17 +3656,14 @@ namespace TDSGScrapManagement.Data.Repositories
                         command.Parameters.Add(new SqlParameter("@TotalAmount_INR", ringi.TotalAmount_INR.HasValue ? (object)ringi.TotalAmount_INR.Value : DBNull.Value));
                         command.Parameters.Add(new SqlParameter("@CreatedDate", ringi.CreatedDate.HasValue ? (object)ringi.CreatedDate.Value : DBNull.Value));
 
-                        // Output parameter
                         SqlParameter outputParam = new SqlParameter("@RingiId", SqlDbType.Int)
                         {
                             Direction = ParameterDirection.Output
                         };
                         command.Parameters.Add(outputParam);
 
-                        // Execute the procedure
                         await command.ExecuteNonQueryAsync();
 
-                        // Retrieve the output value
                         newRingiId = outputParam.Value != DBNull.Value ? (int?)outputParam.Value : null;
                     }
                 }
@@ -3812,21 +3690,17 @@ namespace TDSGScrapManagement.Data.Repositories
                     {
                         command.CommandType = CommandType.StoredProcedure;
 
-                        // Input parameters
                         command.Parameters.Add(new SqlParameter("@RingiId", SqlDbType.Int) { Value = ringiId });
                         command.Parameters.Add(new SqlParameter("@RingiNo", SqlDbType.VarChar, 50) { Value = ringiNo });
 
-                        // Output parameter
                         SqlParameter outputParam = new SqlParameter("@Return_RingiNo", SqlDbType.VarChar, 50)
                         {
                             Direction = ParameterDirection.Output
                         };
                         command.Parameters.Add(outputParam);
 
-                        // Execute the procedure
                         await command.ExecuteNonQueryAsync();
 
-                        // Retrieve the output value
                         updatedRingiNo = outputParam.Value.ToString();
                     }
                 }
@@ -3844,10 +3718,8 @@ namespace TDSGScrapManagement.Data.Repositories
             StringBuilder table = new StringBuilder();
             table.Append("<table style='width: 100%; border-collapse: collapse; border: 1px solid black;'><tbody>");
 
-            // Table Header
             table.Append("<tr>");
-            string[] headers = { "Sr.No", "Department", //"Scrap Ticket No.",
-                                                        "Category", "Sum of Qty", "Sum of Amt", "Amt. in Mn INR" };
+            string[] headers = { "Sr.No", "Department", "Category", "Sum of Qty", "Sum of Amt", "Amt. in Mn INR" };
             foreach (var header in headers)
             {
                 table.Append($"<th style='border: 1px solid black; padding: 5px; text-align: center;'>{header}</th>");
@@ -3860,19 +3732,17 @@ namespace TDSGScrapManagement.Data.Repositories
             foreach (var department in data.GroupBy(d => d.Department))
             {
                 double departmentTotalQty = 0;
-                int departmentRowCount = department.Count() * 2; // Two rows per Scrap Ticket
+                int departmentRowCount = department.Count() * 2;
                 bool isFirstRow = true;
 
                 foreach (var item in department)
                 {
-                    double minusQty = item.MinusQty.HasValue ? item.MinusQty.Value * -1 : 0; // Ensure MinusQty is negative or zero
+                    double minusQty = item.MinusQty.HasValue ? item.MinusQty.Value * -1 : 0;
                     double sumQty = item.SumQty ?? 0;
 
-                    // Ensure proper display of zero values
                     string formattedMinusQty = Math.Abs(minusQty) == 0 ? "0" : minusQty.ToString();
                     string formattedSumQty = Math.Abs(sumQty) == 0 ? "0" : sumQty.ToString();
 
-                    // First row for Category (SumQty)
                     table.Append("<tr>");
                     if (isFirstRow)
                     {
@@ -3880,14 +3750,12 @@ namespace TDSGScrapManagement.Data.Repositories
                         table.Append($"<td rowspan='{departmentRowCount}' style='border: 1px solid black; text-align: center;'>{item.Department}</td>");
                         isFirstRow = false;
                     }
-                    //table.Append($"<td rowspan='2' style='border: 1px solid black; text-align: center;'>{item.ScrapTicketNo}</td>");
                     table.Append($"<td style='border: 1px solid black; text-align: center;'>{item.Category}</td>");
                     table.Append($"<td style='border: 1px solid black; text-align: center;'>{formattedMinusQty}</td>");
                     table.Append("<td style='border: 1px solid black;'></td>");
                     table.Append("<td style='border: 1px solid black;'></td>");
                     table.Append("</tr>");
 
-                    // Second row for Category2 (MinusQty)
                     table.Append("<tr>");
                     table.Append($"<td style='border: 1px solid black; text-align: center;'>{item.Category2}</td>");
                     table.Append($"<td style='border: 1px solid black; text-align: center;'>{formattedSumQty}</td>");
@@ -3895,10 +3763,9 @@ namespace TDSGScrapManagement.Data.Repositories
                     table.Append("<td style='border: 1px solid black;'></td>");
                     table.Append("</tr>");
 
-                    departmentTotalQty += sumQty + minusQty; // Adjust total calculation
+                    departmentTotalQty += sumQty + minusQty;
                 }
 
-                // Department Total Row
                 table.Append("<tr>");
                 table.Append($"<td colspan='4' style='border: 1px solid black; font-weight: bold;'>{department.Key} Total</td>");
                 table.Append("<td style='border: 1px solid black; text-align: center; font-weight: bold;'>" + (Math.Abs(departmentTotalQty) == 0 ? "0" : departmentTotalQty.ToString()) + "</td>");
@@ -3910,7 +3777,6 @@ namespace TDSGScrapManagement.Data.Repositories
                 srNo++;
             }
 
-            // Grand Total Row
             table.Append("<tr>");
             table.Append("<td colspan='4' style='border: 1px solid black; font-weight: bold;'>Grand Total</td>");
             table.Append("<td style='border: 1px solid black; text-align: center; font-weight: bold;'>" + (Math.Abs(grandTotalQty) == 0 ? "0" : grandTotalQty.ToString()) + "</td>");
@@ -4098,6 +3964,7 @@ namespace TDSGScrapManagement.Data.Repositories
                         scrapDetails.ValidationErrors = null;
                         scrapDetails.ValidationStatus = ValidationStatus.Validated.ToString();
 
+                        //send mail
                         await _context.SaveChangesAsync();
                     }
                 }
@@ -4194,5 +4061,61 @@ namespace TDSGScrapManagement.Data.Repositories
                 }
             }
         }
+
+        public async Task<bool> UpdateReuseScrapAmount(string plantcode, string scrapTicketNo, string materialCode, string storageLocation, decimal quantity, decimal amount)
+        {
+            var connection = _context.Database.GetDbConnection();
+
+            try
+            {
+                await connection.OpenAsync();
+
+                using var command = connection.CreateCommand();
+                command.CommandText = "SPP_UpdateReuseScrapDetailsAmount";
+                command.CommandType = CommandType.StoredProcedure;
+
+                command.Parameters.Add(new SqlParameter("@PlantCode", SqlDbType.NVarChar, 100) { Value = plantcode });
+                command.Parameters.Add(new SqlParameter("@StorageLocation", SqlDbType.NVarChar, 100) { Value = storageLocation });
+                command.Parameters.Add(new SqlParameter("@MaterialCode", SqlDbType.NVarChar, 100) { Value = materialCode });
+                command.Parameters.Add(new SqlParameter("@Quantity", SqlDbType.Decimal) { Value = quantity });
+                command.Parameters.Add(new SqlParameter("@ScrapTicketNo", SqlDbType.NVarChar, 100) { Value = scrapTicketNo });
+                command.Parameters.Add(new SqlParameter("@Amount", SqlDbType.Decimal) { Value = amount });
+
+                await command.ExecuteNonQueryAsync();
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                CallException(ex, "UpdateReuseScrapAmount");
+                return false;
+            }
+            finally
+            {
+                await connection.CloseAsync();
+            }
+        }
+
+        public async Task InsertJobRunLogAsync(string jobName, DateTime runTime)
+        {
+            var log = new JobRunLog
+            {
+                JobName = jobName,
+                RunTime = runTime
+            };
+
+            _context.JobRunLogs.Add(log);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<DateTime?> GetLastRunTimeAsync(string jobName)
+        {
+            return await _context.JobRunLogs
+                .Where(j => j.JobName.ToLower() == jobName.ToLower())
+                .OrderByDescending(j => j.RunTime)
+                .Select(j => (DateTime?)j.RunTime)
+                .FirstOrDefaultAsync();
+        }
+
     }
 }
