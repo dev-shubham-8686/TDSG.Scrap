@@ -1694,6 +1694,7 @@ namespace TDSGScrapManagement.Data.Repositories
             return false;
         }
 
+        //not in use
         public async Task<bool> UpdateApproveAskToAmend(int workflowId, int userId, ApprovalStatus type, string comment, int scrapId, bool? isSapReversal = null)
         {
             try
@@ -1756,27 +1757,6 @@ namespace TDSGScrapManagement.Data.Repositories
                                 getScrapMaster.Status = ApprovalTaskStatus.Completed.ToString();
                                 await _context.SaveChangesAsync();
                                 var sendNotification3 = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.Completed, null, 0);
-
-
-                                string movementType = await _context.ScrapMaster
-                                    .Join(_context.MovementTypeMasters, sm => sm.MovementTypeId, mtm => mtm.MovementTypeId, (sm, mtm) => new { sm, mtm })
-                                    .Where(x => string.IsNullOrEmpty(x.sm.MovementTypeMaster_Other) && x.sm.ScrapId == scrapId && (x.sm.IsDeleted == null || x.sm.IsDeleted == false))
-                                    .Select(x => x.mtm.MovementTypeName).FirstOrDefaultAsync();
-                                if (movementType != null)
-                                {
-                                    if (movementType == "Regular scrap.")
-                                    {
-                                        await PostScrapDetails(scrapId, "C");
-                                    }
-                                    else if (movementType == "Material consumption" || movementType == "Recoverable")
-                                    {
-                                        await PostScrapDetails(scrapId, "E");
-                                    }
-                                    else
-                                    {
-                                        await PostScrapDetails(scrapId, "G");
-                                    }
-                                }
                                 return true;
                             }
                         }
@@ -1806,11 +1786,6 @@ namespace TDSGScrapManagement.Data.Repositories
                         await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), requestTaskData.Role, requestTaskData.Comments, requestTaskData.Status, userId, ApprovalTaskStatus.UnderAmendment.ToString(), 0);
 
                         var sendNotification4 = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.Amended, comment, workflowId);
-
-                        if (isSapReversal == true)
-                        {
-                            await PostScrapDetails(scrapId, "B");
-                        }
 
                         return true;
                     }
@@ -1928,11 +1903,29 @@ namespace TDSGScrapManagement.Data.Repositories
                                 getScrapMaster.Status = ApprovalTaskStatus.Completed.ToString();
                                 await _context.SaveChangesAsync();
                                 var sendNotification3 = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.Completed, null, 0);
-
+                                
+                                string movementType = await _context.ScrapMaster
+                                    .Join(_context.MovementTypeMasters, sm => sm.MovementTypeId, mtm => mtm.MovementTypeId, (sm, mtm) => new { sm, mtm })
+                                    .Where(x => string.IsNullOrEmpty(x.sm.MovementTypeMaster_Other) && x.sm.ScrapId == scrapId && (x.sm.IsDeleted == null || x.sm.IsDeleted == false))
+                                    .Select(x => x.mtm.MovementTypeName).FirstOrDefaultAsync();
+                                if (movementType != null)
+                                {
+                                    if (movementType == "Regular scrap.")
+                                    {
+                                        await PostScrapDetails(scrapId, "C");
+                                    }
+                                    else if (movementType == "Material consumption" || movementType == "Recoverable")
+                                    {
+                                        await PostScrapDetails(scrapId, "E");
+                                    }
+                                    else
+                                    {
+                                        await PostScrapDetails(scrapId, "G");
+                                    }
+                                }
                                 return true;
                             }
                         }
-
                     }
                     else
                     {
@@ -1959,6 +1952,10 @@ namespace TDSGScrapManagement.Data.Repositories
                         await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), requestTaskData.Role, requestTaskData.Comments, requestTaskData.Status, userId, ApprovalTaskStatus.UnderAmendment.ToString(), 0);
 
                         var sendNotification4 = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.Amended, comment, workflowId);
+                        if (isSapReversal == true)
+                        {
+                            await PostScrapDetails(scrapId, "B");
+                        }
                         return true;
                     }
                 }
@@ -3964,8 +3961,9 @@ namespace TDSGScrapManagement.Data.Repositories
                         scrapDetails.ValidationErrors = null;
                         scrapDetails.ValidationStatus = ValidationStatus.Validated.ToString();
 
-                        //send mail
                         await _context.SaveChangesAsync();
+
+                        await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.SerialNumberValidated);
                     }
                 }
             }
@@ -4060,6 +4058,8 @@ namespace TDSGScrapManagement.Data.Repositories
                     }
                 }
             }
+
+            _apiCallHelper.PostScrapDetails();
         }
 
         public async Task<bool> UpdateReuseScrapAmount(string plantcode, string scrapTicketNo, string materialCode, string storageLocation, decimal quantity, decimal amount)

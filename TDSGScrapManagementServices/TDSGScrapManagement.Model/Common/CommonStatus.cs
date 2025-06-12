@@ -85,7 +85,8 @@
         PcrnRequired = 34,
         AdvisorData = 35,
         SubmitAdvsior = 36,
-        RingiGenerate = 37
+        RingiGenerate = 37,
+        SerialNumberValidated = 38
     }
 
     public enum HistoryAction
