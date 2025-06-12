@@ -80,6 +80,8 @@ namespace TDSGScrapManagement.Model.View
         public string? Category_Other { get; set; }
 
         public string? SubCategory_Other { get; set; }
+
+        public bool? IsFullyValidated { get; set; }
     }
 
     public class ScrapMasterAttachmentView
