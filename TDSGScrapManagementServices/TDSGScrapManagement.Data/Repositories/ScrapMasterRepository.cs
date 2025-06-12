@@ -164,6 +164,17 @@ namespace TDSGScrapManagement.Data.Repositories
 
                 vWScrapmaster.SeqNumber = seqNum;
 
+                var scrapStatusCheck = await _context.ScrapValidationStatusViews.Where(c => c.ScrapId == ScrapId).FirstOrDefaultAsync();
+
+                if (scrapStatusCheck != null)
+                {
+                    vWScrapmaster.IsFullyValidated = scrapStatusCheck.IsFullyValidated;
+                }
+                else
+                {
+                    vWScrapmaster.IsFullyValidated = true; //show submit button
+                }
+
                 var scrapApprovers = await _context.WorkflowMasters.FirstOrDefaultAsync(x => x.FormId == ScrapId && x.Status == ApprovalTaskStatus.InReview.ToString() && x.IsActive == true);
 
                 if (scrapApprovers != null)

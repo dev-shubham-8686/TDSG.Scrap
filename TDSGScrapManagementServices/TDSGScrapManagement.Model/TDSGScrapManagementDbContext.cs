@@ -131,6 +131,8 @@ public partial class TDSGScrapManagementDbContext : DbContext
 
     public virtual DbSet<JobRunLog> JobRunLogs { get; set; }
 
+    public virtual DbSet<ScrapValidationStatusView> ScrapValidationStatusViews { get; set; }
+
     public async Task CallScrapApproverMatrix(int userId, int scrapId, int? selectedUserId, bool? IsNa)
     {
         var userIdParam = new Microsoft.Data.SqlClient.SqlParameter("@UserId", userId);

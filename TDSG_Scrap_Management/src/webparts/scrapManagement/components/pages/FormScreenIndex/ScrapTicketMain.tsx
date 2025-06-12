@@ -1165,7 +1165,18 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
             </Button>
           )}
 
-          {!submitted && activeKey === "1" && (
+          {/* {!submitted && activeKey === "1" && (
+            <Button
+              type="primary"
+              className="btn btn-primary mb-8"
+              onClick={() => onSubmitButton()}
+              disabled={isViewMode}
+            >
+              Submit
+            </Button>
+          )} */}
+
+          {activeKey === "1" && existingScrapMaster && existingScrapMaster.IsFullyValidated == true && (
             <Button
               type="primary"
               className="btn btn-primary mb-8"
