@@ -8,6 +8,8 @@ export interface ScrapMasterDetailsModel {
   UOMId?: number | null;
   SAPAreaId?: number | null;
   GlCode?: string | null;
+  ValidationStatus?: string | null;
+  ValidationErrors?: string | null;
   Memo?: string | null;
   IsNew?: boolean | null;
   ScrapMasterDetailsAttachmentView: AppUploadFileModel[];

@@ -144,6 +144,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
   const [loading, setLoading] = React.useState<boolean>(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [errorModalVisible, setErrorModalVisible] = useState(false);
+  const [currentErrorText, setCurrentErrorText] = useState("");
   const [selectedMaterialTypeName, setSelectedMaterialTypeName] =
     React.useState<string | null>(null);
   const webPartContext = React.useContext(WebPartContext);
@@ -1240,6 +1242,57 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       ),
     },
     {
+      title: "Status",
+      render: (text: any, record: any) => {
+        const status = record.ValidationStatus;
+        const isValidated = status === "Validated";
+        const isInProgress = status === "ValidationInProgress";
+
+        const getColor = () => {
+          if (isValidated) return "green";
+          if (isInProgress) return "orange";
+          return "red";
+        };
+
+        const showErrorLink =
+          !isValidated && !isInProgress && record.ValidationErrors;
+
+        return (
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            {status ? (
+              <>
+                <span
+                  style={{
+                    color: getColor(),
+                    fontWeight: "bold",
+                    border: `1px solid ${getColor()}`,
+                    padding: "2px 6px",
+                    borderRadius: 4,
+                  }}
+                >
+                  {status}
+                </span>
+
+                {showErrorLink && (
+                  <a
+                    style={{ color: "red", cursor: "pointer" }}
+                    onClick={() => {
+                      setCurrentErrorText(record.ValidationErrors);
+                      setErrorModalVisible(true);
+                    }}
+                  >
+                    Errors
+                  </a>
+                )}
+              </>
+            ) : (
+              <span>-</span>
+            )}
+          </div>
+        );
+      },
+    },
+    {
       title: "Action",
       render: (text: any, record: any) => (
         <Button
@@ -2217,6 +2270,19 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           </Table>
         </Modal>
       </Form>
+      <Modal
+        title="Validation Errors"
+        open={errorModalVisible}
+        onCancel={() => setErrorModalVisible(false)}
+        footer={null}
+      >
+        <ul style={{ color: "red" }}>
+          {currentErrorText.split(/\\n|\n/).map((err, idx) => (
+            <li key={idx}>{err}</li>
+          ))}
+        </ul>
+      </Modal>
+
       <Spin spinning={mastersIsLoading || loading} fullscreen />
     </>
   );

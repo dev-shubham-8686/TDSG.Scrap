@@ -82,7 +82,7 @@ namespace TDSGScrapManagement.Data.ApiCalls
             return result?.FirstOrDefault()?.Quantity ?? 0;
         }
 
-        public async Task<string> PostScrapDetails(
+        public async Task<(string, decimal)> PostScrapDetails(
             string scrapTicketNo,
             string plantCode,
             string materialCode,
@@ -90,11 +90,11 @@ namespace TDSGScrapManagement.Data.ApiCalls
             string quantity,
             string flag,
             string serialNumber = "X",
-            string batch = "X",
-            string valuation = "X",
             string gLCode = "X",
             string costCenter = "X",
-            string assetCode = "X")
+            string assetCode = "X",
+            string batch = "X",
+            string valuation = "X")
         {
             try
             {
@@ -130,24 +130,23 @@ namespace TDSGScrapManagement.Data.ApiCalls
                     _logger.LogInformation("Post Request Sent");
 
                     var response = await httpClient.SendAsync(request);
-                    response.EnsureSuccessStatusCode();
                     if (response.IsSuccessStatusCode)
                     {
-
                         var result = await response.Content.ReadAsStringAsync();
                         _logger.LogInformation("Post Response Received");
 
                         var postResponse = JsonConvert.DeserializeObject<PostScrapDetailsApiResponse>(result);
                         _logger.LogInformation($"SAP Message: {postResponse.MESSAGE}");
                         _logger.LogInformation($"SAP Document No: {postResponse.DOC_NO}");
+                        _logger.LogInformation($"SAP Value: {postResponse.VALUE}");
 
-                        if (postResponse.MESSAGE == "success")
+                        if (postResponse.MESSAGE.ToLower() == "success")
                         {
-                            return postResponse.DOC_NO;
+                            return (postResponse.DOC_NO, postResponse.VALUE);
                         }
                         else
                         {
-                            return string.Empty;
+                            return (string.Empty, 0);
                         }
                     }
                     else
@@ -155,19 +154,19 @@ namespace TDSGScrapManagement.Data.ApiCalls
                         _logger.LogWarning("POST request failed with status code: {StatusCode}", response.StatusCode);
                         var errorContent = await response.Content.ReadAsStringAsync();
                         _logger.LogWarning("Response content: {Content}", errorContent);
-                        return "POST_FAILED";
+                        return (string.Empty, 0);
                     }
                 }
                 else
                 {
                     _logger.LogInformation("CSRF token is empty.");
-                    return string.Empty;
+                    return (string.Empty, 0);
                 }
             }
             catch (Exception ex)
             {
                 _logger.LogError($"PostScrapDetails Error: {ex}");
-                return string.Empty;
+                return (string.Empty, 0);
             }
         }
     }
