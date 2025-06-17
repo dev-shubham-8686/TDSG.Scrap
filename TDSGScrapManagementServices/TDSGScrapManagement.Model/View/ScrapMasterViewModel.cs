@@ -127,6 +127,8 @@ namespace TDSGScrapManagement.Model.View
         public string? ValidationStatus { get; set; }
 
         public string? ValidationErrors { get; set; }
+
+        public bool? IsSerialValidated { get; set; }
     }
 
     public class SerialNumMasterView
@@ -291,10 +293,23 @@ namespace TDSGScrapManagement.Model.View
     public class DepartmentScrapData
     {
         public string? Department { get; set; }
+
         public string? ScrapTicketNo { get; set; }
+
         public string? Category { get; set; }
+
         public double? SumQty { get; set; }
+
+        public double? SumAmount { get; set; }
+
+        public double? SumAmountMn { get; set; }
+
         public string? Category2 { get; set; }
+
         public double? MinusQty { get; set; }
+
+        public double? MinusAmount { get; set; }
+
+        public double? MinusAmountMn { get; set; }
     }
 }

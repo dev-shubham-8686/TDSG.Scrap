@@ -102,7 +102,11 @@ string logFilePath = Path.Combine(logDirectory, $"log-.txt");
 Log.Logger = new LoggerConfiguration()
     .ReadFrom.Configuration(builder.Configuration)
     .MinimumLevel.Information()
-    .WriteTo.File(logFilePath, rollingInterval: RollingInterval.Day,
+    .MinimumLevel.Override("Microsoft", Serilog.Events.LogEventLevel.Warning)
+    .MinimumLevel.Override("Microsoft.AspNetCore", Serilog.Events.LogEventLevel.Warning)
+    .MinimumLevel.Override("System", Serilog.Events.LogEventLevel.Warning)
+    .WriteTo.File(logFilePath,
+        rollingInterval: RollingInterval.Day,
         rollOnFileSizeLimit: true,
         retainedFileCountLimit: 7,
         outputTemplate: "[{Timestamp:yyyy-MM-dd HH:mm:ss}] [{Level:u3}] {Message:lj}{NewLine}{Exception}")

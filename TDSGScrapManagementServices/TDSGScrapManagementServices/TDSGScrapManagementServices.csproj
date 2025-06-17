@@ -67,6 +67,9 @@
     <None Update="Emailtemplate\Scrap_RingiGenerate.html">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="Emailtemplate\Scrap_SerialNumberValidated.html">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="Emailtemplate\Scrap_Submitted.html">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>

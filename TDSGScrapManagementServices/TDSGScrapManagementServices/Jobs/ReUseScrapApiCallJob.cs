@@ -21,6 +21,8 @@ namespace TDSGScrapManagementServices.Jobs
         public async Task<string> GetDataAsync(string url)
         {
             var httpclient = _httpClientFactory.CreateClient();
+            httpclient.DefaultRequestHeaders.Add("Authorization", _configuration["ApiAuthenticationCode"]);
+            //httpclient.DefaultRequestHeaders.Add("Cookie", _configuration["ApiCookie"]);
 
             var response = await httpclient.GetAsync(url);
             response.EnsureSuccessStatusCode();

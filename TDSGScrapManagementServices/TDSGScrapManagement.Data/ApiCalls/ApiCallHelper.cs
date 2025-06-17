@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using Azure.Core;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using System.Text;
@@ -29,7 +30,7 @@ namespace TDSGScrapManagement.Data.ApiCalls
                 var request = new HttpRequestMessage(HttpMethod.Get, _configuration["ApiUrls:ValidateSerialNumber"]);
                 request.Headers.Add("X-CSRF-Token", "fetch");
                 request.Headers.Add("Authorization", _configuration["ApiAuthenticationCode"]);
-                request.Headers.Add("Cookie", _configuration["ApiCookie"]);
+                //request.Headers.Add("Cookie", _configuration["ApiCookie"]);
 
                 _logger.LogInformation("CSRF Token Get Call");
 
@@ -64,6 +65,8 @@ namespace TDSGScrapManagement.Data.ApiCalls
         public async Task<string> GetDataAsync(string url)
         {
             var httpclient = _httpClientFactory.CreateClient();
+            httpclient.DefaultRequestHeaders.Add("Authorization", _configuration["ApiAuthenticationCode"]);
+            //httpclient.DefaultRequestHeaders.Add("Cookie", _configuration["ApiCookie"]);
 
             var response = await httpclient.GetAsync(url);
             response.EnsureSuccessStatusCode();
@@ -75,8 +78,9 @@ namespace TDSGScrapManagement.Data.ApiCalls
             string baseUrl = _configuration["ApiUrls:ValidateSerialNumber"];
 
             string url = $"{baseUrl}?plant={plantCode.ToUpper()}&material={materialCode}&storage_location={storageLocation}&serial_number={serialNumber}";
-
+            _logger.LogInformation($"{url}");
             var json = await GetDataAsync(url);
+            _logger.LogInformation($"{json}");
             var result = JsonConvert.DeserializeObject<List<ValidateSerialNumberResponse>>(json);
 
             return result?.FirstOrDefault()?.Quantity ?? 0;
@@ -106,7 +110,9 @@ namespace TDSGScrapManagement.Data.ApiCalls
                     var request = new HttpRequestMessage(HttpMethod.Post, _configuration["ApiUrls:PostScrapDetails"]);
                     request.Headers.Add("X-CSRF-Token", csrfToken);
                     request.Headers.Add("Authorization", _configuration["ApiAuthenticationCode"]);
-                    request.Headers.Add("Cookie", _configuration["ApiCookie"]);
+                    //request.Headers.Add("Cookie", _configuration["ApiCookie"]);
+
+                    _logger.LogInformation($"URL : {_configuration["ApiUrls:PostScrapDetails"]}");
 
                     var payload = new
                     {
@@ -126,6 +132,8 @@ namespace TDSGScrapManagement.Data.ApiCalls
                     };
 
                     request.Content = new StringContent(JsonConvert.SerializeObject(payload), Encoding.UTF8, "application/json");
+
+                    _logger.LogInformation($"Content : {JsonConvert.SerializeObject(payload)}");
 
                     _logger.LogInformation("Post Request Sent");
 
@@ -151,9 +159,9 @@ namespace TDSGScrapManagement.Data.ApiCalls
                     }
                     else
                     {
-                        _logger.LogWarning("POST request failed with status code: {StatusCode}", response.StatusCode);
+                        _logger.LogInformation("POST request failed with status code: {StatusCode}", response.StatusCode);
                         var errorContent = await response.Content.ReadAsStringAsync();
-                        _logger.LogWarning("Response content: {Content}", errorContent);
+                        _logger.LogInformation("Response content: {Content}", errorContent);
                         return (string.Empty, 0);
                     }
                 }

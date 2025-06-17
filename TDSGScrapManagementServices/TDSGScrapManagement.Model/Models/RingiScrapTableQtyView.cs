@@ -26,8 +26,20 @@ namespace TDSGScrapManagement.Model.Models
 
         public double? ScrapTotalQuantity { get; set; }
 
+        public double? ScrapTotalAmount { get; set; }
+
+        public double? ScrapTotalAmountInMn { get; set; }
+
         public double? ReUseScrapTotalQuantity { get; set; }
 
+        public double? ReUseScrapTotalAmount { get; set; }
+
+        public double? ReUseScrapTotalAmountInMn { get; set; }
+
         public double? GrandTotalQuantity { get; set; }
+
+        public double? GrandTotalAmount { get; set; }
+
+        public double? GrandTotalAmountInMn { get; set; }
     }
 }
