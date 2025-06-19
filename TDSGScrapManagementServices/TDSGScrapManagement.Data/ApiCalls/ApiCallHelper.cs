@@ -29,7 +29,7 @@ namespace TDSGScrapManagement.Data.ApiCalls
                 var request = new HttpRequestMessage(HttpMethod.Get, _configuration["ApiUrls:ValidateSerialNumber"]);
                 request.Headers.Add("X-CSRF-Token", "fetch");
                 request.Headers.Add("Authorization", _configuration["ApiAuthenticationCode"]);
-                request.Headers.Add("Cookie", _configuration["ApiCookie"]);
+                //request.Headers.Add("Cookie", _configuration["ApiCookie"]);
 
                 _logger.LogInformation("CSRF Token Get Call");
 
@@ -64,6 +64,8 @@ namespace TDSGScrapManagement.Data.ApiCalls
         public async Task<string> GetDataAsync(string url)
         {
             var httpclient = _httpClientFactory.CreateClient();
+            httpclient.DefaultRequestHeaders.Add("Authorization", _configuration["ApiAuthenticationCode"]);
+            //httpclient.DefaultRequestHeaders.Add("Cookie", _configuration["ApiCookie"]);
 
             var response = await httpclient.GetAsync(url);
             response.EnsureSuccessStatusCode();
@@ -75,14 +77,15 @@ namespace TDSGScrapManagement.Data.ApiCalls
             string baseUrl = _configuration["ApiUrls:ValidateSerialNumber"];
 
             string url = $"{baseUrl}?plant={plantCode.ToUpper()}&material={materialCode}&storage_location={storageLocation}&serial_number={serialNumber}";
-
+            _logger.LogInformation($"{url}");
             var json = await GetDataAsync(url);
+            _logger.LogInformation($"{json}");
             var result = JsonConvert.DeserializeObject<List<ValidateSerialNumberResponse>>(json);
 
             return result?.FirstOrDefault()?.Quantity ?? 0;
         }
 
-        public async Task<string> PostScrapDetails(
+        public async Task<(string, decimal, string)> PostScrapDetails(
             string scrapTicketNo,
             string plantCode,
             string materialCode,
@@ -90,11 +93,11 @@ namespace TDSGScrapManagement.Data.ApiCalls
             string quantity,
             string flag,
             string serialNumber = "X",
-            string batch = "X",
-            string valuation = "X",
             string gLCode = "X",
             string costCenter = "X",
-            string assetCode = "X")
+            string assetCode = "X",
+            string batch = "X",
+            string valuation = "X")
         {
             try
             {
@@ -106,7 +109,9 @@ namespace TDSGScrapManagement.Data.ApiCalls
                     var request = new HttpRequestMessage(HttpMethod.Post, _configuration["ApiUrls:PostScrapDetails"]);
                     request.Headers.Add("X-CSRF-Token", csrfToken);
                     request.Headers.Add("Authorization", _configuration["ApiAuthenticationCode"]);
-                    request.Headers.Add("Cookie", _configuration["ApiCookie"]);
+                    //request.Headers.Add("Cookie", _configuration["ApiCookie"]);
+
+                    _logger.LogInformation($"URL : {_configuration["ApiUrls:PostScrapDetails"]}");
 
                     var payload = new
                     {
@@ -127,47 +132,48 @@ namespace TDSGScrapManagement.Data.ApiCalls
 
                     request.Content = new StringContent(JsonConvert.SerializeObject(payload), Encoding.UTF8, "application/json");
 
+                    _logger.LogInformation($"Content : {JsonConvert.SerializeObject(payload)}");
+
                     _logger.LogInformation("Post Request Sent");
 
                     var response = await httpClient.SendAsync(request);
-                    response.EnsureSuccessStatusCode();
                     if (response.IsSuccessStatusCode)
                     {
-
                         var result = await response.Content.ReadAsStringAsync();
                         _logger.LogInformation("Post Response Received");
 
                         var postResponse = JsonConvert.DeserializeObject<PostScrapDetailsApiResponse>(result);
                         _logger.LogInformation($"SAP Message: {postResponse.MESSAGE}");
                         _logger.LogInformation($"SAP Document No: {postResponse.DOC_NO}");
+                        _logger.LogInformation($"SAP Value: {postResponse.VALUE}");
 
-                        if (postResponse.MESSAGE == "success")
+                        if (postResponse.MESSAGE.ToLower() == "success")
                         {
-                            return postResponse.DOC_NO;
+                            return (postResponse.DOC_NO, postResponse.VALUE, null);
                         }
                         else
                         {
-                            return string.Empty;
+                            return (string.Empty, 0, postResponse.MESSAGE);
                         }
                     }
                     else
                     {
-                        _logger.LogWarning("POST request failed with status code: {StatusCode}", response.StatusCode);
+                        _logger.LogInformation("POST request failed with status code: {StatusCode}", response.StatusCode);
                         var errorContent = await response.Content.ReadAsStringAsync();
-                        _logger.LogWarning("Response content: {Content}", errorContent);
-                        return "POST_FAILED";
+                        _logger.LogInformation("Response content: {Content}", errorContent);
+                        return (string.Empty, 0, errorContent);
                     }
                 }
                 else
                 {
                     _logger.LogInformation("CSRF token is empty.");
-                    return string.Empty;
+                    return (string.Empty, 0, null);
                 }
             }
             catch (Exception ex)
             {
                 _logger.LogError($"PostScrapDetails Error: {ex}");
-                return string.Empty;
+                return (string.Empty, 0, null);
             }
         }
     }

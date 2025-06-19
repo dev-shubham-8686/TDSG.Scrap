@@ -22,11 +22,8 @@ export const validateScrapDetails = (
     //if (!record.GlCode?.trim()) errorMessages.push("GL Code");
     if (!record.Memo?.trim()) errorMessages.push("Memo");
 
-    console.log(missingFields);
-
     if (errorMessages.length > 0) {
       missingFields.push(`${"Row"}: ${errorMessages.join(", ")}`);
-      console.log(missingFields);
     }
   });
 

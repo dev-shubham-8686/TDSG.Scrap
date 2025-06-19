@@ -44,5 +44,7 @@ namespace TDSGScrapManagement.Model.Models
         public string? ValidationStatus { get; set; }
 
         public string? ValidationErrors { get; set; }
+
+        public decimal? Amount { get; set; }
     }
 }

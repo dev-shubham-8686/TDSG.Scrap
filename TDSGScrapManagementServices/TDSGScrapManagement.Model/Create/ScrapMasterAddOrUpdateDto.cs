@@ -211,6 +211,8 @@ namespace TDSGScrapManagement.Model.Create
     {
         public bool? Result { get; set; }
 
+        public bool? SerialChange { get; set; }
+
         public string? ValidationMsg { get; set; }
     }
 

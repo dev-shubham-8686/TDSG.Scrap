@@ -65,7 +65,7 @@ public partial class TDSGScrapManagementDbContext : DbContext
 
     public virtual DbSet<UserRoleMaster> UserRoleMasters { get; set; }
 
-    public virtual DbSet<CategoryMaster> CategoryMasters { get; set; }  
+    public virtual DbSet<CategoryMaster> CategoryMasters { get; set; }
 
     public virtual DbSet<SubCategoryMaster> SubCategoryMasters { get; set; }
 
@@ -120,7 +120,9 @@ public partial class TDSGScrapManagementDbContext : DbContext
     public virtual DbSet<AllEmployeeView> AllEmployeeViews { get; set; }
 
     public virtual DbSet<IgMemberMasterView> IgMemberMasterViews { get; set; }
+
     public virtual DbSet<DepartmentMaster> MREF_DepartmentMasterViews { get; set; }
+
     public virtual DbSet<DivisionMaster> MREF_DivisionMasterViews { get; set; }
 
     public virtual DbSet<ScrapMasterDetailsDbView> ScrapMasterDetailsDbViews { get; set; }
@@ -131,7 +133,11 @@ public partial class TDSGScrapManagementDbContext : DbContext
 
     public virtual DbSet<JobRunLog> JobRunLogs { get; set; }
 
-    public virtual DbSet<ScrapValidationStatusView> ScrapValidationStatusViews { get; set; }
+    public virtual DbSet<ScrapErrorView> ScrapErrorViews { get; set; }
+
+    public virtual DbSet<ScrapFlagMaster> ScrapFlagMasters { get; set; }
+
+    public virtual DbSet<ScrapFlagMasterLog> ScrapFlagMasterLogs { get; set; }
 
     public async Task CallScrapApproverMatrix(int userId, int scrapId, int? selectedUserId, bool? IsNa)
     {
@@ -139,7 +145,6 @@ public partial class TDSGScrapManagementDbContext : DbContext
         var scrapIdParam = new Microsoft.Data.SqlClient.SqlParameter("@ScrapId", scrapId);
         var selectedUserIdParam = new Microsoft.Data.SqlClient.SqlParameter("@SelectedUserId", selectedUserId ?? (object)DBNull.Value);
         await Database.ExecuteSqlRawAsync("EXECUTE dbo.SPP_ScrapApproverMatrix @UserId, @ScrapId, @SelectedUserId", userIdParam, scrapIdParam, selectedUserIdParam);
-
     }
 
     public async Task SPP_UpdateScrapMaster_Remove_On_IsReUseMaterial(int scrapId, bool isReUseMaterial, int updatedBy)
@@ -147,9 +152,8 @@ public partial class TDSGScrapManagementDbContext : DbContext
         var scrapIdParam = new Microsoft.Data.SqlClient.SqlParameter("@ScrapId", scrapId);
         var isReUseMaterialParam = new Microsoft.Data.SqlClient.SqlParameter("@IsReUseMaterial", isReUseMaterial);
         var updatedByParam = new Microsoft.Data.SqlClient.SqlParameter("@UpdatedBy", updatedBy);
-       
-        await Database.ExecuteSqlRawAsync("EXECUTE dbo.SPP_UpdateScrapMaster_Remove_On_IsReUseMaterial @ScrapId, @IsReUseMaterial, @UpdatedBy", scrapIdParam, isReUseMaterialParam, updatedByParam);
 
+        await Database.ExecuteSqlRawAsync("EXECUTE dbo.SPP_UpdateScrapMaster_Remove_On_IsReUseMaterial @ScrapId, @IsReUseMaterial, @UpdatedBy", scrapIdParam, isReUseMaterialParam, updatedByParam);
     }
 
     public async Task SPP_SerialNumMaster_Remove_On_ScrapMasterDetails(int scrapDetailsId, int updatedBy)
@@ -158,7 +162,6 @@ public partial class TDSGScrapManagementDbContext : DbContext
         var updatedByParam = new Microsoft.Data.SqlClient.SqlParameter("@UpdatedBy", updatedBy);
 
         await Database.ExecuteSqlRawAsync("EXECUTE dbo.SPP_SerialNumMaster_Remove_On_ScrapMasterDetails @ScrapDetailsId, @UpdatedBy", scrapDetailsIdParam, updatedByParam);
-
     }
 
     public async Task<List<ScrapWorkFlowDetailsViewModel>> GetScrapWorkFlowData(int scrapId)
@@ -179,19 +182,17 @@ public partial class TDSGScrapManagementDbContext : DbContext
         .FromSqlRaw("EXEC SPP_ExportToScrapExcelDateRange @FromDate, @ToDate , @EmployeeId, @Type", fromDateParam, toDateParam, employeeIdParam, typeIdParam)
         .ToListAsync();
         return result;
-        
     }
 
     public async Task<List<ExportExcelSingleViewModel>> ExportToScrapExcel(int scrapId)
     {
-       
+
         var scrapIdParam = new Microsoft.Data.SqlClient.SqlParameter("@ScrapId", scrapId);
-      
+
         var result = await this.Set<ExportExcelSingleViewModel>()
         .FromSqlRaw("EXEC SPP_ExportToScrapExcel @ScrapId", scrapIdParam)
         .ToListAsync();
         return result;
-        
     }
 
     public async Task<List<ExportExcelMultipleViewModel>> ExportToScrapExcelMultiple(string scrapIds)
@@ -203,7 +204,6 @@ public partial class TDSGScrapManagementDbContext : DbContext
         .FromSqlRaw("EXEC SPP_ExportToScrapExcel_Multiple @ScrapIds", scrapIdsParam)
         .ToListAsync();
         return result;
-
     }
 
     public async Task<List<SPP_ExportToScrapPdfViewModel>> ExportToScrapPdf(int scrapId)
@@ -278,4 +278,3 @@ public partial class TDSGScrapManagementDbContext : DbContext
         return result;
     }
 }
-

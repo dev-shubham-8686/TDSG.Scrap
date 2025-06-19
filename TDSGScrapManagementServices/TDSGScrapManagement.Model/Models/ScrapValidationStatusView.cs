@@ -8,13 +8,12 @@ using System.Threading.Tasks;
 
 namespace TDSGScrapManagement.Model.Models
 {
-    [Table("ScrapValidationStatusView")]
-    public partial class ScrapValidationStatusView
+    [Table("ScrapErrorView")]
+    public partial class ScrapErrorView
     {
         [Key]
         public int ScrapId { get; set; }
 
-        public string? IsFullyValidated { get; set; }
-        
+
     }
 }

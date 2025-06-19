@@ -11,7 +11,8 @@ namespace TDSGScrapManagement.Model.Models
 
         public string JobName { get; set; }
 
+        public string PlantCode { get; set; }
+
         public DateTime RunTime { get; set; }
     }
-
 }

@@ -466,7 +466,9 @@ const Table: React.FC<ITable> = ({
                       (selectedPlantId !== null &&
                         record.PlantId !== selectedPlantId) ||
                       record.RingiId ||
-                      record.Status != REQUEST_STATUS.Completed,
+                      record.Status != REQUEST_STATUS.Completed ||
+                      record.ReUseScrapAmount === 0 ||
+                      record.ScrapAmount === 0,
                   }),
                   selections: false,
                 }

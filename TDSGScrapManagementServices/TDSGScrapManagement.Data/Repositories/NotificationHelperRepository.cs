@@ -295,6 +295,13 @@ namespace TDSGScrapManagement.Data.Repositories
                             isRequestorinToEmail = true;
                             allPersonInCc = true;
                             break;
+                        case EmailNotificationAction.SerialNumberValidated:
+                            templateFile = "Scrap_SerialNumberValidated.html";
+                            emailSubject = string.Format("[Action required!]  for SCRAP_{0} Serial Numbers are Verified !", _getScrap.ScrapTicketNo);
+                            isRequestorinToEmail = true;
+                            userEditLinkFromEmail = true;
+                            approvelink = true;
+                            break;
 
                         default:
                             break;
@@ -577,7 +584,6 @@ namespace TDSGScrapManagement.Data.Repositories
                             emailBody = emailBody.Replace("#Comment#", comment);
                             emailBody = emailBody.Replace("#ScrapLink#", docLink);
                             emailBody = emailBody.Replace("#AdminEmailID#", adminEmailNotification);
-
 
 
                             emailSent = SendEmailNotification(emailToAddressList.Distinct().ToList(), emailCCAddressList.Distinct().ToList(), emailBody, emailSubject);

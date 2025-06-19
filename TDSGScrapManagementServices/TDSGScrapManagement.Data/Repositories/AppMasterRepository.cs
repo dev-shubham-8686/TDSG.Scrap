@@ -346,7 +346,7 @@ namespace TDSGScrapManagement.Data.Repositories
             else if (MasterName == EMasterName.ProductLineMaster.ToString())
             {
                 var chkDup = await _context.ProductLineMasters.
-                    Where(c => c.ProductLineName == dto.ProductLineMasterAddDto.ProductLineName
+                    Where(c => c.ProductLineName == dto.ProductLineMasterAddDto.ProductLineName && c.PlantCodeId == dto.ProductLineMasterAddDto.PlantCodeId
                     && c.ProductLineId != dto.ProductLineMasterAddDto.ProductLineId)
                     .FirstOrDefaultAsync();
 
@@ -395,7 +395,7 @@ namespace TDSGScrapManagement.Data.Repositories
             {
 
                 var chkDup = await _context.SAPMaster.
-                    Where(c => c.SAPName == dto.SAPMasterAddDto.SAPName
+                    Where(c => c.SAPName == dto.SAPMasterAddDto.SAPName && c.PlantCodeId == dto.SAPMasterAddDto.PlantCodeId
                     && c.SAPId != dto.SAPMasterAddDto.SAPId)
                     .FirstOrDefaultAsync();
 

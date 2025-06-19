@@ -61,6 +61,8 @@ import {
 } from "../../common/helper";
 import { useActionScrapDataChangeTrigger } from "../../../api/command/actionScrapDataChangeTrigger";
 import useScrapMasterSelection from "../../../api/query/useGetScrapMasterSelection";
+import DeleteModal from "../../common/deleteModal";
+import { useScrapMasterDelete } from "../../../api/command/scrapMasterDelete";
 
 const { Option } = Select;
 
@@ -82,6 +84,11 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
 
   const [form] = Form.useForm();
   const [loading, setLoading] = React.useState<boolean>(false);
+  const [lineErrorModalVisible, setLineErrorModalVisible] = useState(false);
+  const [lineErrorText, setLineErrorText] = useState("");
+  const [showErrorLink, setShowErrorLink] = useState(false);
+  const [isScrapDetailsValidated, setisScrapDetailsValidated] =
+    React.useState<boolean>(false);
 
   const [approveerFlowData, setapproveerFlowData] = React.useState<any>([]);
   const [existingScrapMaster, setExistingScrapMaster] =
@@ -89,6 +96,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   const [currentApproverTask, setcurrentApproverTask] =
     React.useState<IGetCurrentApproverTask | null>(null);
   const [submitted, setsubmitted] = React.useState<boolean | null>(false);
+  const [status, setstatus] = useState("");
   const [underAmmendment, setunderAmmendment] = React.useState<boolean>(false);
   const [submitFormState, setSubmitFormState] =
     React.useState<ISubmitFormState>({
@@ -127,6 +135,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   const useAddScrapMasterAttachmentMutation = useAddScrapMasterAttachment();
   const useActionScrapDataChangeTriggerMutation =
     useActionScrapDataChangeTrigger();
+  const useScrapMasterDeleteMutation = useScrapMasterDelete();
 
   //#region SerailNumState
   const [serialNumList, setSerialNumList] = React.useState<
@@ -161,6 +170,9 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   const [reUseScrapDetail, setReUseScrapDetail] = useState<
     ReUseScrapMasterDetailsModel[]
   >(initialReUseScrapDetails);
+
+  console.log(status);
+
   //#endregion
 
   //#region Files Mapping
@@ -394,6 +406,28 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       .catch((err) => {
         return false;
       });
+  };
+
+  const handleDelete = async (id: string): Promise<void> => {
+    const confirm = await DeleteModal(
+      "Are you sure you want to Cancel this scrap ticket?"
+    );
+    if (confirm) {
+      setLoading(true);
+      useScrapMasterDeleteMutation
+        .mutateAsync(id)
+        .then(() => {
+          setLoading(false);
+          void displayjsx.showSuccess(
+            "Scrap Ticket has been cancelled successfully!"
+          );
+
+          navigateBasedOnRequest(navigate, isFromAllRequest, isApproverRequest);
+        })
+        .catch((error) => {
+          setLoading(false);
+        });
+    }
   };
 
   const onFinish = async (values: any) => {
@@ -809,11 +843,18 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
         .then((data) => {
           setLoading(false);
           const returnValue = data.Data;
+          console.log("ScrapMasterById", returnValue);
 
           setExistingScrapMaster(returnValue);
+          setstatus(returnValue?.Status);
           if (returnValue.IsSubmit) {
             setsubmitted(true);
           }
+          if (returnValue.Error) {
+            setLineErrorText(returnValue.Error);
+            setShowErrorLink(true);
+          }
+
           form.setFieldsValue({
             RequestBy: returnValue.RequestBy,
             DivisionId: returnValue.DivisionId,
@@ -847,6 +888,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
             CivicCode: returnValue.CivicCode,
             Category_Other: returnValue.Category_Other,
             SubCategory_Other: returnValue.SubCategory_Other,
+            ErrorMessage: returnValue.Error,
           });
 
           setDocValues({
@@ -920,6 +962,16 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   React.useEffect(() => {
     loadData();
   }, [isEditMode, isViewMode]);
+
+  React.useEffect(() => {
+    let valid = false;
+    if (scrapDetails.length > 0) {
+      valid = scrapDetails.every((detail) => detail.IsSerialValidated);
+    } else {
+      valid = true;
+    }
+    setisScrapDetailsValidated(valid);
+  }, [scrapDetails]);
 
   React.useEffect(() => {
     useGetScrapWorkFlowMutation
@@ -1142,6 +1194,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   //#endregion
 
   const [activeKey, setActiveKey] = useState<string>("1");
+  console.log(activeKey);
 
   const handleTabChange = (key: string) => {
     setActiveKey(key);
@@ -1176,16 +1229,19 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
             </Button>
           )} */}
 
-          {activeKey === "1" && existingScrapMaster && existingScrapMaster.IsFullyValidated == true && (
-            <Button
-              type="primary"
-              className="btn btn-primary mb-8"
-              onClick={() => onSubmitButton()}
-              disabled={isViewMode}
-            >
-              Submit
-            </Button>
-          )}
+          {activeKey === "1" &&
+            existingScrapMaster &&
+            !underAmmendment &&
+            isScrapDetailsValidated && (
+              <Button
+                type="primary"
+                className="btn btn-primary mb-8"
+                onClick={() => onSubmitButton()}
+                disabled={isViewMode}
+              >
+                Submit
+              </Button>
+            )}
 
           {activeKey === "1" && underAmmendment && (
             <Button
@@ -1195,6 +1251,20 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
               disabled={isViewMode}
             >
               Resubmit
+            </Button>
+          )}
+        </span>
+      )}
+
+      {(isViewMode || isEditMode) && user?.isFromIGTeam && (
+        <span>
+          {activeKey === "1" && status == REQUEST_STATUS.Completed && (
+            <Button
+              title="primary"
+              className="btn btn-primary mb-8"
+              onClick={() => handleDelete(existingScrapMaster.ScrapId)}
+            >
+              Cancel
             </Button>
           )}
         </span>
@@ -1223,34 +1293,62 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
       key: "1",
       label: "Form",
       children: (
-        <ScrapTicketForm
-          form={form}
-          id={id}
-          onFinish={onFinish}
-          isEditMode={isEditMode}
-          isViewMode={isViewMode}
-          intialFolderName={intialFolderName}
-          categoryEvent={categoryEvent}
-          scrapDetails={scrapDetails}
-          setScrapDetails={setScrapDetails}
-          reUseScrapDetail={reUseScrapDetail}
-          setReUseScrapDetail={setReUseScrapDetail}
-          fileList={fileList}
-          handleUpload={handleUpload}
-          handleRemove={handleRemove}
-          serialNumList={serialNumList}
-          setSerialNumList={setSerialNumList}
-          deletedSerialNumList={deletedSerialNumList}
-          setDeletedSerialNumList={setDeletedSerialNumList}
-          deletedSerialFileList={deletedSerialFileList}
-          setDeletedSerialFileList={setDeletedSerialFileList}
-          currentApproverTask={currentApproverTask}
-          existingScrapMaster={existingScrapMaster}
-          isApproverRequest={isApproverRequest}
-          docValues={docValues}
-          IsSapReversal={IsSapReversal}
-          underAmmendment={underAmmendment}
-        />
+        <>
+          {showErrorLink && (
+            <div style={{ marginBottom: 12 }}>
+              <a
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setLineErrorModalVisible(true);
+                }}
+                style={{ color: "red", fontWeight: 500 }}
+              >
+                View Form Errors
+              </a>
+            </div>
+          )}
+
+          <ScrapTicketForm
+            form={form}
+            id={id}
+            onFinish={onFinish}
+            isEditMode={isEditMode}
+            isViewMode={isViewMode}
+            intialFolderName={intialFolderName}
+            categoryEvent={categoryEvent}
+            scrapDetails={scrapDetails}
+            setScrapDetails={setScrapDetails}
+            reUseScrapDetail={reUseScrapDetail}
+            setReUseScrapDetail={setReUseScrapDetail}
+            fileList={fileList}
+            handleUpload={handleUpload}
+            handleRemove={handleRemove}
+            serialNumList={serialNumList}
+            setSerialNumList={setSerialNumList}
+            deletedSerialNumList={deletedSerialNumList}
+            setDeletedSerialNumList={setDeletedSerialNumList}
+            deletedSerialFileList={deletedSerialFileList}
+            setDeletedSerialFileList={setDeletedSerialFileList}
+            currentApproverTask={currentApproverTask}
+            existingScrapMaster={existingScrapMaster}
+            isApproverRequest={isApproverRequest}
+            docValues={docValues}
+            IsSapReversal={IsSapReversal}
+            underAmmendment={underAmmendment}
+          />
+
+          <Modal
+            title="Form Errors"
+            open={lineErrorModalVisible}
+            onCancel={() => setLineErrorModalVisible(false)}
+            footer={null}
+          >
+            <div style={{ color: "red", whiteSpace: "pre-wrap" }}>
+              {lineErrorText}
+            </div>
+          </Modal>
+        </>
       ),
     },
     {
@@ -1332,6 +1430,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
                 <div
                   style={{
                     display: "flex",
+                    justifyContent: "space-between",
                     flexDirection: "column",
                     gap: "4px",
                     marginTop: "2px",

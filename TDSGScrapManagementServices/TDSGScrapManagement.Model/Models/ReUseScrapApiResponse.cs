@@ -30,6 +30,25 @@ namespace TDSGScrapManagement.Model.Models
         : new List<string>();
     }
 
+    public class SerialNumberPostDto
+    {
+        public string ScrapTicketNo { get; set; }
+        public int ScrapDetailsId { get; set; }
+        public int Quantity { get; set; }
+        public string PlantCode { get; set; }
+        public string Code { get; set; }
+        public string SAPName { get; set; }
+        public string SerialNumbers { get; set; }
+        public List<string> SerialNumberList =>
+        !string.IsNullOrWhiteSpace(SerialNumbers)
+        ? SerialNumbers.Split(',').Select(s => s.Trim()).ToList()
+        : new List<string>();
+        public string GlCode { get; set; }
+        public string CostCenter { get; set; }
+        public string CivicCode { get; set; }
+        public string MovementTypeName { get; set; }
+    }
+
     public class ValidateSerialNumberResponse
     {
         [JsonPropertyName("QTY")]

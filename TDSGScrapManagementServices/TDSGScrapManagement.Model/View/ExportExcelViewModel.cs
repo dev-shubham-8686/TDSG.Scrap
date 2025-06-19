@@ -1,17 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace TDSGScrapManagement.Model.View
+﻿namespace TDSGScrapManagement.Model.View
 {
     public class ExportExcelDateRangeViewModel
     {
         public string? ScrapTicketNo { get; set; }
 
-        public string? Requestor { get; set; }  
+        public string? Requestor { get; set; }
 
         public string? Division { get; set; }
 
@@ -30,12 +23,12 @@ namespace TDSGScrapManagement.Model.View
 
     public class ExportExcelSingleViewModel
     {
-        
+
         public string? Date { get; set; }
         public string? Requestor { get; set; }
         public string? Department { get; set; }
         public string? Division { get; set; }
-        public string? Plant { get; set; } 
+        public string? Plant { get; set; }
         public string? SAPName { get; set; } //Storage Location
         public string? MaterialType { get; set; }
         public string? RequestNumber { get; set; }
@@ -50,11 +43,11 @@ namespace TDSGScrapManagement.Model.View
         public string? GlCode { get; set; }
         public string? CostCenter { get; set; }
         public string? SerialNumber { get; set; }
-        public string? ReuseSerialNumber { get; set; } 
+        public string? ReuseSerialNumber { get; set; }
         public string? RMReuse { get; set; }
-        public string? StorageLocation { get; set; } 
-        public int? ScrapId { get; set; } 
-        public string? PlantCode { get; set; } 
+        public string? StorageLocation { get; set; }
+        public int? ScrapId { get; set; }
+        public string? PlantCode { get; set; }
     }
 
     public class ExportExcelMultipleViewModel
@@ -79,11 +72,11 @@ namespace TDSGScrapManagement.Model.View
         public string? GlCode { get; set; }
         public string? CostCenter { get; set; }
         public string? SerialNumber { get; set; }
-        public string? ReuseSerialNumber { get; set; } 
+        public string? ReuseSerialNumber { get; set; }
         public string? RMReuse { get; set; }
-        public string? StorageLocation { get; set; } 
-        public int? ScrapId { get; set; } 
-        public string? PlantCode { get; set; } 
-        public int? ID { get; set; } 
+        public string? StorageLocation { get; set; }
+        public int? ScrapId { get; set; }
+        public string? PlantCode { get; set; }
+        public int? ID { get; set; }
     }
 }

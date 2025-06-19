@@ -180,7 +180,6 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
   //     await onIGAction(action);
   //   }
   // };
-
   return (
     <>
       {existingScrapMaster?.Status == "InReview" &&
@@ -334,7 +333,26 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
               </Select>
             </Form.Item>
           )}
-          {/* Checkbox for document confirmation */}
+          {/* SAP Quantity Reversal (Only for Amend action) */}
+          {actionType === "amend" && (
+            <Form.Item
+              label="SAP Quantity should be reversed or not?"
+              name="IsSapReversal"
+              rules={[{ required: true, message: "Please select an option!" }]} // Mandatory validation
+            >
+              <Radio.Group>
+                <Radio value="yes">Yes</Radio>
+                <Radio value="no">No</Radio>
+              </Radio.Group>
+            </Form.Item>
+          )}
+          <Form.Item
+            label="Comments"
+            name="comment"
+            rules={[{ required: true, max: 500 }]} // Validation rule
+          >
+            <Input.TextArea rows={4} />
+          </Form.Item>
 
           {IsReadAttachedDoc && actionType === "approve" && (
             <Form.Item
@@ -352,28 +370,6 @@ const WorkFlowButtons: React.FC<WorkFlowButtonsProps> = ({
               </Checkbox>
             </Form.Item>
           )}
-
-          {/* SAP Quantity Reversal (Only for Amend action) */}
-          {actionType === "amend" && (
-            <Form.Item
-              label="SAP Quantity should be reversed or not?"
-              name="IsSapReversal"
-              rules={[{ required: true, message: "Please select an option!" }]} // Mandatory validation
-            >
-              <Radio.Group>
-                <Radio value="yes">Yes</Radio>
-                <Radio value="no">No</Radio>
-              </Radio.Group>
-            </Form.Item>
-          )}
-
-          <Form.Item
-            label="Comments"
-            name="comment"
-            rules={[{ required: true, max: 500 }]} // Validation rule
-          >
-            <Input.TextArea rows={4} />
-          </Form.Item>
         </Form>
       </Modal>
     </>
