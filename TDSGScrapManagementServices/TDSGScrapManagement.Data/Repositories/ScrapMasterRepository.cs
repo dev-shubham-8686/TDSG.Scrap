@@ -4360,12 +4360,13 @@ namespace TDSGScrapManagement.Data.Repositories
                 command.CommandText = "SPP_UpdateReuseScrapDetailsAmount";
                 command.CommandType = CommandType.StoredProcedure;
 
+              
                 command.Parameters.Add(new SqlParameter("@PlantCode", SqlDbType.NVarChar, 100) { Value = plantcode });
                 command.Parameters.Add(new SqlParameter("@StorageLocation", SqlDbType.NVarChar, 100) { Value = storageLocation });
                 command.Parameters.Add(new SqlParameter("@MaterialCode", SqlDbType.NVarChar, 100) { Value = materialCode });
-                command.Parameters.Add(new SqlParameter("@Quantity", SqlDbType.Decimal) { Value = quantity });
-                command.Parameters.Add(new SqlParameter("@ScrapTicketNo", SqlDbType.NVarChar, 100) { Value = scrapTicketNo });
-                command.Parameters.Add(new SqlParameter("@Amount", SqlDbType.Decimal) { Value = amount });
+                command.Parameters.Add(new SqlParameter("@Quantity", SqlDbType.Decimal) { Precision = 18, Scale = 2, Value = quantity });
+                command.Parameters.Add(new SqlParameter("@ScrapTicketNo", SqlDbType.NVarChar, 50) { Value = scrapTicketNo });
+                command.Parameters.Add(new SqlParameter("@Amount", SqlDbType.Decimal) { Precision = 18, Scale = 2, Value = amount });
 
                 await command.ExecuteNonQueryAsync();
 

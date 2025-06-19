@@ -14,6 +14,7 @@ namespace TDSGScrapManagement.Model.Models
         [Key]
         public int ScrapId { get; set; }
 
+        public string? Error { get; set; }
 
     }
 }
