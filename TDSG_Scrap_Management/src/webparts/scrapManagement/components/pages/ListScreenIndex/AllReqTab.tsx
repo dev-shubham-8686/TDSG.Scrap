@@ -7,7 +7,6 @@ import {
   faEye,
   faFileExcel,
   faFilePdf,
-  faTrash,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useNavigate } from "react-router-dom";
@@ -27,8 +26,8 @@ import { useGetExportToPdf } from "../../../api/query/getExportToPdf";
 import { UserContext } from "../../../context/userContext";
 import { useGetExportToExcelSingle } from "../../../api/query/getExportToExcelSingle";
 import { HelperMessages } from "../../../utils/helper";
-import { useScrapMasterDelete } from "../../../api/command/scrapMasterDelete";
-import DeleteModal from "../../common/deleteModal";
+// import { useScrapMasterDelete } from "../../../api/command/scrapMasterDelete";
+// import DeleteModal from "../../common/deleteModal";
 // Define props type
 interface AllReqTabProps {}
 
@@ -38,8 +37,8 @@ const AllReqTab: React.FC<AllReqTabProps> = () => {
   const [loading, setLoading] = React.useState<boolean>(false);
   const useGetExportToPdfMutation = useGetExportToPdf();
   const useGetExportToExcelSingleMutation = useGetExportToExcelSingle();
-  const useScrapMasterDeleteMutation = useScrapMasterDelete();
-  const [refetchKey, setrefetchKey] = React.useState<number>(0);
+  //const useScrapMasterDeleteMutation = useScrapMasterDelete();
+  // const [refetchKey, setrefetchKey] = React.useState<number>(0);
 
   const handleView = (id: string): void => {
     navigate(`/form/view/${id}`, {
@@ -77,24 +76,24 @@ const AllReqTab: React.FC<AllReqTabProps> = () => {
       });
   };
 
-  const handleDelete = async (id: string): Promise<void> => {
-    const confirm = await DeleteModal(
-      "Are you sure you want to delete this scrap ticket?"
-    );
-    if (confirm) {
-      setLoading(true);
-      useScrapMasterDeleteMutation
-        .mutateAsync(id)
-        .then(() => {
-          setLoading(false);
-          setrefetchKey((prevKey) => prevKey + 1);
-          void displayjsx.showSuccess("Scrap ticket has been deleted.");
-        })
-        .catch((error) => {
-          setLoading(false);
-        });
-    }
-  };
+  // const handleDelete = async (id: string): Promise<void> => {
+  //   const confirm = await DeleteModal(
+  //     "Are you sure you want to delete this scrap ticket?"
+  //   );
+  //   if (confirm) {
+  //     setLoading(true);
+  //     useScrapMasterDeleteMutation
+  //       .mutateAsync(id)
+  //       .then(() => {
+  //         setLoading(false);
+  //         setrefetchKey((prevKey) => prevKey + 1);
+  //         void displayjsx.showSuccess("Scrap ticket has been deleted.");
+  //       })
+  //       .catch((error) => {
+  //         setLoading(false);
+  //       });
+  //   }
+  // };
 
   const columns: ColumnsType<AnyObject> = [
     {
@@ -250,14 +249,14 @@ const AllReqTab: React.FC<AllReqTabProps> = () => {
             />
           )}
 
-          {record.Status == REQUEST_STATUS.Completed && (
+          {/* {record.Status == REQUEST_STATUS.Completed && (
             <Button
               title="Delete"
               className="action-btn"
               icon={<FontAwesomeIcon title="Delete" icon={faTrash} />}
               onClick={() => handleDelete(record.ScrapId)}
             />
-          )}
+          )} */}
         </span>
       ),
     },
@@ -277,7 +276,6 @@ const AllReqTab: React.FC<AllReqTabProps> = () => {
         onRowSelectionChange={handleSelectionChange ?? undefined}
         showRingi={true}
         isFromIGTeam={user?.isFromIGTeam ?? false}
-        refetchKey={refetchKey}
       />
 
       <Spin spinning={loading} fullscreen />

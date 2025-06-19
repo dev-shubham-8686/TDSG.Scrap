@@ -137,8 +137,9 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
 }) => {
   const { data: masters, isLoading: mastersIsLoading } =
     useScrapMasterSelection();
-  console.log(scrapDetails);
 
+  const [options, setOptions] = useState<Record<number, any[]>>({});
+  const [reUseOptions, setReUseOptions] = useState<Record<number, any[]>>({});
   const plantCodeId = useWatch("PlantCodeId", form);
   const user = React.useContext(UserContext);
   const [loading, setLoading] = React.useState<boolean>(false);
@@ -241,9 +242,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           Description: null,
         }))
       );
-    }
 
-    if (isPlantChanged) {
       setReUseScrapDetail((prev: any) =>
         prev.map((item: any) => ({
           ...item,
@@ -252,9 +251,10 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           Description: null,
         }))
       );
-    }
 
-    // Update previous value
+      setOptions({});
+      setReUseOptions({});
+    }
     prevPlantCodeId.current = plantCodeId;
   }, [plantCodeId, masters, isEditMode]);
 
@@ -445,6 +445,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       ScrapMasterDetailsAttachmentView: [],
       IsFileUpload: null,
       IsSerialAdd: null,
+      IsSerialValidated: false,
     }));
     setScrapDetails([...scrapDetails, ...newRows]);
     setNumRows(1);
@@ -856,10 +857,6 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
 
   const mutationOfUseGetAutocompleteMaterial = useGetAutocompleteMaterial();
 
-  const [options, setOptions] = useState<Record<number, any[]>>({}); // Store autocomplete options per row
-
-  const [reUseOptions, setReUseOptions] = useState<Record<number, any[]>>({});
-
   const handleSearch = async (value: any, field: string, id: number) => {
     if (!value) return;
 
@@ -1183,9 +1180,10 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     {
       title: (
         <span>
-          {selectedMaterialTypeName !== "RM" && (
-            <span style={{ color: "red" }}>*</span>
-          )}{" "}
+          {selectedMaterialTypeName &&
+            !["RM", "SFG"].includes(selectedMaterialTypeName) && (
+              <span style={{ color: "red" }}>*</span>
+            )}{" "}
           Serial Numbers{" "}
           <Tooltip title="Download Sample File">
             <FileTextOutlined
@@ -1204,7 +1202,11 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 className="action-btn"
                 icon={<FontAwesomeIcon title="Upload" icon={faFileUpload} />}
                 onClick={() => handleUploadModalOpen(record)}
-                disabled={isViewMode || (underAmmendment && !IsSapReversal)}
+                disabled={
+                  isViewMode ||
+                  (underAmmendment && !IsSapReversal) ||
+                  selectedMaterialTypeName === "RM"
+                }
               />
             ) : null}
 
@@ -1216,7 +1218,11 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 className="action-btn"
                 icon={<FontAwesomeIcon title="Add" icon={faPlusCircle} />}
                 onClick={() => handleSerialModelOpen(record)}
-                disabled={isViewMode || (underAmmendment && !IsSapReversal)}
+                disabled={
+                  isViewMode ||
+                  (underAmmendment && !IsSapReversal) ||
+                  selectedMaterialTypeName === "RM"
+                }
               />
             )}
 
@@ -1226,6 +1232,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 className="action-btn"
                 icon={<FontAwesomeIcon title="View" icon={faEye} />}
                 onClick={() => handleView(record)}
+                disabled={selectedMaterialTypeName === "RM"}
               />
             )}
 
@@ -1235,6 +1242,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 className="action-btn"
                 icon={<FontAwesomeIcon title="Download" icon={faDownload} />}
                 onClick={() => handleDownloadSerialNumber(record)}
+                disabled={selectedMaterialTypeName === "RM"}
               />
             )}
           </div>
@@ -1792,7 +1800,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
               <Select
                 style={{ width: "95%" }}
                 placeholder="Select Production Line"
-                disabled={isViewMode || isEditMode}
+                disabled={isViewMode}
                 showSearch
                 optionFilterProp="children"
                 onChange={handleProductionLineChange}
@@ -2074,7 +2082,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 style={{ marginBottom: "16px" }}
               >
                 <Col>
-                  <h4 style={{ color: "red" }}>ReUseScrap Details</h4>
+                  <h4 style={{ color: "red" }}>ReuseScrap Details</h4>
                 </Col>
 
                 <Col style={{ display: "flex", gap: "8px" }}>
@@ -2277,9 +2285,12 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
         footer={null}
       >
         <ul style={{ color: "red" }}>
-          {currentErrorText.split(/\\n|\n/).map((err, idx) => (
-            <li key={idx}>{err}</li>
-          ))}
+          {currentErrorText
+            .split(/\\n|\n/)
+            .filter((err) => err.trim() !== "")
+            .map((err, idx) => (
+              <li key={idx}>{err}</li>
+            ))}
         </ul>
       </Modal>
 

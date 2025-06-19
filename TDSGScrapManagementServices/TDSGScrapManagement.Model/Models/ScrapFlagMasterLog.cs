@@ -20,12 +20,14 @@ namespace TDSGScrapManagement.Model.Models
         [StringLength(10)]
         public string? Flag { get; set; }
 
-        public int? Amount { get; set; }
+        public decimal? Amount { get; set; }
 
         public string? SAP_DocNo { get; set; }
 
         public DateTime? CreatedAt { get; set; }
 
         public bool? IsSuccess { get; set; }
+
+        public string? ErrorMessage { get; set; }
     }
 }

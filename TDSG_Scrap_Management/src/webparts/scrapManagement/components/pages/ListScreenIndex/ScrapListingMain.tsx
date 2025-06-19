@@ -77,32 +77,32 @@ const ScrapListingMain: React.FC = () => {
     });
   };
 
-  const operations = (
-    <span>
-      {currentTabState === TAB_NAME.MY_REQUESTS_TAB && (
-        <span>
-          <Button
-            type="primary"
-            className="btn btn-primary mb-8"
-            onClick={() =>
-              navigate("/form/create", {
-                state: {
-                  isFromMyRequest: true,
-                },
-              })
-            }
-            icon={
-              <span style={{ marginRight: "2px" }}>
-                <FontAwesomeIcon className="me-1 mt-50" icon={faCirclePlus} />
-              </span>
-            }
-          >
-            New Request
-          </Button>
-        </span>
-      )}
-    </span>
-  );
+  // const operations = (
+  //   <span>
+  //     {currentTabState === TAB_NAME.MY_REQUESTS_TAB && (
+  //       <span>
+  //         <Button
+  //           type="primary"
+  //           className="btn btn-primary mb-8"
+  //           onClick={() =>
+  //             navigate("/form/create", {
+  //               state: {
+  //                 isFromMyRequest: true,
+  //               },
+  //             })
+  //           }
+  //           icon={
+  //             <span style={{ marginRight: "2px" }}>
+  //               <FontAwesomeIcon className="me-1 mt-50" icon={faCirclePlus} />
+  //             </span>
+  //           }
+  //         >
+  //           New Request
+  //         </Button>
+  //       </span>
+  //     )}
+  //   </span>
+  // );
 
   const items: TabsProps["items"] = [
     {
@@ -113,7 +113,7 @@ const ScrapListingMain: React.FC = () => {
     {
       key: TAB_KEYS.APPROVED_REQUESTS_KEY,
       label: (
-        <span>
+        <span style={{ display: "inline-block", paddingBottom: 2 }}>
           My Approvals{" "}
           {inReviewCount && inReviewCount > 0 && (
             <Tooltip title={`You have ${inReviewCount} items in review`}>
@@ -129,7 +129,11 @@ const ScrapListingMain: React.FC = () => {
   if (user?.isFromIGTeam) {
     items.push({
       key: TAB_KEYS.ALL_REQUESTS_KEY,
-      label: "All Requests",
+      label: (
+        <span style={{ display: "inline-block", paddingBottom: 2 }}>
+          All Requests
+        </span>
+      ),
       children: <AllReqTab />,
     });
   }
@@ -139,7 +143,28 @@ const ScrapListingMain: React.FC = () => {
       <div>
         <div className="p-4">
           <Tabs
-            tabBarExtraContent={operations}
+            tabBarExtraContent={
+              <div style={{ display: "flex", alignItems: "center" }}>
+                {currentTabState === TAB_NAME.MY_REQUESTS_TAB && (
+                  <Button
+                    type="primary"
+                    className="btn btn-primary"
+                    onClick={() =>
+                      navigate("/form/create", {
+                        state: { isFromMyRequest: true },
+                      })
+                    }
+                    icon={
+                      <span style={{ marginRight: "4px" }}>
+                        <FontAwesomeIcon icon={faCirclePlus} />
+                      </span>
+                    }
+                  >
+                    New Request
+                  </Button>
+                )}
+              </div>
+            }
             items={items}
             onChange={handleTabChange}
             activeKey={getKeyFromTabState(currentTabState)}

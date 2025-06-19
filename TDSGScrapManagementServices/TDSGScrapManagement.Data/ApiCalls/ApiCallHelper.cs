@@ -1,5 +1,4 @@
-﻿using Azure.Core;
-using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using System.Text;
@@ -86,7 +85,7 @@ namespace TDSGScrapManagement.Data.ApiCalls
             return result?.FirstOrDefault()?.Quantity ?? 0;
         }
 
-        public async Task<(string, decimal)> PostScrapDetails(
+        public async Task<(string, decimal, string)> PostScrapDetails(
             string scrapTicketNo,
             string plantCode,
             string materialCode,
@@ -150,11 +149,11 @@ namespace TDSGScrapManagement.Data.ApiCalls
 
                         if (postResponse.MESSAGE.ToLower() == "success")
                         {
-                            return (postResponse.DOC_NO, postResponse.VALUE);
+                            return (postResponse.DOC_NO, postResponse.VALUE, null);
                         }
                         else
                         {
-                            return (string.Empty, 0);
+                            return (string.Empty, 0, postResponse.MESSAGE);
                         }
                     }
                     else
@@ -162,19 +161,19 @@ namespace TDSGScrapManagement.Data.ApiCalls
                         _logger.LogInformation("POST request failed with status code: {StatusCode}", response.StatusCode);
                         var errorContent = await response.Content.ReadAsStringAsync();
                         _logger.LogInformation("Response content: {Content}", errorContent);
-                        return (string.Empty, 0);
+                        return (string.Empty, 0, errorContent);
                     }
                 }
                 else
                 {
                     _logger.LogInformation("CSRF token is empty.");
-                    return (string.Empty, 0);
+                    return (string.Empty, 0, null);
                 }
             }
             catch (Exception ex)
             {
                 _logger.LogError($"PostScrapDetails Error: {ex}");
-                return (string.Empty, 0);
+                return (string.Empty, 0, null);
             }
         }
     }

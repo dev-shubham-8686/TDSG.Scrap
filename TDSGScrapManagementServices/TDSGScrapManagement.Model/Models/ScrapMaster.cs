@@ -78,5 +78,7 @@ namespace TDSGScrapManagement.Model.Models
         public string? Category_Other { get; set; }
 
         public string? SubCategory_Other { get; set; }
+
+        public string? Error { get; set; }
     }
 }

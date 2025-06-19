@@ -12,6 +12,7 @@ export interface ScrapMasterDetailsModel {
   ValidationErrors?: string | null;
   Memo?: string | null;
   IsNew?: boolean | null;
+  IsSerialValidated?: boolean | null;
   ScrapMasterDetailsAttachmentView: AppUploadFileModel[];
   SerialNumMasterView: SerialNumMasterModel[];
 }

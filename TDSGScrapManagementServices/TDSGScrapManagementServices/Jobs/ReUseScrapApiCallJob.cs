@@ -36,7 +36,7 @@ namespace TDSGScrapManagementServices.Jobs
             DateTime today = DateTime.Today;
             DateTime requestDate;
 
-            DateTime? lastRunDate = await _scrapMasterRepository.GetLastRunTimeAsync("GetReuseScrapDetailsAmount");
+            DateTime? lastRunDate = await _scrapMasterRepository.GetLastRunTimeAsync("GetReuseScrapDetailsAmount", plantCode);
 
             if (lastRunDate == null || lastRunDate.Value.Date < today.Date)
             {
@@ -53,7 +53,7 @@ namespace TDSGScrapManagementServices.Jobs
             var json = await GetDataAsync(url);
             Log.Information($"{json}");
 
-            await _scrapMasterRepository.InsertJobRunLogAsync("GetReuseScrapDetailsAmount", DateTime.Now);
+            await _scrapMasterRepository.InsertJobRunLogAsync("GetReuseScrapDetailsAmount", DateTime.Now, plantCode);
 
             return JsonSerializer.Deserialize<List<ReUseScrapApiResponse>>(json);
         }

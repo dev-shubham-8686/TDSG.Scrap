@@ -133,7 +133,7 @@ public partial class TDSGScrapManagementDbContext : DbContext
 
     public virtual DbSet<JobRunLog> JobRunLogs { get; set; }
 
-    public virtual DbSet<ScrapValidationStatusView> ScrapValidationStatusViews { get; set; }
+    public virtual DbSet<ScrapErrorView> ScrapErrorViews { get; set; }
 
     public virtual DbSet<ScrapFlagMaster> ScrapFlagMasters { get; set; }
 

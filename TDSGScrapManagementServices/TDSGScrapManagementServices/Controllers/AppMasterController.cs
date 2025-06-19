@@ -1,16 +1,15 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TDSGScrapManagement.BusinessLogic.IService;
-using TDSGScrapManagement.BusinessLogic.Service;
 using TDSGScrapManagement.Model.Common;
 using TDSGScrapManagement.Model.Create;
 
-namespace TDSGWarrantyClaimServices.Controllers
+namespace TDSGScrapManagementServices.Controllers
 {
     [Authorize]
     [Route("api/[controller]")]
     [ApiController]
-    public class AppMasterController: ControllerBase
+    public class AppMasterController : ControllerBase
     {
         #region Properties
         private readonly IAppMasterService _appMasterService;
@@ -34,13 +33,12 @@ namespace TDSGWarrantyClaimServices.Controllers
 
                 return Ok(getMasterList);
             }
-            catch (Exception ex) {
+            catch (Exception ex)
+            {
 
                 SaveException(ex, "GetList");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
-
-           
         }
 
         [HttpPost("AddOrUpdate")]
@@ -52,13 +50,11 @@ namespace TDSGWarrantyClaimServices.Controllers
 
                 return Ok(addMasterData);
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 SaveException(ex, "GetList");
                 return BadRequest(ResponseModel.ErrorResponse(ex.Message));
             }
-
-            
         }
 
         private int GetUserId()
