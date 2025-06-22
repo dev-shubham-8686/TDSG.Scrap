@@ -85,14 +85,15 @@ namespace TDSGScrapManagementServices.Jobs
                         Material = g.Key.MATNR,
                         SAPArea = g.Key.LGORT,
                         Quantity = g.Key.MENGE,
-                        NetAmount = g.Sum(x => x.BWART == "531" ? x.DMBTR : (x.BWART == "532" ? -x.DMBTR : 0))
+                        NetAmount = g.Sum(x => x.BWART == "531" ? x.DMBTR : (x.BWART == "532" ? -x.DMBTR : 0)),
+                        IsOnly532 = !g.Any(x => x.BWART == "531") && g.Any(x => x.BWART == "532")
                     })
                     .ToList();
 
                 foreach (var net in netAmountData)
                 {
                     Log.Information($"UpdateReuseScrapAmount Started for Plant : {plantCode}");
-                    bool success = await _scrapMasterRepository.UpdateReuseScrapAmount(net.PlantCode, net.ScrapTicket, net.Material, net.SAPArea, net.Quantity, net.NetAmount);
+                    bool success = await _scrapMasterRepository.UpdateReuseScrapAmount(net.PlantCode, net.ScrapTicket, net.Material, net.SAPArea, net.Quantity, net.NetAmount, net.IsOnly532);
                     Log.Information($"UpdateReuseScrapAmount Ended for Plant : {plantCode} and was success or fail : {success}");
                 }
             }

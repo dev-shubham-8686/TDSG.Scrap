@@ -90,7 +90,7 @@ namespace TDSGScrapManagement.Data.IRepositories
 
         Task<List<string>> GetPlantCodes();
 
-        Task<bool> UpdateReuseScrapAmount(string plantcode, string scrapTicketNo, string materialCode, string storageLocation, decimal quantity, decimal amount);
+        Task<bool> UpdateReuseScrapAmount(string plantcode, string scrapTicketNo, string materialCode, string storageLocation, decimal quantity, decimal amount, bool isOnly532);
 
         Task InsertJobRunLogAsync(string jobName, DateTime runTime, string plantCode);
 

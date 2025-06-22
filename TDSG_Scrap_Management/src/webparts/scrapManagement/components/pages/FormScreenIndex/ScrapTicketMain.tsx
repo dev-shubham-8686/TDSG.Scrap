@@ -89,6 +89,8 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   const [showErrorLink, setShowErrorLink] = useState(false);
   const [isScrapDetailsValidated, setisScrapDetailsValidated] =
     React.useState<boolean>(false);
+  const [isReuseScrapDetails532Done, setisReuseScrapDetails532Done] =
+    React.useState<boolean>(false);
 
   const [approveerFlowData, setapproveerFlowData] = React.useState<any>([]);
   const [existingScrapMaster, setExistingScrapMaster] =
@@ -170,8 +172,6 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   const [reUseScrapDetail, setReUseScrapDetail] = useState<
     ReUseScrapMasterDetailsModel[]
   >(initialReUseScrapDetails);
-
-  console.log(status);
 
   //#endregion
 
@@ -274,6 +274,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   };
 
   const onSaveButton = () => {
+    console.log(form.getFieldsValue());
     form
       .validateFields()
       .then(async () => {
@@ -296,6 +297,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   };
 
   const onSubmitButton = () => {
+    console.log(form.getFieldsValue());
     form
       .validateFields()
       .then(async () => {
@@ -438,10 +440,14 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
         const isReUseMaterialOn =
           form.getFieldValue("IsReUseMaterial") ?? false;
 
-        // Validation: If "IsReUseMaterial" is true, then reUseScrapDetail must not be empty
+        if (!scrapDetails || scrapDetails.length === 0) {
+          void displayjsx.showErrorMsg("Scrap Details are required.");
+          return false;
+        }
+
         if (isReUseMaterialOn) {
           if (!reUseScrapDetail || reUseScrapDetail.length === 0) {
-            void displayjsx.showErrorMsg("ReUseScrap Details are required.");
+            void displayjsx.showErrorMsg("ReuseScrap Details are required.");
             return false;
           }
         }
@@ -465,7 +471,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
             Description: row.Description,
             MaterialCode: row.MaterialCode,
             Quantity: row.Quantity,
-            UOMId: row.UOMId,
+            UOM: row.UOM,
             SAPAreaId: row.SAPAreaId,
             GlCode: row.GlCode,
             Memo: row.Memo,
@@ -498,7 +504,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
             Description: row.Description,
             MaterialCode: row.MaterialCode,
             Quantity: row.Quantity,
-            UOMId: row.UOMId,
+            UOM: row.UOM,
             SAPAreaId: row.SAPAreaId,
             GlCode: row.GlCode,
             Memo: row.Memo,
@@ -530,7 +536,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
             Description: row.Description,
             MaterialCode: row.MaterialCode,
             Quantity: row.Quantity,
-            UOMId: row.UOMId,
+            UOM: row.UOM,
             SAPAreaId: row.SAPAreaId,
             GlCode: row.GlCode,
             Memo: row.Memo,
@@ -545,7 +551,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
             Description: row.Description,
             MaterialCode: row.MaterialCode,
             Quantity: row.Quantity,
-            UOMId: row.UOMId,
+            UOM: row.UOM,
             SAPAreaId: row.SAPAreaId,
             GlCode: row.GlCode,
             Memo: row.Memo,
@@ -843,7 +849,6 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
         .then((data) => {
           setLoading(false);
           const returnValue = data.Data;
-          console.log("ScrapMasterById", returnValue);
 
           setExistingScrapMaster(returnValue);
           setstatus(returnValue?.Status);
@@ -972,6 +977,16 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
     }
     setisScrapDetailsValidated(valid);
   }, [scrapDetails]);
+
+  React.useEffect(() => {
+    let valid = false;
+    if (reUseScrapDetail.length > 0) {
+      valid = reUseScrapDetail.every((detail) => detail.Is532Done);
+    } else {
+      valid = false;
+    }
+    setisReuseScrapDetails532Done(valid);
+  }, [reUseScrapDetail]);
 
   React.useEffect(() => {
     useGetScrapWorkFlowMutation
@@ -1194,7 +1209,6 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   //#endregion
 
   const [activeKey, setActiveKey] = useState<string>("1");
-  console.log(activeKey);
 
   const handleTabChange = (key: string) => {
     setActiveKey(key);
@@ -1243,7 +1257,7 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
               </Button>
             )}
 
-          {activeKey === "1" && underAmmendment && (
+          {activeKey === "1" && underAmmendment && isScrapDetailsValidated && (
             <Button
               type="primary"
               className="btn btn-primary mb-8"
@@ -1258,15 +1272,17 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
 
       {(isViewMode || isEditMode) && user?.isFromIGTeam && (
         <span>
-          {activeKey === "1" && status == REQUEST_STATUS.Completed && (
-            <Button
-              title="primary"
-              className="btn btn-primary mb-8"
-              onClick={() => handleDelete(existingScrapMaster.ScrapId)}
-            >
-              Cancel
-            </Button>
-          )}
+          {activeKey === "1" &&
+            status == REQUEST_STATUS.Completed &&
+            isReuseScrapDetails532Done && (
+              <Button
+                title="primary"
+                className="btn btn-primary mb-8"
+                onClick={() => handleDelete(existingScrapMaster.ScrapId)}
+              >
+                Cancel
+              </Button>
+            )}
         </span>
       )}
 

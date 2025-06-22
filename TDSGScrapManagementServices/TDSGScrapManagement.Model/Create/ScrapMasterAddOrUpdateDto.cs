@@ -105,7 +105,7 @@ namespace TDSGScrapManagement.Model.Create
 
         public double? Quantity { get; set; }
 
-        public int? UOMId { get; set; }
+        public string? UOM { get; set; }
 
         public int? SAPAreaId { get; set; }
 
@@ -133,7 +133,7 @@ namespace TDSGScrapManagement.Model.Create
 
         public double? Quantity { get; set; }
 
-        public int? UOMId { get; set; }
+        public string? UOM { get; set; }
 
         public int? SAPAreaId { get; set; }
 

@@ -17,13 +17,11 @@
         public string? SubCategoryName { get; set; }
 
         public string? Status { get; set; }
-
     }
 
 
     public class ExportExcelSingleViewModel
     {
-
         public string? Date { get; set; }
         public string? Requestor { get; set; }
         public string? Department { get; set; }
@@ -52,7 +50,6 @@
 
     public class ExportExcelMultipleViewModel
     {
-
         public string? Date { get; set; }
         public string? Requestor { get; set; }
         public string? Department { get; set; }

@@ -17,7 +17,7 @@ export const validateScrapDetails = (
       record.Quantity < 0
     )
       errorMessages.push("Quantity (must be a positive number)");
-    if (!record.UOMId) errorMessages.push("UOM");
+    if (!record.UOM) errorMessages.push("UOM");
     if (!record.SAPAreaId) errorMessages.push("SAP Area");
     //if (!record.GlCode?.trim()) errorMessages.push("GL Code");
     if (!record.Memo?.trim()) errorMessages.push("Memo");
@@ -56,7 +56,7 @@ export const validateReUseScrapDetails = (
       record.Quantity < 0
     )
       errorMessages.push("Quantity (must be a positive number)");
-    if (!record.UOMId) errorMessages.push("UOM");
+    if (!record.UOM) errorMessages.push("UOM");
     if (!record.SAPAreaId) errorMessages.push("SAP Area");
     //if (!record.GlCode?.trim()) errorMessages.push("GL Code");
     if (!record.Memo?.trim()) errorMessages.push("Memo");
@@ -105,6 +105,7 @@ export const validateScrapSerialDetails = (
     // Case 1: Quantity is missing, but serial numbers exist
     if (
       materialType?.toLowerCase() !== "rm" &&
+      materialType?.toLowerCase() !== "sfg" &&
       (quantityCount == null || quantityCount == 0) &&
       serialNumCount > 0
     ) {
@@ -118,6 +119,7 @@ export const validateScrapSerialDetails = (
     if (quantityCount > 0 && serialNumCount > 0) {
       if (
         materialType?.toLowerCase() !== "rm" &&
+        materialType?.toLowerCase() !== "sfg" &&
         quantityCount !== serialNumCount
       ) {
         showErrorMsg(
@@ -143,6 +145,7 @@ export const validateScrapSerialDetails = (
     // Case 4: Valid case, but check for empty or duplicate serial numbers
     if (
       materialType?.toLowerCase() !== "rm" &&
+      materialType?.toLowerCase() !== "sfg" &&
       quantityCount === serialNumCount
     ) {
       const chkSerialNum = x.SerialNumMasterAdds;

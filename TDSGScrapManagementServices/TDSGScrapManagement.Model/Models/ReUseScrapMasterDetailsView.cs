@@ -24,12 +24,15 @@ namespace TDSGScrapManagement.Model.Models
 
         public double? Quantity { get; set; }
 
-        public int? UOMId { get; set; }
+        public string? UOM { get; set; }
 
         public int? SAPAreaId { get; set; }
 
         public string? GlCode { get; set; }
+
         public string? Memo { get; set; }
+
+        public bool? Is532Done { get; set; }
 
         public bool? IsDeleted { get; set; }
 

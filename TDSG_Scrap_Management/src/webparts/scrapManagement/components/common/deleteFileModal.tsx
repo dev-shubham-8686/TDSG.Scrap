@@ -12,7 +12,7 @@ const DeleteFileModal = (fileName: string): Promise<boolean> => {
           ?
         </p>
       ),
-      icon: <ExclamationCircleOutlined style={{ color: "#faad14" }} />,
+      icon: <ExclamationCircleOutlined style={{ color: "#f5222d" }} />,
       okText: "Yes",
       cancelText: "No",
       onOk: () => resolve(true),

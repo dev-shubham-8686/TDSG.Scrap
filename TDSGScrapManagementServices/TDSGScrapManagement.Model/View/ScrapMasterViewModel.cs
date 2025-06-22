@@ -1,11 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using TDSGScrapManagement.Model.Create;
-
-namespace TDSGScrapManagement.Model.View
+﻿namespace TDSGScrapManagement.Model.View
 {
     public class ScrapMasterViewModel
     {
@@ -109,7 +102,7 @@ namespace TDSGScrapManagement.Model.View
 
         public double? Quantity { get; set; }
 
-        public int? UOMId { get; set; }
+        public string? UOM { get; set; }
 
         public int? SAPAreaId { get; set; }
 
@@ -165,12 +158,14 @@ namespace TDSGScrapManagement.Model.View
 
         public double? Quantity { get; set; }
 
-        public int? UOMId { get; set; }
+        public string? UOM { get; set; }
 
         public int? SAPAreaId { get; set; }
 
         public string? GlCode { get; set; }
         public string? Memo { get; set; }
+
+        public bool? Is532Done { get; set; }
     }
 
     public class GetScrapMasterSelectionViewModel

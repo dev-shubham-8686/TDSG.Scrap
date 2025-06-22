@@ -437,7 +437,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       Description: null,
       MaterialCode: null,
       Quantity: null,
-      UOMId: null,
+      UOM: null,
       SAPAreaId: null,
       GlCode: null,
       Memo: null,
@@ -692,7 +692,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       Description: null,
       MaterialCode: null,
       Quantity: null,
-      UOMId: null,
+      UOM: null,
       SAPAreaId: null,
       GlCode: null,
       Memo: null,
@@ -945,6 +945,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 MaterialId: selectedItem.MaterialId, // Store FK in state
                 MaterialCode: selectedItem.MaterialCode,
                 Description: selectedItem.MaterialDescription,
+                UOM: selectedItem.UOM,
               }
             : row
         )
@@ -966,6 +967,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 MaterialId: selectedItem.MaterialId, // Store FK in state
                 MaterialCode: selectedItem.MaterialCode,
                 Description: selectedItem.MaterialDescription,
+                UOM: selectedItem.UOM,
               }
             : row
         )
@@ -977,7 +979,13 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     setScrapDetails(
       scrapDetails.map((row: any) =>
         row.ScrapDetailsId === id
-          ? { ...row, MaterialId: null, MaterialCode: "", Description: "" }
+          ? {
+              ...row,
+              MaterialId: null,
+              MaterialCode: "",
+              Description: "",
+              UOM: "",
+            }
           : row
       )
     );
@@ -987,7 +995,13 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     setReUseScrapDetail(
       reUseScrapDetail.map((row: any) =>
         row.ReUseScrapDetailsId === id
-          ? { ...row, MaterialId: null, MaterialCode: "", Description: "" }
+          ? {
+              ...row,
+              MaterialId: null,
+              MaterialCode: "",
+              Description: "",
+              UOM: "",
+            }
           : row
       )
     );
@@ -1101,28 +1115,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
         </span>
       ),
       width: 150,
-      dataIndex: "UOMId",
-      render: (UOMId: any, record: any) => (
-        <Select
-          placeholder="Select UOM"
-          popupMatchSelectWidth={false}
-          value={UOMId}
-          showSearch
-          optionFilterProp="children"
-          onChange={(value) =>
-            handleInputChange(value, "UOMId", record.ScrapDetailsId)
-          }
-          disabled={isViewMode || (underAmmendment && !IsSapReversal)}
-        >
-          {masters?.UOMMasterSelView.filter(
-            (c) => !c.IsDeleted || c.UOMId === UOMId
-          ).map((item) => (
-            <Option key={item.UOMId} value={item.UOMId}>
-              {item.UOMName}
-            </Option>
-          ))}
-        </Select>
-      ),
+      dataIndex: "UOM",
+      render: (UOM: string, record: any) => <Input value={UOM} disabled />,
     },
     {
       title: (
@@ -1433,36 +1427,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
         </span>
       ),
       width: 150,
-      dataIndex: "UOMId",
-      render: (UOMId: any, record: any) => (
-        <Select
-          placeholder="Select UOM"
-          popupMatchSelectWidth={false}
-          value={UOMId}
-          showSearch
-          optionFilterProp="children"
-          onChange={(value) =>
-            handleReUseScrapInputChange(
-              value,
-              "UOMId",
-              record.ReUseScrapDetailsId
-            )
-          }
-          disabled={isViewMode || (underAmmendment && !IsSapReversal)}
-        >
-          {masters?.UOMMasterSelView.filter(
-            (c) => !c.IsDeleted || c.UOMId === UOMId
-          ).map((item) => (
-            <Option
-              key={item.UOMId}
-              value={item.UOMId}
-              disabled={item.IsDeleted === true}
-            >
-              {item.UOMName}
-            </Option>
-          ))}
-        </Select>
-      ),
+      dataIndex: "UOM",
+      render: (UOM: any, record: any) => <Input value={UOM} disabled />,
     },
     {
       title: (

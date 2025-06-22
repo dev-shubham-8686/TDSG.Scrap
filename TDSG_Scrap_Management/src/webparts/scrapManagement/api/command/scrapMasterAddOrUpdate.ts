@@ -48,7 +48,7 @@ export interface ScrapMasterDetailsAdd {
   Description?: string | null;
   MaterialCode?: string | null;
   Quantity?: string | null;
-  UOMId?: number | null;
+  UOM?: string | null;
   SAPAreaId?: number | null;
   GlCode?: string | null;
   Memo?: string | null;
@@ -62,7 +62,7 @@ export interface ReUseScrapMasterDetailsAdd {
   Description?: string | null;
   MaterialCode?: string | null;
   Quantity?: string | null;
-  UOMId?: number | null;
+  UOM?: string | null;
   SAPAreaId?: number | null;
   GlCode?: string | null;
   Memo?: string | null;

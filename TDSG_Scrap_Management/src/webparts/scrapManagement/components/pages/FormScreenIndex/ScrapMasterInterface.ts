@@ -5,7 +5,7 @@ export interface ScrapMasterDetailsModel {
   Description?: string | null;
   MaterialCode?: string | null;
   Quantity?: string | null;
-  UOMId?: number | null;
+  UOM?: string | null;
   SAPAreaId?: number | null;
   GlCode?: string | null;
   ValidationStatus?: string | null;
@@ -39,11 +39,12 @@ export interface ReUseScrapMasterDetailsModel {
   Description?: string | null;
   MaterialCode?: string | null;
   Quantity?: string | null;
-  UOMId?: number | null;
+  UOM?: string | null;
   SAPAreaId?: number | null;
   GlCode?: string | null;
   Memo?: string | null;
   IsNew?: boolean | null;
+  Is532Done?: boolean | null;
 }
 
 export interface AppUploadFileModel {

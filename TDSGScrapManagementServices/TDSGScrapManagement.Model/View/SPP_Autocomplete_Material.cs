@@ -14,6 +14,8 @@ namespace TDSGScrapManagement.Model.View
 
         public string? MaterialDescription { get; set; }
 
+        public string? UOM { get; set; }
+
         public bool? IsDeleted { get; set; }
     }
 }
