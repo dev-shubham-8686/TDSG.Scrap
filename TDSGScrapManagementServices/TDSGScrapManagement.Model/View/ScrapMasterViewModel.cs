@@ -75,6 +75,8 @@
         public string? SubCategory_Other { get; set; }
 
         public string? Error { get; set; }
+
+        public int? RingiId { get; set; }
     }
 
     public class ScrapMasterAttachmentView

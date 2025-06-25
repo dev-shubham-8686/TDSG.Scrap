@@ -7,15 +7,25 @@ const DeleteModal = (message: string): Promise<boolean> => {
     Modal.confirm({
       title: "Delete Confirmation",
       content: <p>{message}</p>,
-      icon: <ExclamationCircleOutlined style={{ color: "#faad14" }} />,
+      icon: <ExclamationCircleOutlined style={{ color: "#dc2626" }} />,
       okText: "Yes",
       cancelText: "No",
-      okType: "primary",
-      okButtonProps: { className: "btn btn-primary save-btn" },
-      cancelButtonProps: { className: "btn-outline-primary no-btn" },
+      okType: "default",
+      okButtonProps: {
+        style: {
+          backgroundColor: "#dc2626",
+          borderColor: "#dc2626",
+          color: "white",
+        },
+      },
+      cancelButtonProps: {
+        style: {
+          borderColor: "#dc2626",
+          color: "#dc2626",
+        },
+      },
       onOk: () => resolve(true),
       onCancel: () => resolve(false),
-      //centered: true,
     });
   });
 };

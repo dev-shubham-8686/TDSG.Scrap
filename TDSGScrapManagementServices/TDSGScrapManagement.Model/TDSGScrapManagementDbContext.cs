@@ -135,6 +135,8 @@ public partial class TDSGScrapManagementDbContext : DbContext
 
     public virtual DbSet<ScrapErrorView> ScrapErrorViews { get; set; }
 
+    public virtual DbSet<GetRingiIdView> GetRingiIdViews { get; set; }
+
     public virtual DbSet<ScrapFlagMaster> ScrapFlagMasters { get; set; }
 
     public virtual DbSet<ScrapFlagMasterLog> ScrapFlagMasterLogs { get; set; }

@@ -72,7 +72,7 @@ namespace TDSGScrapManagement.Data.ApiCalls
             return await response.Content.ReadAsStringAsync();
         }
 
-        public async Task<int> ValidateSerialNumbers(string plantCode, string materialCode, string storageLocation, string serialNumber = "X")
+        public async Task<decimal> ValidateSerialNumbers(string plantCode, string materialCode, string storageLocation, string serialNumber = "X")
         {
             string baseUrl = _configuration["ApiUrls:ValidateSerialNumber"];
 
@@ -82,7 +82,7 @@ namespace TDSGScrapManagement.Data.ApiCalls
             _logger.LogInformation($"{json}");
             var result = JsonConvert.DeserializeObject<List<ValidateSerialNumberResponse>>(json);
 
-            return result?.FirstOrDefault()?.Quantity ?? 0;
+            return result?.FirstOrDefault()?.QTY ?? 0;
         }
 
         public async Task<(string, decimal, string)> PostScrapDetails(

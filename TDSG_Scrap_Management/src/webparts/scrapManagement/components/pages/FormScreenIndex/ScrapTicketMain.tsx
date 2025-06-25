@@ -979,11 +979,11 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
   }, [scrapDetails]);
 
   React.useEffect(() => {
-    let valid = false;
+    let valid = true;
     if (reUseScrapDetail.length > 0) {
       valid = reUseScrapDetail.every((detail) => detail.Is532Done);
     } else {
-      valid = false;
+      valid = true;
     }
     setisReuseScrapDetails532Done(valid);
   }, [reUseScrapDetail]);
@@ -1274,7 +1274,8 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
         <span>
           {activeKey === "1" &&
             status == REQUEST_STATUS.Completed &&
-            isReuseScrapDetails532Done && (
+            isReuseScrapDetails532Done &&
+            existingScrapMaster.RingiId === 0 && (
               <Button
                 title="primary"
                 className="btn btn-primary mb-8"

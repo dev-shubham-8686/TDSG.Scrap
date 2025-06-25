@@ -173,6 +173,12 @@ namespace TDSGScrapManagement.Data.Repositories
                     vWScrapmaster.Error = scrapStatusCheck.Error;
                 }
 
+                var ringiId = await _context.GetRingiIdViews.Where(c => c.ScrapId == ScrapId).FirstOrDefaultAsync();
+                if (ringiId != null)
+                {
+                    vWScrapmaster.RingiId = ringiId.RingiId;
+                }
+
                 var scrapApprovers = await _context.WorkflowMasters.FirstOrDefaultAsync(x => x.FormId == ScrapId && x.Status == ApprovalTaskStatus.InReview.ToString() && x.IsActive == true);
 
                 if (scrapApprovers != null)
@@ -1112,86 +1118,97 @@ namespace TDSGScrapManagement.Data.Repositories
 
             if (findScrapMaster != null)
             {
-                string movementType = await _context.ScrapMaster
-                    .Join(_context.MovementTypeMasters, sm => sm.MovementTypeId, mtm => mtm.MovementTypeId, (sm, mtm) => new { sm, mtm })
-                    .Where(x => string.IsNullOrEmpty(x.sm.MovementTypeMaster_Other) && x.sm.ScrapId == ScrapId && (x.sm.IsDeleted == null || x.sm.IsDeleted == false))
-                    .Select(x => x.mtm.MovementTypeName).FirstOrDefaultAsync();
-                if (movementType != null)
+                if (findScrapMaster.Status != ApprovalTaskStatus.Draft.ToString())
                 {
-                    if (movementType == "Regular scrap.")
+                    string movementType = await _context.ScrapMaster
+                        .Join(_context.MovementTypeMasters, sm => sm.MovementTypeId, mtm => mtm.MovementTypeId, (sm, mtm) => new { sm, mtm })
+                        .Where(x => string.IsNullOrEmpty(x.sm.MovementTypeMaster_Other) && x.sm.ScrapId == ScrapId && (x.sm.IsDeleted == null || x.sm.IsDeleted == false))
+                        .Select(x => x.mtm.MovementTypeName).FirstOrDefaultAsync();
+                    if (movementType != null)
                     {
-                        (bool success, string error) = await PostScrapDetails(ScrapId, "D");
-                        _logger.LogInformation($"PostScrapDetails result: success={success}, error={error}");
-                        if (success)
+                        if (movementType == "Regular scrap.")
                         {
-                            (bool success1, string error1) = await PostScrapDetails(ScrapId, "B");
-                            _logger.LogInformation($"PostScrapDetails result: success={success1}, error={error1}");
-                            if (!success1)
+                            (bool success, string error) = await PostScrapDetails(ScrapId, "D");
+                            _logger.LogInformation($"PostScrapDetails result: success={success}, error={error}, movementType={movementType}");
+                            if (success)
                             {
-                                findScrapMaster.Error = error1;
+                                (bool success1, string error1) = await PostScrapDetails(ScrapId, "B");
+                                _logger.LogInformation($"PostScrapDetails result: success={success1}, error={error1}, movementType={movementType}");
+                                if (!success1)
+                                {
+                                    findScrapMaster.Error = error1;
+                                    await _context.SaveChangesAsync();
+                                    return false;
+                                }
+                            }
+                            else
+                            {
+                                findScrapMaster.Error = error;
+                                await _context.SaveChangesAsync();
+                                return false;
+                            }
+                        }
+                        else if (movementType == "Material consumption" || movementType == "Recoverable")
+                        {
+                            (bool success, string error) = await PostScrapDetails(ScrapId, "F");
+                            _logger.LogInformation($"PostScrapDetails result: success={success}, error={error}, movementType={movementType}");
+                            if (success)
+                            {
+                                (bool success1, string error1) = await PostScrapDetails(ScrapId, "B");
+                                _logger.LogInformation($"PostScrapDetails result: success={success1}, error={error1}, movementType={movementType}");
+                                if (!success1)
+                                {
+                                    findScrapMaster.Error = error1;
+                                    await _context.SaveChangesAsync();
+                                    return false;
+                                }
+                            }
+                            else
+                            {
+                                findScrapMaster.Error = error;
                                 await _context.SaveChangesAsync();
                                 return false;
                             }
                         }
                         else
                         {
-                            findScrapMaster.Error = error;
-                            await _context.SaveChangesAsync();
-                            return false;
-                        }
-                    }
-                    else if (movementType == "Material consumption" || movementType == "Recoverable")
-                    {
-                        (bool success, string error) = await PostScrapDetails(ScrapId, "F");
-                        _logger.LogInformation($"PostScrapDetails result: success={success}, error={error}");
-                        if (success)
-                        {
-                            (bool success1, string error1) = await PostScrapDetails(ScrapId, "B");
-                            _logger.LogInformation($"PostScrapDetails result: success={success1}, error={error1}");
-                            if (!success1)
+                            (bool success, string error) = await PostScrapDetails(ScrapId, "H");
+                            _logger.LogInformation($"PostScrapDetails result: success={success}, error={error}, movementType={movementType}");
+                            if (success)
                             {
-                                findScrapMaster.Error = error1;
-                                await _context.SaveChangesAsync();
-                                return false;
-                            }
-                        }
-                        else
-                        {
-                            findScrapMaster.Error = error;
-                            await _context.SaveChangesAsync();
-                            return false;
-                        }
-                    }
-                    else
-                    {
-                        (bool success, string error) = await PostScrapDetails(ScrapId, "H");
-                        _logger.LogInformation($"PostScrapDetails result: success={success}, error={error}");
-                        if (success)
-                        {
 
-                            (bool success1, string error1) = await PostScrapDetails(ScrapId, "B");
-                            _logger.LogInformation($"PostScrapDetails result: success={success1}, error={error1}");
-                            if (!success1)
+                                (bool success1, string error1) = await PostScrapDetails(ScrapId, "B");
+                                _logger.LogInformation($"PostScrapDetails result: success={success1}, error={error1}, movementType={movementType}");
+                                if (!success1)
+                                {
+                                    findScrapMaster.Error = error1;
+                                    await _context.SaveChangesAsync();
+                                    return false;
+                                }
+                            }
+                            else
                             {
-                                findScrapMaster.Error = error1;
+                                findScrapMaster.Error = error;
                                 await _context.SaveChangesAsync();
                                 return false;
                             }
                         }
-                        else
-                        {
-                            findScrapMaster.Error = error;
-                            await _context.SaveChangesAsync();
-                            return false;
-                        }
                     }
+
+                    findScrapMaster.Status = ApprovalTaskStatus.Cancelled.ToString();
+
+                    await _context.SaveChangesAsync();
+
+                    return true;
                 }
+                else
+                {
+                    findScrapMaster.Status = ApprovalTaskStatus.Cancelled.ToString();
 
-                findScrapMaster.Status = ApprovalTaskStatus.Cancelled.ToString();
+                    await _context.SaveChangesAsync();
 
-                await _context.SaveChangesAsync();
-
-                return true;
+                    return true;
+                }
             }
 
             return false;
@@ -1709,7 +1726,7 @@ namespace TDSGScrapManagement.Data.Repositories
                     if (movementType != null)
                     {
                         (bool success, string error) = await PostScrapDetails(formId, "A");
-                        _logger.LogInformation($"PostScrapDetails result: success={success}, error={error}");
+                        _logger.LogInformation($"PostScrapDetails result: success={success}, error={error}, movementType={movementType}");
                         if (!success)
                         {
                             getScrapMaster.Error = error;
@@ -2002,17 +2019,62 @@ namespace TDSGScrapManagement.Data.Repositories
 
                 if (type == ApprovalStatus.Approved)
                 {
+                    if (requestTaskData.SequenceNo == 4)
+                    {
+                        var getScrapMaster = await _context.ScrapMaster.Where(c => c.ScrapId == scrapId && c.IsDeleted == false).SingleOrDefaultAsync();
+                        if (getScrapMaster != null)
+                        {
+                            string movementType = await _context.ScrapMaster
+                                .Join(_context.MovementTypeMasters, sm => sm.MovementTypeId, mtm => mtm.MovementTypeId, (sm, mtm) => new { sm, mtm })
+                                .Where(x => string.IsNullOrEmpty(x.sm.MovementTypeMaster_Other) && x.sm.ScrapId == scrapId && (x.sm.IsDeleted == null || x.sm.IsDeleted == false))
+                                .Select(x => x.mtm.MovementTypeName).FirstOrDefaultAsync();
+                            if (movementType != null)
+                            {
+                                if (movementType == "Regular scrap.")
+                                {
+                                    (bool success, string error) = await PostScrapDetails(scrapId, "C");
+                                    _logger.LogInformation($"PostScrapDetails result: success={success}, error={error}, movementType={movementType}");
+                                    if (!success)
+                                    {
+                                        getScrapMaster.Error = error;
+                                        await _context.SaveChangesAsync();
+                                        return false;
+                                    }
+                                }
+                                else if (movementType == "Material consumption" || movementType == "Recoverable")
+                                {
+                                    (bool success, string error) = await PostScrapDetails(scrapId, "E");
+                                    _logger.LogInformation($"PostScrapDetails result: success={success}, error={error}, movementType={movementType}");
+                                    if (!success)
+                                    {
+                                        getScrapMaster.Error = error;
+                                        await _context.SaveChangesAsync();
+                                        return false;
+                                    }
+                                }
+                                else
+                                {
+                                    (bool success, string error) = await PostScrapDetails(scrapId, "G");
+                                    _logger.LogInformation($"PostScrapDetails result: success={success}, error={error}, movementType={movementType}");
+                                    if (!success)
+                                    {
+                                        getScrapMaster.Error = error;
+                                        await _context.SaveChangesAsync();
+                                        return false;
+                                    }
+                                }
+                            }
+                        }
+
+                        requestTaskData.AssignedToUserId = userId;
+                    }
+
                     requestTaskData.ActionTakenBy = userId;
                     requestTaskData.ActionTakenOn = DateTime.Now;
                     requestTaskData.Status = ApprovalTaskStatus.Approved.ToString();
                     requestTaskData.UpdatedBy = userId;
                     requestTaskData.UpdatedAt = DateTime.Now;
                     requestTaskData.Comments = comment;
-
-                    if (requestTaskData.SequenceNo == 4)
-                    {
-                        requestTaskData.AssignedToUserId = userId;
-                    }
 
                     await _context.SaveChangesAsync();
 
@@ -2065,47 +2127,6 @@ namespace TDSGScrapManagement.Data.Repositories
                             var getScrapMaster = await _context.ScrapMaster.Where(c => c.ScrapId == scrapId && c.IsDeleted == false).SingleOrDefaultAsync();
                             if (getScrapMaster != null)
                             {
-                                string movementType = await _context.ScrapMaster
-                                .Join(_context.MovementTypeMasters, sm => sm.MovementTypeId, mtm => mtm.MovementTypeId, (sm, mtm) => new { sm, mtm })
-                                .Where(x => string.IsNullOrEmpty(x.sm.MovementTypeMaster_Other) && x.sm.ScrapId == scrapId && (x.sm.IsDeleted == null || x.sm.IsDeleted == false))
-                                .Select(x => x.mtm.MovementTypeName).FirstOrDefaultAsync();
-                                if (movementType != null)
-                                {
-                                    if (movementType == "Regular scrap.")
-                                    {
-                                        (bool success, string error) = await PostScrapDetails(scrapId, "C");
-                                        _logger.LogInformation($"PostScrapDetails result: success={success}, error={error}");
-                                        if (!success)
-                                        {
-                                            getScrapMaster.Error = error;
-                                            await _context.SaveChangesAsync();
-                                            return false;
-                                        }
-                                    }
-                                    else if (movementType == "Material consumption" || movementType == "Recoverable")
-                                    {
-                                        (bool success, string error) = await PostScrapDetails(scrapId, "E");
-                                        _logger.LogInformation($"PostScrapDetails result: success={success}, error={error}");
-                                        if (!success)
-                                        {
-                                            getScrapMaster.Error = error;
-                                            await _context.SaveChangesAsync();
-                                            return false;
-                                        }
-                                    }
-                                    else
-                                    {
-                                        (bool success, string error) = await PostScrapDetails(scrapId, "G");
-                                        _logger.LogInformation($"PostScrapDetails result: success={success}, error={error}");
-                                        if (!success)
-                                        {
-                                            getScrapMaster.Error = error;
-                                            await _context.SaveChangesAsync();
-                                            return false;
-                                        }
-                                    }
-                                }
-
                                 getScrapMaster.Status = ApprovalTaskStatus.Completed.ToString();
                                 await _context.SaveChangesAsync();
                                 var sendNotification3 = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.Completed, null, 0);
@@ -3490,7 +3511,6 @@ namespace TDSGScrapManagement.Data.Repositories
 
                     return base64StringPDF;
                 }
-
             }
             catch (Exception ex)
             {
@@ -3665,7 +3685,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 //description0 = GenerateScrapReportTablev2(ringiScrapTblView);
                 (description1, grandTotalMn, grandTotal, grandTotalQty) = GenerateScrapReportTablev2(ringiScrapTblView);
 
-                description0 = GenerateScrapSummary(createdDates, departmentNames, grandTotalMn, grandTotalQty);
+                description0 = GenerateScrapSummary(createdDates.Distinct().ToList(), departmentNames.Distinct().ToList(), grandTotalMn, grandTotalQty);
 
 
                 #region Description 2
@@ -4008,10 +4028,10 @@ namespace TDSGScrapManagement.Data.Repositories
                      $"<p>Based on SCRAP ticket received ({monthPart}) from {departmentPart}. " +
                      $"Total SCRAP Amount is {amountPart}.</p>";
 
-            if (reusedQty > 0)
-            {
-                message += $"<ul><li>Below table scrap quantity is very less quantity because {reusedQty} quantity we reused by rework process.</li></ul>";
-            }
+            //if (reusedQty > 0)
+            //{
+            //    message += $"<ul><li>Below table scrap quantity is very less quantity because {reusedQty} quantity we reused by rework process.</li></ul>";
+            //}
 
             return message;
         }
@@ -4039,7 +4059,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 double departmentTotalQty = 0;
                 double departmentTotalAmt = 0;
                 double departmentTotalAmtMn = 0;
-                int departmentRowCount = department.Count() * 2;
+                int departmentRowCount = department.Sum(item => (Math.Abs(item.SumQty ?? 0) != 0) ? 2 : 1);
                 bool isFirstRow = true;
 
                 foreach (var item in department)
@@ -4072,12 +4092,15 @@ namespace TDSGScrapManagement.Data.Repositories
                     table.Append($"<td style='border: 1px solid black;'>{formattedMinusAmtMn}</td>");
                     table.Append("</tr>");
 
-                    table.Append("<tr>");
-                    table.Append($"<td style='border: 1px solid black; text-align: center;'>{item.Category2}</td>");
-                    table.Append($"<td style='border: 1px solid black; text-align: center;'>{formattedSumQty}</td>");
-                    table.Append($"<td style='border: 1px solid black;'>{formattedSumAmt}</td>");
-                    table.Append($"<td style='border: 1px solid black;'>{formattedSumAmtMn}</td>");
-                    table.Append("</tr>");
+                    if (Math.Abs(sumQty) != 0)
+                    {
+                        table.Append("<tr>");
+                        table.Append($"<td style='border: 1px solid black; text-align: center;'>{item.Category2}</td>");
+                        table.Append($"<td style='border: 1px solid black; text-align: center;'>{formattedSumQty}</td>");
+                        table.Append($"<td style='border: 1px solid black;'>{formattedSumAmt}</td>");
+                        table.Append($"<td style='border: 1px solid black;'>{formattedSumAmtMn}</td>");
+                        table.Append("</tr>");
+                    }
 
                     departmentTotalQty += sumQty + minusQty;
                     departmentTotalAmt += sumAmt + minusAmt;
@@ -4222,7 +4245,7 @@ namespace TDSGScrapManagement.Data.Repositories
                             var dto = new SerialNumberValidationDto
                             {
                                 ScrapDetailsId = reader["ScrapDetailsId"] != DBNull.Value ? Convert.ToInt32(reader["ScrapDetailsId"]) : 0,
-                                Quantity = reader["Quantity"] != DBNull.Value ? Convert.ToInt32(reader["Quantity"]) : 0,
+                                Quantity = reader["Quantity"] != DBNull.Value ? Convert.ToDecimal(reader["Quantity"]) : 0,
                                 PlantCode = reader["PlantCode"] != DBNull.Value ? reader["PlantCode"].ToString() : string.Empty,
                                 Code = reader["Code"] != DBNull.Value ? reader["Code"].ToString() : string.Empty,
                                 SAPName = reader["SAPName"] != DBNull.Value ? reader["SAPName"].ToString() : string.Empty,
@@ -4244,7 +4267,7 @@ namespace TDSGScrapManagement.Data.Repositories
                         await _context.SaveChangesAsync();
                     }
 
-                    int quantity = await _apiCallHelper.ValidateSerialNumbers(item.PlantCode, item.Code, item.SAPName);
+                    decimal quantity = await _apiCallHelper.ValidateSerialNumbers(item.PlantCode, item.Code, item.SAPName);
 
                     if (quantity < item.Quantity)
                     {
@@ -4255,7 +4278,7 @@ namespace TDSGScrapManagement.Data.Repositories
                         List<string> serialNumbers = item.SerialNumberList;
                         foreach (string serialNum in serialNumbers)
                         {
-                            int isValid = await _apiCallHelper.ValidateSerialNumbers(item.PlantCode, item.Code, item.SAPName, serialNum);
+                            decimal isValid = await _apiCallHelper.ValidateSerialNumbers(item.PlantCode, item.Code, item.SAPName, serialNum);
                             if (isValid > 0)
                             {
                                 continue;

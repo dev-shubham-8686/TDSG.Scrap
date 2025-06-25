@@ -18,7 +18,7 @@ namespace TDSGScrapManagement.Model.Models
     public class SerialNumberValidationDto
     {
         public int ScrapDetailsId { get; set; }
-        public int Quantity { get; set; }
+        public decimal Quantity { get; set; }
         public string PlantCode { get; set; }
         public string Code { get; set; }
         public string SAPName { get; set; }
@@ -53,8 +53,6 @@ namespace TDSGScrapManagement.Model.Models
     {
         [JsonPropertyName("QTY")]
         public decimal QTY { get; set; }
-
-        public int Quantity => (int)QTY;
     }
 
     public class PostScrapDetailsApiResponse
