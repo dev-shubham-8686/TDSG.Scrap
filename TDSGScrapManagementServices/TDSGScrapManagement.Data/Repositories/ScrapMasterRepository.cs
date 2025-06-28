@@ -4125,9 +4125,9 @@ namespace TDSGScrapManagement.Data.Repositories
                 table.Append("<tr>");
                 table.Append($"<td colspan='3' style='border: 1px solid black; font-weight: bold;'>{department.Key} Total</td>");
                 //table.Append($"<td colspan='4' style='border: 1px solid black; font-weight: bold;'>{department.Key} Total</td>");
-                table.Append("<td style='border: 1px solid black; text-align: center; font-weight: bold;'>" + (Math.Abs(departmentTotalQty) == 0 ? "0" : departmentTotalQty.ToString()) + "</td>");
-                table.Append("<td style='border: 1px solid black;'>" + (Math.Abs(departmentTotalAmt) == 0 ? "0" : departmentTotalAmt.ToString()) + "</td>");
-                table.Append("<td style='border: 1px solid black;'>" + (Math.Abs(departmentTotalAmtMn) == 0 ? "0" : departmentTotalAmtMn.ToString()) + "</td>");
+                table.Append("<td style='border: 1px solid black; text-align: center; font-weight: bold;'>" + (Math.Abs(departmentTotalQty) == 0 ? "0" : Math.Round(departmentTotalQty, 4, MidpointRounding.AwayFromZero).ToString()) + "</td>");
+                table.Append("<td style='border: 1px solid black;'>" + (Math.Abs(departmentTotalAmt) == 0 ? "0" : Math.Round(departmentTotalAmt, 4, MidpointRounding.AwayFromZero).ToString()) + "</td>");
+                table.Append("<td style='border: 1px solid black;'>" + (Math.Abs(departmentTotalAmtMn) == 0 ? "0" : Math.Round(departmentTotalAmtMn, 4, MidpointRounding.AwayFromZero).ToString()) + "</td>");
                 table.Append("</tr>");
 
                 grandTotalQty += departmentTotalQty;
