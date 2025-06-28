@@ -86,7 +86,7 @@ namespace TDSGScrapManagementServices.Jobs
                         SAPArea = g.Key.LGORT,
                         Quantity = g.Key.MENGE,
                         NetAmount = g.Sum(x => x.BWART == "531" ? x.DMBTR : (x.BWART == "532" ? -x.DMBTR : 0)),
-                        IsOnly532 = !g.Any(x => x.BWART == "531") && g.Any(x => x.BWART == "532")
+                        IsOnly532 = g.Any(x => x.BWART == "532")
                     })
                     .ToList();
 

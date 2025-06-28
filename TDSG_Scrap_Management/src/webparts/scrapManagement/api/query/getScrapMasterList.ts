@@ -2,16 +2,15 @@ import { useMutation } from "@tanstack/react-query";
 import http from "../http";
 import { API_URL } from "../URLS";
 
-
 export const getScrapMasterList = async (params: any) => {
   try {
     const response = await http.get(`${API_URL.GetScrapMasterList}`, {
       params: {
-        createdBy: params.createdBy, 
+        createdBy: params.createdBy,
         skip: (params.pagination.current - 1) * params.pagination.pageSize,
-        take: params.pagination.pageSize || 10, 
-        order: params.sorter.order || "Desc", // ASC or DESC
-        orderBy: params.sorter.orderBy || "CreatedDate",
+        take: params.pagination.pageSize || 10,
+        order: params.sorter.order || "DESC", // ASC or DESC
+        orderBy: params.sorter.orderBy || "CreatedAt",
         searchColumn: params.searchColumn || "",
         searchValue: params.searchText || "",
         DivisionID: params.DivisionID || "",

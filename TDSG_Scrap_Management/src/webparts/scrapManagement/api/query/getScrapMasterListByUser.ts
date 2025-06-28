@@ -9,8 +9,8 @@ export const getScrapMasterListByUser = async (params: any) => {
         createdBy: params.createdBy,
         skip: (params.pagination.current - 1) * params.pagination.pageSize,
         take: params.pagination.pageSize || 10,
-        order: params.sorter.order || "Desc", // ASC or DESC
-        orderBy: params.sorter.orderBy || "CreatedDate",
+        order: params.sorter.order || "DESC", // ASC or DESC
+        orderBy: params.sorter.orderBy || "CreatedAt",
         searchColumn: params.searchColumn || "",
         searchValue: params.searchText || "",
         DivisionID: params.DivisionID || "",

@@ -195,8 +195,8 @@ const Table: React.FC<ITable> = ({
         params: {
           skip: (currentPage - 1) * pageSize,
           take: pageSize,
-          order: order || "Desc",
-          orderBy: orderBy || "CreatedDate",
+          order: order || "DESC",
+          orderBy: orderBy || "CreatedAt",
           searchColumn: columnFilter?.columnName ?? "",
           searchValue: columnFilter?.columnFilterText ?? "",
           divisionID: divisionId ?? "",

@@ -1785,6 +1785,28 @@ namespace TDSGScrapManagement.Data.Repositories
 
                     await ScrapApproverMatrix(userId, formId, selectedUserId, IsNa);
 
+                    var updatedApprovers = await _context.WorkflowMasters
+                    .Where(c => c.FormId == formId && c.IsActive == true)
+                    .ToListAsync();
+
+                    foreach (var updated in updatedApprovers)
+                    {
+                        if (updated.SequenceNo < 4)
+                        {
+                            var old = approverTaskDetails.FirstOrDefault(x => x.SequenceNo == updated.SequenceNo && x.SequenceNo < 4 && updated.SequenceNo < 4);
+                            if (old != null)
+                            {
+                                updated.DelegateUserId = old.DelegateUserId;
+                                updated.DelegateBy = old.DelegateBy;
+                                updated.DelegateOn = old.DelegateOn;
+                                updated.UpdatedBy = userId;
+                                updated.UpdatedAt = DateTime.Now;
+                            }
+                        }
+                    }
+
+                    await _context.SaveChangesAsync();
+
                     await InsertHistoryData(formId, FormType.ScrapManagement.ToString(), "Requestor", "ReSubmit the Form", ApprovalTaskStatus.InReview.ToString(), userId, HistoryAction.ReSubmitted.ToString(), 0);
                     await _notificationHelperRepository.SendScrapEmail(formId, EmailNotificationAction.ReSubmitted, "ReSubmit the Form", 0);
 
@@ -1812,7 +1834,7 @@ namespace TDSGScrapManagement.Data.Repositories
                     getScrapMaster.UpdatedBy = userId;
 
                     await _context.SaveChangesAsync();
-                    await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), "Requestor", comments, ApprovalTaskStatus.ReSubmitted.ToString(), userId, ApprovalTaskStatus.ReSubmitted.ToString(), 0);
+                    await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), "Requestor", comments, ApprovalTaskStatus.ReSubmitted.ToString(), userId, HistoryAction.ReSubmitted.ToString(), 0);
 
                     var sendNotification = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.ReSubmitted, comments, 0);
 
@@ -1862,7 +1884,7 @@ namespace TDSGScrapManagement.Data.Repositories
 
                         await _context.SaveChangesAsync();
 
-                        await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), "Requestor", comments, ApprovalTaskStatus.ReSubmitted.ToString(), userId, ApprovalTaskStatus.ReSubmitted.ToString(), 0);
+                        await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), "Requestor", comments, ApprovalTaskStatus.ReSubmitted.ToString(), userId, HistoryAction.ReSubmitted.ToString(), 0);
                         await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.ReSubmitted, comments, 0);
                     }
 
@@ -1907,7 +1929,7 @@ namespace TDSGScrapManagement.Data.Repositories
 
                     await _context.SaveChangesAsync();
 
-                    await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), requestTaskData.Role, requestTaskData.Comments, requestTaskData.Status, requestTaskData.UpdatedBy ?? 0, ApprovalTaskStatus.Approved.ToString(), 0);
+                    await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), requestTaskData.Role, requestTaskData.Comments, requestTaskData.Status, requestTaskData.UpdatedBy ?? 0, HistoryAction.Approved.ToString(), 0);
 
                     //var sendNotification = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.ApproveInformed, comment, workflowId);
 
@@ -1966,7 +1988,7 @@ namespace TDSGScrapManagement.Data.Repositories
                     {
                         getScrapMaster.IsSapReversal = isSapReversal ?? null;
                         getScrapMaster.Status = ApprovalTaskStatus.UnderAmendment.ToString();
-                        await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), requestTaskData.Role, requestTaskData.Comments, requestTaskData.Status, userId, ApprovalTaskStatus.UnderAmendment.ToString(), 0);
+                        await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), requestTaskData.Role, requestTaskData.Comments, requestTaskData.Status, userId, HistoryAction.AskToAmend.ToString(), 0);
 
                         var sendNotification4 = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.Amended, comment, workflowId);
 
@@ -1989,7 +2011,7 @@ namespace TDSGScrapManagement.Data.Repositories
                     if (getScrapMaster != null)
                     {
                         getScrapMaster.Status = ApprovalTaskStatus.Rejected.ToString();
-                        await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), requestTaskData.Role, requestTaskData.Comments, requestTaskData.Status, userId, ApprovalTaskStatus.Rejected.ToString(), 0);
+                        await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), requestTaskData.Role, requestTaskData.Comments, requestTaskData.Status, userId, HistoryAction.Rejected.ToString(), 0);
 
                         var sendNotification4 = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.Rejected, comment, workflowId);
                         return true;
@@ -2078,7 +2100,7 @@ namespace TDSGScrapManagement.Data.Repositories
 
                     await _context.SaveChangesAsync();
 
-                    await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), requestTaskData.Role, requestTaskData.Comments, requestTaskData.Status, requestTaskData.UpdatedBy ?? 0, ApprovalTaskStatus.Approved.ToString(), 0);
+                    await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), requestTaskData.Role, requestTaskData.Comments, requestTaskData.Status, requestTaskData.UpdatedBy ?? 0, HistoryAction.Approved.ToString(), 0);
 
                     //var sendNotification = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.ApproveInformed, comment, workflowId);
 
@@ -2180,7 +2202,7 @@ namespace TDSGScrapManagement.Data.Repositories
                     {
                         getScrapMaster.IsSapReversal = isSapReversal ?? null;
                         getScrapMaster.Status = ApprovalTaskStatus.UnderAmendment.ToString();
-                        await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), requestTaskData.Role, requestTaskData.Comments, requestTaskData.Status, userId, ApprovalTaskStatus.UnderAmendment.ToString(), 0);
+                        await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), requestTaskData.Role, requestTaskData.Comments, requestTaskData.Status, userId, HistoryAction.AskToAmend.ToString(), 0);
 
                         var sendNotification4 = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.Amended, comment, workflowId);
 
@@ -2225,7 +2247,7 @@ namespace TDSGScrapManagement.Data.Repositories
                     if (getScrapMaster != null)
                     {
                         getScrapMaster.Status = ApprovalTaskStatus.Rejected.ToString();
-                        await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), requestTaskData.Role, requestTaskData.Comments, requestTaskData.Status, userId, ApprovalTaskStatus.Rejected.ToString(), 0);
+                        await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), requestTaskData.Role, requestTaskData.Comments, requestTaskData.Status, userId, HistoryAction.Rejected.ToString(), 0);
 
                         var sendNotification4 = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.Rejected, comment, workflowId);
 
@@ -2277,7 +2299,7 @@ namespace TDSGScrapManagement.Data.Repositories
                     getScrapMaster.UpdatedBy = userId;
 
                     await _context.SaveChangesAsync();
-                    await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), "Requestor", comments, ApprovalTaskStatus.PullBack.ToString(), userId, ApprovalTaskStatus.PullBack.ToString(), 0);
+                    await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), "Requestor", comments, ApprovalTaskStatus.PullBack.ToString(), userId, HistoryAction.PullBack.ToString(), 0);
 
                     var sendNotification = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.PullBack, comments, 0);
 
@@ -3601,7 +3623,6 @@ namespace TDSGScrapManagement.Data.Repositories
                 List<string> departmentNames = new List<string>();
                 double grandTotalMn = 0;
                 double grandTotal = 0;
-                double grandTotalQty = 0;
 
                 List<string?> scrapTicketNos = new List<string?>();
                 List<int?> plantIds = new List<int?>();
@@ -3682,10 +3703,9 @@ namespace TDSGScrapManagement.Data.Repositories
                     }
                 }
 
-                //description0 = GenerateScrapReportTablev2(ringiScrapTblView);
-                (description1, grandTotalMn, grandTotal, grandTotalQty) = GenerateScrapReportTablev2(ringiScrapTblView);
+                (description1, grandTotalMn, grandTotal) = GenerateScrapReportTablev2(ringiScrapTblView);
 
-                description0 = GenerateScrapSummary(createdDates.Distinct().ToList(), departmentNames.Distinct().ToList(), grandTotalMn, grandTotalQty);
+                description0 = GenerateScrapSummary(createdDates.Distinct().ToList(), departmentNames.Distinct().ToList(), grandTotalMn);
 
 
                 #region Description 2
@@ -4018,25 +4038,20 @@ namespace TDSGScrapManagement.Data.Repositories
             return updatedRingiNo;
         }
 
-        public static string GenerateScrapSummary(List<string> months, List<string> departments, double scrapAmount, double reusedQty)
+        public static string GenerateScrapSummary(List<string> months, List<string> departments, double scrapAmount)
         {
             string monthPart = string.Join(", ", months);
             string departmentPart = string.Join(", ", departments);
-            string amountPart = $"<b>{scrapAmount:0.00} Mn INR</b>";
+            string amountPart = $"<b>{scrapAmount:0.0000} Mn INR</b>";
 
             string message = $"<p>Dear Sirs,</p>" +
                      $"<p>Based on SCRAP ticket received ({monthPart}) from {departmentPart}. " +
                      $"Total SCRAP Amount is {amountPart}.</p>";
 
-            //if (reusedQty > 0)
-            //{
-            //    message += $"<ul><li>Below table scrap quantity is very less quantity because {reusedQty} quantity we reused by rework process.</li></ul>";
-            //}
-
             return message;
         }
 
-        public (string, double, double, double) GenerateScrapReportTablev2(List<DepartmentScrapData> data)
+        public (string, double, double) GenerateScrapReportTablev2(List<DepartmentScrapData> data)
         {
             StringBuilder table = new StringBuilder();
             table.Append("<table style='width: 100%; border-collapse: collapse; border: 1px solid black;'><tbody>");
@@ -4064,13 +4079,13 @@ namespace TDSGScrapManagement.Data.Repositories
 
                 foreach (var item in department)
                 {
-                    double minusQty = item.MinusQty ?? 0;
-                    double minusAmt = item.MinusAmount ?? 0;
-                    double minusAmtMn = item.MinusAmountMn ?? 0;
+                    double minusQty = Math.Round(item.MinusQty ?? 0, 4, MidpointRounding.AwayFromZero);
+                    double minusAmt = Math.Round(item.MinusAmount ?? 0, 4, MidpointRounding.AwayFromZero);
+                    double minusAmtMn = Math.Round(item.MinusAmountMn ?? 0, 4, MidpointRounding.AwayFromZero);
 
-                    double sumQty = item.SumQty.HasValue ? item.SumQty.Value * -1 : 0;
-                    double sumAmt = item.SumAmount.HasValue ? item.SumAmount.Value * -1 : 0;
-                    double sumAmtMn = item.SumAmountMn.HasValue ? item.SumAmountMn.Value * -1 : 0;
+                    double sumQty = Math.Round(item.SumQty.HasValue ? item.SumQty.Value * -1 : 0, 4, MidpointRounding.AwayFromZero);
+                    double sumAmt = Math.Round(item.SumAmount.HasValue ? item.SumAmount.Value * -1 : 0, 4, MidpointRounding.AwayFromZero);
+                    double sumAmtMn = Math.Round(item.SumAmountMn.HasValue ? item.SumAmountMn.Value * -1 : 0, 4, MidpointRounding.AwayFromZero);
 
                     string formattedMinusQty = Math.Abs(minusQty) == 0 ? "0" : minusQty.ToString();
                     string formattedMinusAmt = Math.Abs(minusAmt) == 0 ? "0" : minusAmt.ToString();
@@ -4124,13 +4139,13 @@ namespace TDSGScrapManagement.Data.Repositories
             table.Append("<tr>");
             table.Append("<td colspan='3' style='border: 1px solid black; font-weight: bold;'>Grand Total</td>");
             //table.Append("<td colspan='4' style='border: 1px solid black; font-weight: bold;'>Grand Total</td>");
-            table.Append("<td style='border: 1px solid black; text-align: center; font-weight: bold;'>" + (Math.Abs(grandTotalQty) == 0 ? "0" : grandTotalQty.ToString()) + "</td>");
-            table.Append("<td style='border: 1px solid black;'>" + (Math.Abs(grandTotalAmt) == 0 ? "0" : grandTotalAmt.ToString()) + "</td>");
-            table.Append("<td style='border: 1px solid black;'>" + (Math.Abs(grandTotalAmtMn) == 0 ? "0" : grandTotalAmtMn.ToString()) + "</td>");
+            table.Append("<td style='border: 1px solid black; text-align: center; font-weight: bold;'>" + (Math.Abs(grandTotalQty) == 0 ? "0" : Math.Round(grandTotalQty, 4, MidpointRounding.AwayFromZero).ToString()) + "</td>");
+            table.Append("<td style='border: 1px solid black;'>" + (Math.Abs(grandTotalAmt) == 0 ? "0" : Math.Round(grandTotalAmt, 4, MidpointRounding.AwayFromZero).ToString()) + "</td>");
+            table.Append("<td style='border: 1px solid black;'>" + (Math.Abs(grandTotalAmtMn) == 0 ? "0" : Math.Round(grandTotalAmtMn, 4, MidpointRounding.AwayFromZero).ToString()) + "</td>");
             table.Append("</tr>");
 
             table.Append("</tbody></table>");
-            return (table.ToString(), grandTotalAmtMn, grandTotalAmt, grandTotalQty);
+            return (table.ToString(), Math.Round(grandTotalAmtMn, 4, MidpointRounding.AwayFromZero), Math.Round(grandTotalAmt, 4, MidpointRounding.AwayFromZero));
         }
         #endregion
 
@@ -4312,7 +4327,7 @@ namespace TDSGScrapManagement.Data.Repositories
                             scrapDetails.ValidationStatus = ValidationStatus.Validated.ToString();
 
                             await _context.SaveChangesAsync();
-                            if (item.SerialNumberList.Count == 1 && item.SerialNumberList[0] == "X")
+                            if (item.SerialNumberList == null || item.SerialNumberList.Count == 0)
                             {
                             }
                             else

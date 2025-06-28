@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Table } from "antd";
+import { Table, Tooltip } from "antd";
 import { TablePaginationConfig } from "antd/es/table";
 import {
   GetScrapHistroyData,
@@ -20,6 +20,32 @@ const HistoryTab: React.FC<IHistoryTab> = ({ ScrapId }) => {
   });
 
   const useGetScrapHistroyDataMutation = useGetScrapHistroyData();
+
+  const getActionTypeName = (action: string) => {
+    if (action === "AskToAmend") return "Ask To Amend";
+    if (action === "PullBack") return "Pull Back";
+    return action;
+  };
+
+  const getStatusName = (status: string) => {
+    if (status === "InReview") {
+      return "In Review";
+    }
+
+    if (status === "UnderAmendment") {
+      return "Under Amendment";
+    }
+
+    if (status === "AutoApproved") {
+      return "Auto Approved";
+    }
+
+    if (status === "Pending") {
+      return "";
+    }
+
+    return status;
+  };
 
   const loadHistoryData = () => {
     setLoading(true);
@@ -52,14 +78,25 @@ const HistoryTab: React.FC<IHistoryTab> = ({ ScrapId }) => {
       dataIndex: "actionType",
       key: "actionType",
       width: "15%",
-      render: (text: any) =>
-        text ? (text === "UnderAmendment" ? "Ask to Amend" : text) : text,
+      render: (text: any) => <div>{getActionTypeName(text)}</div>,
+    },
+    {
+      title: "Status",
+      dataIndex: "status",
+      key: "status",
+      width: "15%",
+      render: (text: string) => <div>{getStatusName(text)}</div>,
     },
     {
       title: "Comment",
       dataIndex: "comment",
       key: "comment",
-      width: "40%",
+      width: "25%",
+      render: (text: string) => (
+        <Tooltip title={text} placement="topLeft">
+          <div>{text}</div>
+        </Tooltip>
+      ),
     },
     {
       title: "Action Taken By",

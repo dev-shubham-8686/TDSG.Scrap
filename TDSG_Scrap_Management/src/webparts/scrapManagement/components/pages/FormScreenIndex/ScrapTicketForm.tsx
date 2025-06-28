@@ -107,6 +107,15 @@ interface SAPMasterSelView {
   IsDeleted?: boolean | null;
 }
 
+type AutoCompleteField = "Description" | "MaterialCode";
+
+interface AutoCompleteOptions {
+  [scrapDetailsId: number]: {
+    Description?: any[];
+    MaterialCode?: any[];
+  };
+}
+
 const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
   form,
   scrapDetails,
@@ -138,8 +147,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
   const { data: masters, isLoading: mastersIsLoading } =
     useScrapMasterSelection();
 
-  const [options, setOptions] = useState<Record<number, any[]>>({});
-  const [reUseOptions, setReUseOptions] = useState<Record<number, any[]>>({});
+  const [options, setOptions] = useState<AutoCompleteOptions>({});
+  const [reUseOptions, setReUseOptions] = useState<AutoCompleteOptions>({});
   const plantCodeId = useWatch("PlantCodeId", form);
   const user = React.useContext(UserContext);
   const [loading, setLoading] = React.useState<boolean>(false);
@@ -267,6 +276,10 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
 
     setSelectedMaterialTypeName(selectedMaterialType?.MaterialTypeName ?? null);
   }, [materialTypeId, masters]);
+
+  React.useEffect(() => {
+    console.log(options, reUseOptions);
+  }, [options, reUseOptions]);
 
   const handleMovementTypeChange = (value: any) => {
     setShowOtherMovement(value === -1);
@@ -878,16 +891,31 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
         params
       );
 
+      // setOptions((prev) => ({
+      //   ...prev,
+      //   [id]: response.Data.map((item: any) => ({
+      //     value: item.MaterialId, // Store MaterialId as the value (FK)
+      //     label:
+      //       field === "MaterialCode"
+      //         ? item.MaterialCode
+      //         : item.MaterialDescription, // Display the name/description
+      //     item,
+      //   })),
+      // }));
+
       setOptions((prev) => ({
         ...prev,
-        [id]: response.Data.map((item: any) => ({
-          value: item.MaterialId, // Store MaterialId as the value (FK)
-          label:
-            field === "MaterialCode"
-              ? item.MaterialCode
-              : item.MaterialDescription, // Display the name/description
-          item,
-        })),
+        [id]: {
+          ...prev[id],
+          [field]: response.Data.map((item: any) => ({
+            label:
+              field === "MaterialCode"
+                ? item.MaterialCode
+                : item.MaterialDescription,
+            value: item.MaterialId,
+            item,
+          })),
+        },
       }));
     } catch (error) {
       console.error("Autocomplete fetch error:", error);
@@ -914,16 +942,31 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
         params
       );
 
+      // setReUseOptions((prev) => ({
+      //   ...prev,
+      //   [id]: response.Data.map((item: any) => ({
+      //     value: item.MaterialId, // Store MaterialId as the value (FK)
+      //     label:
+      //       field === "MaterialCode"
+      //         ? item.MaterialCode
+      //         : item.MaterialDescription, // Display the name/description
+      //     item,
+      //   })),
+      // }));
+
       setReUseOptions((prev) => ({
         ...prev,
-        [id]: response.Data.map((item: any) => ({
-          value: item.MaterialId, // Store MaterialId as the value (FK)
-          label:
-            field === "MaterialCode"
-              ? item.MaterialCode
-              : item.MaterialDescription, // Display the name/description
-          item,
-        })),
+        [id]: {
+          ...prev[id],
+          [field]: response.Data.map((item: any) => ({
+            label:
+              field === "MaterialCode"
+                ? item.MaterialCode
+                : item.MaterialDescription,
+            value: item.MaterialId,
+            item,
+          })),
+        },
       }));
     } catch (error) {
       console.error("Autocomplete fetch error:", error);
@@ -931,8 +974,12 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     setLoading(false);
   };
 
-  const handleSelect = (MaterialId: any, field: string, id: number) => {
-    const selectedItem = options[id]?.find(
+  const handleSelect = (
+    MaterialId: any,
+    field: AutoCompleteField,
+    id: number
+  ) => {
+    const selectedItem = options[id]?.[field]?.find(
       (opt) => opt.value === MaterialId
     )?.item;
 
@@ -953,8 +1000,12 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     }
   };
 
-  const handleReuseSelect = (MaterialId: any, field: string, id: number) => {
-    const selectedItem = reUseOptions[id]?.find(
+  const handleReuseSelect = (
+    MaterialId: any,
+    field: AutoCompleteField,
+    id: number
+  ) => {
+    const selectedItem = reUseOptions[id]?.[field]?.find(
       (opt) => opt.value === MaterialId
     )?.item;
 
@@ -964,7 +1015,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           row.ReUseScrapDetailsId === id
             ? {
                 ...row,
-                MaterialId: selectedItem.MaterialId, // Store FK in state
+                MaterialId: selectedItem.MaterialId,
                 MaterialCode: selectedItem.MaterialCode,
                 Description: selectedItem.MaterialDescription,
                 UOM: selectedItem.UOM,
@@ -1017,8 +1068,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       dataIndex: "Description",
       render: (Description: string, record: any) => (
         <AutoComplete
-          style={{ width: "95%" }}
-          options={options[record.ScrapDetailsId] || []}
+          style={{ width: "100%" }}
+          options={options[record.ScrapDetailsId]?.Description || []}
           onSearch={(value) =>
             handleSearch(value, "Description", record.ScrapDetailsId)
           }
@@ -1043,6 +1094,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           />
         </AutoComplete>
       ),
+      width: 250,
     },
     {
       title: (
@@ -1053,8 +1105,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       dataIndex: "MaterialCode",
       render: (MaterialCode: string, record: any) => (
         <AutoComplete
-          style={{ width: "95%" }}
-          options={options[record.ScrapDetailsId] || []}
+          style={{ width: "100%" }}
+          options={options[record.ScrapDetailsId]?.MaterialCode || []}
           onSearch={(value) =>
             handleSearch(value, "MaterialCode", record.ScrapDetailsId)
           }
@@ -1079,6 +1131,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           />
         </AutoComplete>
       ),
+      width: 200,
     },
     {
       title: (
@@ -1089,7 +1142,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       dataIndex: "Quantity",
       render: (Quantity: any, record: any) => (
         <InputNumber
-          style={{ width: "95%" }}
+          style={{ width: "100%" }}
           precision={2}
           placeholder="Enter Quantity"
           disabled={isViewMode || (underAmmendment && !IsSapReversal)}
@@ -1107,6 +1160,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           }
         />
       ),
+      width: 180,
     },
     {
       title: (
@@ -1114,7 +1168,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           <span style={{ color: "red" }}>*</span> UOM
         </span>
       ),
-      width: 150,
+      width: 80,
       dataIndex: "UOM",
       render: (UOM: string, record: any) => <Input value={UOM} disabled />,
     },
@@ -1124,7 +1178,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           <span style={{ color: "red" }}>*</span> SAP Area
         </span>
       ),
-      width: 150,
+      width: 90,
       dataIndex: "SAPAreaId",
       render: (SAPAreaId: any, record: any) => (
         <Select
@@ -1161,7 +1215,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       dataIndex: "Memo",
       render: (Memo: any, record: any) => (
         <Input
-          style={{ width: "95%" }}
+          style={{ width: "100%" }}
           value={Memo}
           maxLength={100}
           onChange={(e) =>
@@ -1170,6 +1224,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           disabled={isViewMode || (underAmmendment && !IsSapReversal)}
         />
       ),
+      width: 200,
     },
     {
       title: (
@@ -1242,6 +1297,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           </div>
         </>
       ),
+      width: 150,
     },
     {
       title: "Status",
@@ -1277,7 +1333,11 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
 
                 {showErrorLink && (
                   <a
-                    style={{ color: "red", cursor: "pointer" }}
+                    style={{
+                      color: "red",
+                      cursor: "pointer",
+                      textDecoration: "underline",
+                    }}
                     onClick={() => {
                       setCurrentErrorText(record.ValidationErrors);
                       setErrorModalVisible(true);
@@ -1293,6 +1353,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           </div>
         );
       },
+      width: 200,
     },
     {
       title: "Action",
@@ -1307,6 +1368,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           disabled={isViewMode || (underAmmendment && !IsSapReversal)}
         />
       ),
+      width: 5,
     },
   ];
   //#endregion
@@ -1322,7 +1384,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       render: (Description: string, record: any) => (
         <AutoComplete
           style={{ width: "95%" }}
-          options={reUseOptions[record.ReUseScrapDetailsId] || []}
+          options={reUseOptions[record.ReUseScrapDetailsId]?.Description || []}
           onSearch={(value) =>
             handleReuseSearch(value, "Description", record.ReUseScrapDetailsId)
           }
@@ -1358,7 +1420,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       render: (MaterialCode: string, record: any) => (
         <AutoComplete
           style={{ width: "95%" }}
-          options={reUseOptions[record.ReUseScrapDetailsId] || []}
+          options={reUseOptions[record.ReUseScrapDetailsId]?.MaterialCode || []}
           onSearch={(value) =>
             handleReuseSearch(value, "MaterialCode", record.ReUseScrapDetailsId)
           }

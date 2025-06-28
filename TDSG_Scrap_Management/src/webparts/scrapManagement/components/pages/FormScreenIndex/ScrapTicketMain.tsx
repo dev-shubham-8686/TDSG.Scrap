@@ -1319,7 +1319,11 @@ const ScrapTicketMain: React.FC<ScrapTicketMainProps> = ({ isViewMode }) => {
                   e.preventDefault();
                   setLineErrorModalVisible(true);
                 }}
-                style={{ color: "red", fontWeight: 500 }}
+                style={{
+                  color: "red",
+                  fontWeight: 500,
+                  textDecoration: "underline",
+                }}
               >
                 View Form Errors
               </a>
