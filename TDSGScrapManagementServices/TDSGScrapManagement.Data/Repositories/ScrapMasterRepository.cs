@@ -4497,11 +4497,11 @@ namespace TDSGScrapManagement.Data.Repositories
                     (string doc_no, decimal amount, string error) = (string.Empty, 0, string.Empty);
                     if (item.MovementTypeName.Contains("asset", StringComparison.CurrentCultureIgnoreCase))
                     {
-                        (doc_no, amount, error) = await _apiCallHelper.PostScrapDetails(item.ScrapTicketNo, item.PlantCode, item.Code, item.SAPName, Convert.ToString(item.Quantity), flag, serialNum, item.Requester_id, assetCode: item.CivicCode);
+                        (doc_no, amount, error) = await _apiCallHelper.PostScrapDetails(item.ScrapTicketNo, item.PlantCode, item.Code, item.SAPName, Convert.ToString(item.Quantity), flag, item.Requester_id, serialNumber: serialNum, assetCode: item.CivicCode);
                     }
                     else
                     {
-                        (doc_no, amount, error) = await _apiCallHelper.PostScrapDetails(item.ScrapTicketNo, item.PlantCode, item.Code, item.SAPName, Convert.ToString(item.Quantity), flag, item.Requester_id, serialNum, gLCode: item.GlCode, costCenter: item.CostCenter);
+                        (doc_no, amount, error) = await _apiCallHelper.PostScrapDetails(item.ScrapTicketNo, item.PlantCode, item.Code, item.SAPName, Convert.ToString(item.Quantity), flag, item.Requester_id, serialNumber: serialNum, gLCode: item.GlCode, costCenter: item.CostCenter);
                     }
 
                     totalAmount += amount;
