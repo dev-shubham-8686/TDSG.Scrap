@@ -1243,7 +1243,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 IsDeleted = c.IsDeleted
             }).ToListAsync();
 
-            data.CategoryMasterSelView.Add(new CategoryMasterSelView { CategoryId = -1, CategoryName = "Other", IsDeleted = false });
+            //data.CategoryMasterSelView.Add(new CategoryMasterSelView { CategoryId = -1, CategoryName = "Other", IsDeleted = false });
 
             data.SubCategoryMasterSelView = await _context.SubCategoryMasters.Select(c => new SubCategoryMasterSelView
             {
@@ -1253,7 +1253,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 IsDeleted = c.IsDeleted
             }).ToListAsync();
 
-            data.SubCategoryMasterSelView.Add(new SubCategoryMasterSelView { CategoryId = -1, SubCategoryId = -1, IsDeleted = false, SubCategoryName = "Other" });
+            //data.SubCategoryMasterSelView.Add(new SubCategoryMasterSelView { CategoryId = -1, SubCategoryId = -1, IsDeleted = false, SubCategoryName = "Other" });
 
             data.MaterialTypeMasterSelView = await _context.MaterialTypeMasters.Select(c => new MaterialTypeMasterSelView
             {
@@ -1269,7 +1269,7 @@ namespace TDSGScrapManagement.Data.Repositories
                 IsDeleted = c.IsDeleted
             }).ToListAsync();
 
-            data.MovementTypeMasterSelView.Add(new MovementTypeMasterSelView { MovementTypeId = -1, MovementTypeName = "Other", IsDeleted = false });
+            //data.MovementTypeMasterSelView.Add(new MovementTypeMasterSelView { MovementTypeId = -1, MovementTypeName = "Other", IsDeleted = false });
 
             data.SAPMasterSelView = await _context.SAPMaster.Select(c => new SAPMasterSelView
             {
@@ -3418,6 +3418,15 @@ namespace TDSGScrapManagement.Data.Repositories
             string? htmlTemplate = System.IO.File.ReadAllText(templateFilePath);
             sb.Append(htmlTemplate);
 
+            var scrapSerialTextView = await _context.ExportMaterialDocumentPdfData(scrapId);
+
+            string templateFile2 = "ScrapPage5.html";
+            string templateFilePath2 = Path.Combine(baseDirectory, htmlTemplatePath, templateFile2);
+            string? htmlTemplate2 = System.IO.File.ReadAllText(templateFilePath2);
+
+            string strScrapSerialSection = "";
+            int maxSerialsPerPage = 116;
+
             var dtime = await _context.ScrapMaster.Where(c => c.ScrapId == scrapId).Select(c => c.CreatedAt).SingleOrDefaultAsync();
             var approve_qc = scrapWorkflowView.FirstOrDefault(c => c.SequenceNo == 1);
             var approve_hod = scrapWorkflowView.FirstOrDefault(c => c.SequenceNo == 2);
@@ -3473,6 +3482,91 @@ namespace TDSGScrapManagement.Data.Repositories
             sb.Replace("#ig_date#", actionDateOfIg);
             sb.Replace("#ig_time#", actiontimeOfIg);
             sb.Replace("#ig_status#", statusOfIg);
+
+            sb.Append("<br />");
+            sb.Append("<br />");
+            sb.Append("<br />");
+            sb.Append("<br />");
+
+            sb.Append(htmlTemplate2);
+
+            if (scrapSerialTextView != null && scrapSerialTextView.Count > 0)
+            {
+                int totalItems = scrapSerialTextView.Count;
+                int totalPages = (int)Math.Ceiling(totalItems / (double)maxSerialsPerPage);
+                int totalCols = 4;
+
+                for (int page = 0; page < totalPages; page++)
+                {
+                    if (page > 0)
+                    {
+                        strScrapSerialSection += "<div class='page-break'></div>";
+                    }
+
+                    strScrapSerialSection += @"
+                    <table>
+                        <tr>
+                            <td style='width: 5.3241%; text-align: center; background-color: #e9e9e9;'><strong>Sr.No.</strong></td>
+                            <td style='width: 19.6759%; text-align: center;'></td>
+                            <td style='width: 6.3301%; text-align: center; background-color: #e9e9e9;'><strong>Sr.No.</strong></td>
+                            <td style='width: 18.6699%; text-align: center;'></td>
+                            <td style='width: 6.3937%; text-align: center; background-color: #e9e9e9;'><strong>Sr.No.</strong></td>
+                            <td style='width: 18.6063%; text-align: center;'></td>
+                            <td style='width: 6.2423%; text-align: center; background-color: #e9e9e9;'><strong>Sr.No.</strong></td>
+                            <td style='width: 18.7577%; text-align: center;'></td>
+                        </tr>";
+
+                    int startIdx = page * maxSerialsPerPage;
+                    int endIdx = Math.Min(startIdx + maxSerialsPerPage, totalItems);
+                    int serialsOnPage = endIdx - startIdx;
+                    int totalRows = (int)Math.Ceiling(serialsOnPage / (double)totalCols);
+
+                    for (int i = 0; i < totalRows; i++)
+                    {
+                        strScrapSerialSection += "<tr>";
+
+                        for (int j = 0; j < totalCols; j++)
+                        {
+                            int index = startIdx + i + (j * totalRows);
+
+                            if (index < endIdx)
+                            {
+                                strScrapSerialSection += $"<td style='width: 5.3241%; text-align: center; font-weight: normal !important;'>{index + 1}</td>";
+                                strScrapSerialSection += $"<td style='width: 19.6759%; text-align: center; font-weight: normal !important;'>{scrapSerialTextView[index].DocumentNumber}</td>";
+                            }
+                            else
+                            {
+                                strScrapSerialSection += "<td style='width: 5.3241%;'></td><td style='width: 19.6759%;'></td>";
+                            }
+                        }
+
+                        strScrapSerialSection += "</tr>";
+                    }
+
+                    strScrapSerialSection += "</table>";
+                }
+            }
+            else
+            {
+                strScrapSerialSection += @"
+                <table>
+                    <tr>
+                        <td style='width: 5.3241%; text-align: center; background-color: #e9e9e9;'><strong>Sr.No.</strong></td>
+                        <td style='width: 19.6759%; text-align: center;'></td>
+                        <td style='width: 6.3301%; text-align: center; background-color: #e9e9e9;'><strong>Sr.No.</strong></td>
+                        <td style='width: 18.6699%; text-align: center;'></td>
+                        <td style='width: 6.3937%; text-align: center; background-color: #e9e9e9;'><strong>Sr.No.</strong></td>
+                        <td style='width: 18.6063%; text-align: center;'></td>
+                        <td style='width: 6.2423%; text-align: center; background-color: #e9e9e9;'><strong>Sr.No.</strong></td>
+                        <td style='width: 18.7577%; text-align: center;'></td>
+                    </tr>
+                    <tr>
+                        <td colspan='8' style='text-align: center;'>No Material Document numbers available.</td>
+                    </tr>
+                </table>";
+            }
+
+            sb.Replace("<!--#MaterialDocumentSection#-->", strScrapSerialSection ?? "");
 
             return sb.ToString();
         }
@@ -4386,6 +4480,7 @@ namespace TDSGScrapManagement.Data.Repositories
                             CostCenter = reader["CostCenter"] != DBNull.Value ? reader["CostCenter"].ToString() : string.Empty,
                             CivicCode = reader["CivicCode"] != DBNull.Value ? reader["CivicCode"].ToString() : string.Empty,
                             MovementTypeName = reader["MovementTypeName"] != DBNull.Value ? reader["MovementTypeName"].ToString() : string.Empty,
+                            Requester_id = reader["Requester_id"] != DBNull.Value ? reader["Requester_id"].ToString() : string.Empty,
                         };
 
                         result.Add(dto);
@@ -4402,11 +4497,11 @@ namespace TDSGScrapManagement.Data.Repositories
                     (string doc_no, decimal amount, string error) = (string.Empty, 0, string.Empty);
                     if (item.MovementTypeName.Contains("asset", StringComparison.CurrentCultureIgnoreCase))
                     {
-                        (doc_no, amount, error) = await _apiCallHelper.PostScrapDetails(item.ScrapTicketNo, item.PlantCode, item.Code, item.SAPName, Convert.ToString(item.Quantity), flag, serialNum, assetCode: item.CivicCode);
+                        (doc_no, amount, error) = await _apiCallHelper.PostScrapDetails(item.ScrapTicketNo, item.PlantCode, item.Code, item.SAPName, Convert.ToString(item.Quantity), flag, serialNum, item.Requester_id, assetCode: item.CivicCode);
                     }
                     else
                     {
-                        (doc_no, amount, error) = await _apiCallHelper.PostScrapDetails(item.ScrapTicketNo, item.PlantCode, item.Code, item.SAPName, Convert.ToString(item.Quantity), flag, serialNum, gLCode: item.GlCode, costCenter: item.CostCenter);
+                        (doc_no, amount, error) = await _apiCallHelper.PostScrapDetails(item.ScrapTicketNo, item.PlantCode, item.Code, item.SAPName, Convert.ToString(item.Quantity), flag, item.Requester_id, serialNum, gLCode: item.GlCode, costCenter: item.CostCenter);
                     }
 
                     totalAmount += amount;

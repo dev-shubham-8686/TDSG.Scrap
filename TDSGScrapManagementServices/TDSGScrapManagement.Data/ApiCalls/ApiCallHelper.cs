@@ -92,6 +92,7 @@ namespace TDSGScrapManagement.Data.ApiCalls
             string storageLocation,
             string quantity,
             string flag,
+            string requester_id,
             string serialNumber = "X",
             string gLCode = "X",
             string costCenter = "X",
@@ -127,7 +128,7 @@ namespace TDSGScrapManagement.Data.ApiCalls
                         gl_code = gLCode,
                         cost_center = costCenter,
                         asset_code = assetCode,
-                        requester_id = _configuration["RequesterId"],
+                        requester_id = requester_id,
                     };
 
                     request.Content = new StringContent(JsonConvert.SerializeObject(payload), Encoding.UTF8, "application/json");

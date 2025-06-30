@@ -47,6 +47,7 @@ namespace TDSGScrapManagement.Model.Models
         public string CostCenter { get; set; }
         public string CivicCode { get; set; }
         public string MovementTypeName { get; set; }
+        public string Requester_id { get; set; }
     }
 
     public class ValidateSerialNumberResponse

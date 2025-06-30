@@ -45,6 +45,11 @@ namespace TDSGScrapManagement.Model.View
         public string? SerialNumText { get; set; }
     }
 
+    public class SPP_ExportMaterialDocumentPdfDataDataViewModel
+    {
+        public string? DocumentNumber { get; set; }
+    }
+
     public class SPP_ExportScrapDetailsPdfDataViewModel
     {
         public string? MaterialCode { get; set; }

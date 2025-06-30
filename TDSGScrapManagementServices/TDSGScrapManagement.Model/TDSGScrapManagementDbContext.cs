@@ -49,6 +49,8 @@ public partial class TDSGScrapManagementDbContext : DbContext
 
         modelBuilder.Entity<SPP_ExportScrapDetailsSerialPdfDataViewModel>().HasNoKey();
 
+        modelBuilder.Entity<SPP_ExportMaterialDocumentPdfDataDataViewModel>().HasNoKey();
+
         modelBuilder.Entity<SPP_ExportScrapDetailsPdfDataViewModel>().HasNoKey();
 
         modelBuilder.Entity<SPP_ExportReUseScrapDetailsPdfDataViewModel>().HasNoKey();
@@ -234,6 +236,16 @@ public partial class TDSGScrapManagementDbContext : DbContext
 
         var result = await this.Set<SPP_ExportScrapDetailsSerialPdfDataViewModel>()
         .FromSqlRaw("EXEC SPP_ExportScrapDetailsSerialPdfData @ScrapId", scrapIdParam)
+        .ToListAsync();
+        return result;
+    }
+
+    public async Task<List<SPP_ExportMaterialDocumentPdfDataDataViewModel>> ExportMaterialDocumentPdfData(int scrapId)
+    {
+        var scrapIdParam = new Microsoft.Data.SqlClient.SqlParameter("@ScrapId", scrapId);
+
+        var result = await this.Set<SPP_ExportMaterialDocumentPdfDataDataViewModel>()
+        .FromSqlRaw("EXEC SPP_ExportMaterialDocumentPdfData @ScrapId", scrapIdParam)
         .ToListAsync();
         return result;
     }

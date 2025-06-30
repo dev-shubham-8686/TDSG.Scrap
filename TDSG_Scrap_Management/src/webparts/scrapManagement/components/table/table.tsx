@@ -217,35 +217,37 @@ const Table: React.FC<ITable> = ({
     ringiRefetchKey,
   ]);
 
-  // Handle checkbox selection
   const onSelectionChange = (
     selectedKeys: React.Key[],
     selectedRows: any[]
   ) => {
     if (selectedRows.length === 0) {
-      // If no rows selected, reset state
       setSelectedPlantId(null);
       setSelectedRowKeys([]);
       return;
     }
 
-    // Get the plantId of the first selected row
     const firstPlantId = selectedRows[0].PlantId;
 
-    // Check if all selected rows have the same PlantId
     const allSamePlant = selectedRows.every(
       (row) => row.PlantId === firstPlantId
     );
 
+    if (isRingiSelection && selectedRows.length > 30) {
+      void displayjsx.showErrorMsg(
+        "You can only select up to 30 records for Ringi Creation!"
+      );
+      return;
+    }
+
     if (allSamePlant) {
-      setSelectedPlantId(firstPlantId); // Update selected plant ID
+      setSelectedPlantId(firstPlantId);
       setSelectedRowKeys(selectedKeys as number[]);
 
       if (onRowSelectionChange) {
         onRowSelectionChange(selectedKeys as number[]);
       }
     } else {
-      // Show validation error
       void displayjsx.showErrorMsg(
         "You can only select records with the same Plant Code."
       );
@@ -253,7 +255,6 @@ const Table: React.FC<ITable> = ({
   };
 
   const showModal = () => setVisible(true);
-  // Get selected rows
   const handleGetSelectedRows = () => {
     if (selectedRowKeys.length === 0) {
       void displayjsx.showErrorMsg("Please select the scrap ticket.");

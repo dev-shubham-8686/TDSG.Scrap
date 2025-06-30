@@ -115,7 +115,7 @@ const ScrapListingMain: React.FC = () => {
       label: (
         <span style={{ display: "inline-block", paddingBottom: 2 }}>
           My Approvals{" "}
-          {inReviewCount && inReviewCount > 0 && (
+          {(inReviewCount ?? 0) > 0 && (
             <Tooltip title={`You have ${inReviewCount} items in review`}>
               <Badge count={inReviewCount} offset={[5, -2]} showZero={false} />
             </Tooltip>
