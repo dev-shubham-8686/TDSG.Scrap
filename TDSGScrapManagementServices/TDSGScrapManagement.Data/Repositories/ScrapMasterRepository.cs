@@ -3575,10 +3575,15 @@ namespace TDSGScrapManagement.Data.Repositories
         {
             try
             {
-                var getScrap = await _context.ScrapMaster.Where(c => c.ScrapId == scrapId).SingleOrDefaultAsync();
+                var getScrap = await _context.ScrapMaster
+                    .Join(_context.MaterialTypeMasters, sm => sm.MaterialTypeId, mtm => mtm.MaterialTypeId, (sm, mtm) => new { sm, mtm })
+                    .Where(c => c.sm.ScrapId == scrapId)
+                    .SingleOrDefaultAsync();
 
                 if (getScrap != null)
                 {
+                    string materialTypeName = getScrap.mtm.MaterialTypeName;
+
                     var page1 = await ScrapPage1(scrapId);
 
                     var page2 = await ScrapPage2(scrapId);
@@ -3587,13 +3592,26 @@ namespace TDSGScrapManagement.Data.Repositories
 
                     var page4 = await ScrapPage4(scrapId);
 
-                    List<string> htmlPages = new List<string>
+                    List<string> htmlPages = new List<string>();
+
+                    if (materialTypeName.ToLower().Equals("rm"))
                     {
-                        page1,
-                        page2,
-                        page3,
-                        page4
-                    };
+                        htmlPages = new List<string>
+                        {
+                            page1,
+                            page4
+                        };
+                    }
+                    else
+                    {
+                        htmlPages = new List<string>
+                        {
+                            page1,
+                            page2,
+                            page3,
+                            page4
+                        };
+                    }
 
                     string combinedHtml = string.Join(
                         "<div style='page-break-after: always;'></div>", htmlPages);
