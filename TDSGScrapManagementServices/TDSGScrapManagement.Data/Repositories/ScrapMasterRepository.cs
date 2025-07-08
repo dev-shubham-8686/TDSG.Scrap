@@ -3962,7 +3962,7 @@ namespace TDSGScrapManagement.Data.Repositories
             table.Append("<table style='width: 100%; border-collapse: collapse; border: 1px solid black;'><tbody>");
 
             table.Append("<tr>");
-            string[] headers = { "Sr.No", "Department", "Category", "Sum of Qty", "Sum of Amt", "Amt. in Mn INR" };
+            string[] headers = { "Sr.No", "Department", "Category", "Sum of Qty", "Sum of Amt INR", "Amt. in Mn INR" };
             foreach (var header in headers)
             {
                 table.Append($"<th style='border: 1px solid black; padding: 5px; text-align: center;'>{header}</th>");
@@ -4147,7 +4147,7 @@ namespace TDSGScrapManagement.Data.Repositories
             table.Append("<table style='width: 100%; border-collapse: collapse; border: 1px solid black;'><tbody>");
 
             table.Append("<tr>");
-            string[] headers = { "Sr.No", "Department", "Category", "Sum of Qty", "Sum of Amt", "Amt. in Mn INR" };
+            string[] headers = { "Sr.No", "Department", "Category", "Sum of Qty", "Sum of Amt INR", "Amt. in Mn INR" };
             foreach (var header in headers)
             {
                 table.Append($"<th style='border: 1px solid black; padding: 5px; text-align: center;'>{header}</th>");
@@ -4331,7 +4331,7 @@ namespace TDSGScrapManagement.Data.Repositories
 
         public async Task<(bool, string)> PostScrapDetails(int scrapId, string flag)
         {
-            var materialType = await _context.ScrapMaster.Join(_context.MaterialTypeMasters, sm => sm.MaterialTypeId, mtm => mtm.MaterialTypeId, (sm, mtm) => new { sm, mtm }).Select(x => x.mtm.MaterialTypeName).FirstOrDefaultAsync();
+            var materialType = await _context.ScrapMaster.Join(_context.MaterialTypeMasters, sm => sm.MaterialTypeId, mtm => mtm.MaterialTypeId, (sm, mtm) => new { sm, mtm }).Where(x => x.sm.ScrapId == scrapId).Select(x => x.mtm.MaterialTypeName).FirstOrDefaultAsync();
             if (materialType != null && materialType != MaterialType.FOCRM.ToString())
             {
                 var newFlagMaster = new ScrapFlagMaster

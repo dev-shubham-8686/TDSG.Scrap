@@ -85,13 +85,13 @@ export const EXCEL_EXPORT_TYPES = {
   Third_AllRequests: "3",
 };
 
-//export const WEB_URL = "https://synopsandbox.sharepoint.com/sites/e-app-stage";
-export const WEB_URL = "https://tdsgj.sharepoint.com/sites/e-app-stage";
+export const WEB_URL = "https://synopsandbox.sharepoint.com/sites/e-app-stage";
+//export const WEB_URL = "https://tdsgj.sharepoint.com/sites/e-app-stage";
 //export const WEB_URL = "https://tdsgj.sharepoint.com/sites/TDSGe-ApplictionQA";
 //export const WEB_URL = "https://tdsgj.sharepoint.com/sites/e-app";
 
-//export const SERVICE_URL = "https://localhost:7010/";
-export const SERVICE_URL = "https://tdsg-scrap-stage.tdsgj.co.in/";
+export const SERVICE_URL = "https://localhost:7010/";
+//export const SERVICE_URL = "https://tdsg-scrap-stage.tdsgj.co.in/";
 //export const SERVICE_URL = "https://tdsg-scrap-qa.tdsgj.co.in/";
 //export const SERVICE_URL = "https://tdsg-scrap.tdsgj.co.in/";
 

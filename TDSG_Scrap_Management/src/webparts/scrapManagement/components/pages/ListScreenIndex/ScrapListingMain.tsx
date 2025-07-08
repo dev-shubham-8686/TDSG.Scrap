@@ -139,7 +139,7 @@ const ScrapListingMain: React.FC = () => {
   }
 
   return (
-    <PageLayout title={"Scrap Management and Material Accounting"}>
+    <PageLayout title={"Scrap Management System (SMS)"}>
       <div>
         <div className="p-4">
           <Tabs

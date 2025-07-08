@@ -1,5 +1,4 @@
-﻿using TDSGScrapManagement.BusinessLogic.IService;
-using TDSGScrapManagement.Data.IRepositories;
+﻿using TDSGScrapManagement.Data.IRepositories;
 
 namespace TDSGScrapManagementServices.Jobs
 {

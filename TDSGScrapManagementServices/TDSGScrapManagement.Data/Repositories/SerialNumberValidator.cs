@@ -39,7 +39,7 @@ namespace TDSGScrapManagement.Data.Repositories
             {
                 var result = new List<SerialNumberValidationDto>();
 
-                var materialType = await _context.ScrapMaster.Join(_context.MaterialTypeMasters, sm => sm.MaterialTypeId, mtm => mtm.MaterialTypeId, (sm, mtm) => new { sm, mtm }).Select(x => x.mtm.MaterialTypeName).FirstOrDefaultAsync();
+                var materialType = await _context.ScrapMaster.Join(_context.MaterialTypeMasters, sm => sm.MaterialTypeId, mtm => mtm.MaterialTypeId, (sm, mtm) => new { sm, mtm }).Where(x => x.sm.ScrapId == scrapId).Select(x => x.mtm.MaterialTypeName).FirstOrDefaultAsync();
                 if (materialType != null && materialType != MaterialType.FOCRM.ToString())
                 {
                     using (var connection = new SqlConnection(_connectionString))

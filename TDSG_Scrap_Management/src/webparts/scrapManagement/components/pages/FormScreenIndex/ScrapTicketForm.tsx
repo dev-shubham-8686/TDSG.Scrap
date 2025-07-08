@@ -1837,7 +1837,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
           </Col>
           <Col span={6}>
             <Form.Item
-              label="Production Line"
+              label="Product Type"
               name="ProductionLineId"
               rules={[{ required: true }]}
             >
