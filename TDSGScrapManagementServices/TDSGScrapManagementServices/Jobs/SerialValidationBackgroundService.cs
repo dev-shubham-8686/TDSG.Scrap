@@ -33,6 +33,11 @@ namespace TDSGScrapManagementServices.Jobs
 
                     await validator.ValidateSerialNumber(scrapId);
                 }
+                catch (OperationCanceledException)
+                {
+                    _logger.LogInformation("Serial Validation Background Service was canceled.");
+                    break;
+                }
                 catch (Exception ex)
                 {
                     _logger.LogError(ex, "Error occurred during serial number validation.");

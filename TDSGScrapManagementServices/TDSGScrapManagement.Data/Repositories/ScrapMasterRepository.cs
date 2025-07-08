@@ -3801,12 +3801,12 @@ namespace TDSGScrapManagement.Data.Repositories
                 #region Description 2
 
                 description2 += "<table border='1'>";
-                description2 += "<tr><th>S#</th><th>Scrap Ticket No.</th></tr>";
+                description2 += "<tr><td style='font-weight: normal;'>S#</td><td style='font-weight: normal;'>Scrap Ticket No.</td></tr>";
 
                 int serialNumber = 1;
                 foreach (var srpTicket in scrapTicketNos)
                 {
-                    description2 += $"<tr><td>{serialNumber}</td><td>{srpTicket}</td></tr>";
+                    description2 += $"<tr><td style='font-weight: normal;'>{serialNumber}</td><td style='font-weight: normal;'>{srpTicket}</td></tr>";
                     serialNumber++;
                 }
 
@@ -3965,7 +3965,7 @@ namespace TDSGScrapManagement.Data.Repositories
             string[] headers = { "Sr.No", "Department", "Category", "Sum of Qty", "Sum of Amt INR", "Amt. in Mn INR" };
             foreach (var header in headers)
             {
-                table.Append($"<th style='border: 1px solid black; padding: 5px; text-align: center;'>{header}</th>");
+                table.Append($"<td style='border: 1px solid black; padding: 5px; text-align: center;'>{header}</td>");
             }
             table.Append("</tr>");
 
@@ -4134,7 +4134,7 @@ namespace TDSGScrapManagement.Data.Repositories
             string departmentPart = string.Join(", ", departments);
             string amountPart = $"<b>{scrapAmount:0.0000} Mn INR</b>";
 
-            string message = $"<p>Dear Sirs,</p>" +
+            string message = $"<p>Dear Sir,</p>" +
                      $"<p>Based on SCRAP ticket received ({monthPart}) from {departmentPart}. " +
                      $"Total SCRAP Amount is {amountPart}.</p>";
 
@@ -4150,7 +4150,7 @@ namespace TDSGScrapManagement.Data.Repositories
             string[] headers = { "Sr.No", "Department", "Category", "Sum of Qty", "Sum of Amt INR", "Amt. in Mn INR" };
             foreach (var header in headers)
             {
-                table.Append($"<th style='border: 1px solid black; padding: 5px; text-align: center;'>{header}</th>");
+                table.Append($"<td style='border: 1px solid black; padding: 5px; text-align: center; font-weight: normal;'>{header}</td>");
             }
             table.Append("</tr>");
 
@@ -4187,23 +4187,23 @@ namespace TDSGScrapManagement.Data.Repositories
                     table.Append("<tr>");
                     if (isFirstRow)
                     {
-                        table.Append($"<td rowspan='{departmentRowCount}' style='border: 1px solid black; text-align: center;'>{srNo}</td>");
-                        table.Append($"<td rowspan='{departmentRowCount}' style='border: 1px solid black; text-align: center;'>{item.Department}</td>");
+                        table.Append($"<td rowspan='{departmentRowCount}' style='border: 1px solid black; text-align: center; font-weight: normal;'>{srNo}</td>");
+                        table.Append($"<td rowspan='{departmentRowCount}' style='border: 1px solid black; text-align: center; font-weight: normal;'>{item.Department}</td>");
                         isFirstRow = false;
                     }
-                    table.Append($"<td style='border: 1px solid black; text-align: center;'>{item.Category}</td>");
-                    table.Append($"<td style='border: 1px solid black; text-align: center;'>{formattedMinusQty}</td>");
-                    table.Append($"<td style='border: 1px solid black;'>{formattedMinusAmt}</td>");
-                    table.Append($"<td style='border: 1px solid black;'>{formattedMinusAmtMn}</td>");
+                    table.Append($"<td style='border: 1px solid black; text-align: center; font-weight: normal;'>{item.Category}</td>");
+                    table.Append($"<td style='border: 1px solid black; text-align: center; font-weight: normal;'>{formattedMinusQty}</td>");
+                    table.Append($"<td style='border: 1px solid black; font-weight: normal;'>{formattedMinusAmt}</td>");
+                    table.Append($"<td style='border: 1px solid black; font-weight: normal;'>{formattedMinusAmtMn}</td>");
                     table.Append("</tr>");
 
                     if (Math.Abs(sumQty) != 0)
                     {
                         table.Append("<tr>");
-                        table.Append($"<td style='border: 1px solid black; text-align: center;'>{item.Category2}</td>");
-                        table.Append($"<td style='border: 1px solid black; text-align: center;'>{formattedSumQty}</td>");
-                        table.Append($"<td style='border: 1px solid black;'>{formattedSumAmt}</td>");
-                        table.Append($"<td style='border: 1px solid black;'>{formattedSumAmtMn}</td>");
+                        table.Append($"<td style='border: 1px solid black; text-align: center; font-weight: normal;'>{item.Category2}</td>");
+                        table.Append($"<td style='border: 1px solid black; text-align: center; font-weight: normal;'>{formattedSumQty}</td>");
+                        table.Append($"<td style='border: 1px solid black; font-weight: normal;'>{formattedSumAmt}</td>");
+                        table.Append($"<td style='border: 1px solid black; font-weight: normal;'>{formattedSumAmtMn}</td>");
                         table.Append("</tr>");
                     }
 
@@ -4213,11 +4213,11 @@ namespace TDSGScrapManagement.Data.Repositories
                 }
 
                 table.Append("<tr>");
-                table.Append($"<td colspan='3' style='border: 1px solid black; font-weight: bold;'>{department.Key} Total</td>");
+                table.Append($"<td colspan='3' style='border: 1px solid black; font-weight: normal;'>{department.Key} Total</td>");
                 //table.Append($"<td colspan='4' style='border: 1px solid black; font-weight: bold;'>{department.Key} Total</td>");
-                table.Append("<td style='border: 1px solid black; text-align: center; font-weight: bold;'>" + (Math.Abs(departmentTotalQty) == 0 ? "0" : Math.Round(departmentTotalQty, 4, MidpointRounding.AwayFromZero).ToString()) + "</td>");
-                table.Append("<td style='border: 1px solid black;'>" + (Math.Abs(departmentTotalAmt) == 0 ? "0" : Math.Round(departmentTotalAmt, 4, MidpointRounding.AwayFromZero).ToString()) + "</td>");
-                table.Append("<td style='border: 1px solid black;'>" + (Math.Abs(departmentTotalAmtMn) == 0 ? "0" : Math.Round(departmentTotalAmtMn, 4, MidpointRounding.AwayFromZero).ToString()) + "</td>");
+                table.Append("<td style='border: 1px solid black; text-align: center; font-weight: normal;'>" + (Math.Abs(departmentTotalQty) == 0 ? "0" : Math.Round(departmentTotalQty, 4, MidpointRounding.AwayFromZero).ToString()) + "</td>");
+                table.Append("<td style='border: 1px solid black; font-weight: normal;'>" + (Math.Abs(departmentTotalAmt) == 0 ? "0" : Math.Round(departmentTotalAmt, 4, MidpointRounding.AwayFromZero).ToString()) + "</td>");
+                table.Append("<td style='border: 1px solid black; font-weight: normal;'>" + (Math.Abs(departmentTotalAmtMn) == 0 ? "0" : Math.Round(departmentTotalAmtMn, 4, MidpointRounding.AwayFromZero).ToString()) + "</td>");
                 table.Append("</tr>");
 
                 grandTotalQty += departmentTotalQty;
@@ -4227,11 +4227,11 @@ namespace TDSGScrapManagement.Data.Repositories
             }
 
             table.Append("<tr>");
-            table.Append("<td colspan='3' style='border: 1px solid black; font-weight: bold;'>Grand Total</td>");
+            table.Append("<td colspan='3' style='border: 1px solid black; font-weight: normal;'>Grand Total</td>");
             //table.Append("<td colspan='4' style='border: 1px solid black; font-weight: bold;'>Grand Total</td>");
-            table.Append("<td style='border: 1px solid black; text-align: center; font-weight: bold;'>" + (Math.Abs(grandTotalQty) == 0 ? "0" : Math.Round(grandTotalQty, 4, MidpointRounding.AwayFromZero).ToString()) + "</td>");
-            table.Append("<td style='border: 1px solid black;'>" + (Math.Abs(grandTotalAmt) == 0 ? "0" : Math.Round(grandTotalAmt, 4, MidpointRounding.AwayFromZero).ToString()) + "</td>");
-            table.Append("<td style='border: 1px solid black;'>" + (Math.Abs(grandTotalAmtMn) == 0 ? "0" : Math.Round(grandTotalAmtMn, 4, MidpointRounding.AwayFromZero).ToString()) + "</td>");
+            table.Append("<td style='border: 1px solid black; text-align: center; font-weight: normal;'>" + (Math.Abs(grandTotalQty) == 0 ? "0" : Math.Round(grandTotalQty, 4, MidpointRounding.AwayFromZero).ToString()) + "</td>");
+            table.Append("<td style='border: 1px solid black; font-weight: normal;'>" + (Math.Abs(grandTotalAmt) == 0 ? "0" : Math.Round(grandTotalAmt, 4, MidpointRounding.AwayFromZero).ToString()) + "</td>");
+            table.Append("<td style='border: 1px solid black; font-weight: normal;'>" + (Math.Abs(grandTotalAmtMn) == 0 ? "0" : Math.Round(grandTotalAmtMn, 4, MidpointRounding.AwayFromZero).ToString()) + "</td>");
             table.Append("</tr>");
 
             table.Append("</tbody></table>");
