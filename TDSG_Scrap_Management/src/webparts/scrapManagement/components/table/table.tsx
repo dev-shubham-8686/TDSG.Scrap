@@ -471,7 +471,8 @@ const Table: React.FC<ITable> = ({
                       (record.IsReUseMaterial
                         ? record.ReUseScrapAmount === 0
                         : false) ||
-                      record.ScrapAmount === 0,
+                      (record.ScrapAmount === 0 &&
+                        record.MaterialTypeName !== "FOC RM"),
                   }),
                   selections: false,
                 }

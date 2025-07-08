@@ -281,6 +281,12 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
     console.log(options, reUseOptions);
   }, [options, reUseOptions]);
 
+  useEffect(() => {
+    if (selectedMaterialTypeName === "FOC RM") {
+      form.setFieldsValue({ IsReadAttachedDoc: true });
+    }
+  }, [selectedMaterialTypeName]);
+
   const handleMovementTypeChange = (value: any) => {
     setShowOtherMovement(value === -1);
     if (value !== -1) {
@@ -1230,7 +1236,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
       title: (
         <span>
           {selectedMaterialTypeName &&
-            !["RM", "SFG"].includes(selectedMaterialTypeName) && (
+            !["RM", "SFG", "FOC RM"].includes(selectedMaterialTypeName) && (
               <span style={{ color: "red" }}>*</span>
             )}{" "}
           Serial Numbers{" "}
@@ -1254,7 +1260,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 disabled={
                   isViewMode ||
                   (underAmmendment && !IsSapReversal) ||
-                  selectedMaterialTypeName === "RM"
+                  selectedMaterialTypeName === "RM" ||
+                  selectedMaterialTypeName === "FOC RM"
                 }
               />
             ) : null}
@@ -1270,7 +1277,8 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 disabled={
                   isViewMode ||
                   (underAmmendment && !IsSapReversal) ||
-                  selectedMaterialTypeName === "RM"
+                  selectedMaterialTypeName === "RM" ||
+                  selectedMaterialTypeName === "FOC RM"
                 }
               />
             )}
@@ -1281,7 +1289,10 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 className="action-btn"
                 icon={<FontAwesomeIcon title="View" icon={faEye} />}
                 onClick={() => handleView(record)}
-                disabled={selectedMaterialTypeName === "RM"}
+                disabled={
+                  selectedMaterialTypeName === "RM" ||
+                  selectedMaterialTypeName === "FOC RM"
+                }
               />
             )}
 
@@ -1291,7 +1302,10 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 className="action-btn"
                 icon={<FontAwesomeIcon title="Download" icon={faDownload} />}
                 onClick={() => handleDownloadSerialNumber(record)}
-                disabled={selectedMaterialTypeName === "RM"}
+                disabled={
+                  selectedMaterialTypeName === "RM" ||
+                  selectedMaterialTypeName === "FOC RM"
+                }
               />
             )}
           </div>
@@ -1638,7 +1652,7 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
             <Form.Item
               label="Movement Type"
               name="MovementTypeId"
-              rules={[{ required: true }]}
+              rules={[{ required: selectedMaterialTypeName !== "FOC RM" }]}
             >
               <Select
                 style={{ width: "95%" }}
@@ -1724,7 +1738,9 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
               name="SubCategoryId"
               rules={[
                 ({ getFieldValue }) => ({
-                  required: filteredSubCategories?.length > 0, // Required only if subcategories exist
+                  required:
+                    selectedMaterialTypeName !== "FOC RM" &&
+                    filteredSubCategories?.length > 0, // Required only if subcategories exist
                   message: "Sub Category is required",
                 }),
               ]}
@@ -1878,7 +1894,12 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 <Form.Item
                   label="GL Code"
                   name="GlCode"
-                  rules={[{ required: true, max: 100 }]}
+                  rules={[
+                    {
+                      required: selectedMaterialTypeName !== "FOC RM",
+                      max: 100,
+                    },
+                  ]}
                 >
                   <Input
                     style={{ width: "95%" }}
@@ -1894,7 +1915,9 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
               <Form.Item
                 label="CWIP Code"
                 name="CivicCode"
-                rules={[{ required: true, max: 15 }]}
+                rules={[
+                  { required: selectedMaterialTypeName !== "FOC RM", max: 15 },
+                ]}
               >
                 <Input
                   style={{ width: "95%" }}
@@ -1912,7 +1935,12 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                 <Form.Item
                   label="Cost Center"
                   name="CostCenter"
-                  rules={[{ required: true, max: 100 }]}
+                  rules={[
+                    {
+                      required: selectedMaterialTypeName !== "FOC RM",
+                      max: 100,
+                    },
+                  ]}
                 >
                   <Input
                     style={{ width: "95%" }}
@@ -1963,7 +1991,19 @@ const ScrapTicketForm: React.FC<IScrapTicketFormProps> = ({
                   name="IsReadAttachedDoc"
                   valuePropName="checked"
                 >
-                  <Switch disabled={isViewMode} />
+                  <Switch
+                    disabled={
+                      isViewMode || selectedMaterialTypeName === "FOC RM"
+                    }
+                    checked={
+                      selectedMaterialTypeName === "FOC RM"
+                        ? true
+                        : form.getFieldValue("IsReadAttachedDoc")
+                    }
+                    onChange={(checked) => {
+                      form.setFieldsValue({ IsReadAttachedDoc: checked });
+                    }}
+                  />
                 </Form.Item>
               </Col>
             </Row>

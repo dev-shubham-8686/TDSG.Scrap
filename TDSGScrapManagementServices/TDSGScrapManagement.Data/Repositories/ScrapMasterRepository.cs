@@ -26,10 +26,11 @@ namespace TDSGScrapManagement.Data.Repositories
         private readonly IExceptionRepository _exceptionRepository;
         private readonly ApiCallHelper _apiCallHelper;
         private readonly ILogger<ScrapMasterRepository> _logger;
+        private readonly ISerialValidationQueue _validationQueue;
         #endregion
 
         #region Constructor
-        public ScrapMasterRepository(TDSGScrapManagementDbContext context, IConfiguration configuration, INotificationHelperRepository notificationHelperRepository, IExceptionRepository exceptionRepository, ApiCallHelper apiCallHelper, ILogger<ScrapMasterRepository> logger)
+        public ScrapMasterRepository(TDSGScrapManagementDbContext context, IConfiguration configuration, INotificationHelperRepository notificationHelperRepository, IExceptionRepository exceptionRepository, ApiCallHelper apiCallHelper, ILogger<ScrapMasterRepository> logger, ISerialValidationQueue validationQueue)
         {
             _context = context;
             _connectionString = configuration.GetConnectionString("DefaultConnection");
@@ -37,6 +38,7 @@ namespace TDSGScrapManagement.Data.Repositories
             _exceptionRepository = exceptionRepository;
             _apiCallHelper = apiCallHelper;
             _logger = logger;
+            _validationQueue = validationQueue;
         }
         #endregion
 
@@ -334,7 +336,7 @@ namespace TDSGScrapManagement.Data.Repositories
                                 }
                             }
 
-                            if ((materialTypeName.ToLower() != "rm" && materialTypeName.ToLower() != "sfg") && totalSerialsCount != quantity)
+                            if (materialTypeName != MaterialType.RM.ToString() && materialTypeName != MaterialType.SFG.ToString() && materialTypeName != MaterialType.FOCRM.ToString() && totalSerialsCount != quantity)
                             {
                                 return $"Serial number count : {totalSerialsCount} does not match quantity : {quantity} for '{description}'.";
                             }
@@ -481,7 +483,7 @@ namespace TDSGScrapManagement.Data.Repositories
                                 }
                             }
 
-                            if ((materialTypeName.ToLower() != "rm" && materialTypeName.ToLower() != "sfg") && totalSerialsCount != quantity)
+                            if (materialTypeName != MaterialType.RM.ToString() && materialTypeName != MaterialType.SFG.ToString() && materialTypeName != MaterialType.FOCRM.ToString() && totalSerialsCount != quantity)
                             {
                                 return $"Serial number count : {totalSerialsCount} does not match quantity : {quantity} for '{description}'.";
                             }
@@ -587,7 +589,6 @@ namespace TDSGScrapManagement.Data.Repositories
                         var newScrapMasterDetails = new ScrapMasterDetails();
                         newScrapMasterDetails.MaterialId = srpDetailDto.MaterialId;
                         newScrapMasterDetails.Quantity = srpDetailDto.Quantity;
-                        //newScrapMasterDetails.UOMId = srpDetailDto.UOMId;
                         newScrapMasterDetails.SAPAreaId = srpDetailDto.SAPAreaId;
                         newScrapMasterDetails.GlCode = srpDetailDto.GlCode;
                         newScrapMasterDetails.Memo = srpDetailDto.Memo;
@@ -681,7 +682,6 @@ namespace TDSGScrapManagement.Data.Repositories
                         {
                             MaterialId = c.MaterialId,
                             Quantity = c.Quantity,
-                            //UOMId = c.UOMId,
                             SAPAreaId = c.SAPAreaId,
                             GlCode = c.GlCode,
                             Memo = c.Memo,
@@ -699,19 +699,9 @@ namespace TDSGScrapManagement.Data.Repositories
 
                 #endregion
 
-                //if (scrapMasterAddOrUpdateDto.IsSubmit == true && scrapMasterAddOrUpdateDto.IsAmendReSubmitTask == false)
-                //{
-                //    var data = await SubmitRequest(ScrapId, scrapMasterAddOrUpdateDto.UserId ?? 0, scrapMasterAddOrUpdateDto.SelectedUserId, scrapMasterAddOrUpdateDto.IsNa);
-                //}
-                //else if (scrapMasterAddOrUpdateDto.IsSubmit == true && scrapMasterAddOrUpdateDto.IsAmendReSubmitTask == true)
-                //{
-                //    await ReSubmitRequest(ScrapId, scrapMasterAddOrUpdateDto.UserId ?? 0, scrapMasterAddOrUpdateDto.WorkflowComments ?? "ReSubmit Request", scrapMasterAddOrUpdateDto.SelectedUserId, scrapMasterAddOrUpdateDto.IsNa);
-                //}
-                //else
-                //{
+
                 await InsertHistoryData(ScrapId, FormType.ScrapManagement.ToString(), "Requestor", "Update Status as Draft", "Draft", scrapMasterAddOrUpdateDto.UserId ?? 0, HistoryAction.Save.ToString(), 0);
-                await ValidateSerialNumber(ScrapId);
-                //}
+                _validationQueue.Enqueue(ScrapId);
 
                 return scrapMasterAddOrUpdateDto;
             }
@@ -749,7 +739,6 @@ namespace TDSGScrapManagement.Data.Repositories
                 chkScrapMaster.DepartmentId = scrapMasterAddOrUpdateDto.DepartmentId;
                 chkScrapMaster.DivisionId = scrapMasterAddOrUpdateDto.DivisionId;
                 chkScrapMaster.RequestBy = scrapMasterAddOrUpdateDto.RequestBy;
-                //chkScrapMaster.IsSubmit = scrapMasterAddOrUpdateDto.IsSubmit ?? false;
                 chkScrapMaster.IsQcApproval = scrapMasterAddOrUpdateDto.IsQcApproval;
                 chkScrapMaster.MovementTypeId = scrapMasterAddOrUpdateDto.MovementTypeId;
                 chkScrapMaster.MovementTypeMaster_Other = scrapMasterAddOrUpdateDto.MovementTypeMaster_Other;
@@ -789,7 +778,6 @@ namespace TDSGScrapManagement.Data.Repositories
                         var newScrapMasterDetails = new ScrapMasterDetails();
                         newScrapMasterDetails.MaterialId = srpDetailDto.MaterialId;
                         newScrapMasterDetails.Quantity = srpDetailDto.Quantity;
-                        // newScrapMasterDetails.UOMId = srpDetailDto.UOMId;
                         newScrapMasterDetails.SAPAreaId = srpDetailDto.SAPAreaId;
                         newScrapMasterDetails.GlCode = srpDetailDto.GlCode;
                         newScrapMasterDetails.Memo = srpDetailDto.Memo;
@@ -894,7 +882,6 @@ namespace TDSGScrapManagement.Data.Repositories
                         {
                             existingRecord.MaterialId = updateRecord.MaterialId;
                             existingRecord.Quantity = updateRecord.Quantity;
-                            //existingRecord.UOMId = updateRecord.UOMId;
                             existingRecord.SAPAreaId = updateRecord.SAPAreaId;
                             existingRecord.GlCode = updateRecord.GlCode;
                             existingRecord.Memo = updateRecord.Memo;
@@ -1033,7 +1020,6 @@ namespace TDSGScrapManagement.Data.Repositories
                             {
                                 MaterialId = c.MaterialId,
                                 Quantity = c.Quantity,
-                                //UOMId = c.UOMId,
                                 SAPAreaId = c.SAPAreaId,
                                 GlCode = c.GlCode,
                                 Memo = c.Memo,
@@ -1057,7 +1043,6 @@ namespace TDSGScrapManagement.Data.Repositories
                             {
                                 existingRecord.MaterialId = updateRecord.MaterialId;
                                 existingRecord.Quantity = updateRecord.Quantity;
-                                //existingRecord.UOMId = updateRecord.UOMId;
                                 existingRecord.SAPAreaId = updateRecord.SAPAreaId;
                                 existingRecord.GlCode = updateRecord.GlCode;
                                 existingRecord.Memo = updateRecord.Memo;
@@ -1091,7 +1076,7 @@ namespace TDSGScrapManagement.Data.Repositories
                         {
                             if (isSerialNumberChange)
                             {
-                                await ValidateSerialNumber(ScrapId);
+                                _validationQueue.Enqueue(ScrapId);
                             }
 
                             await ReSubmitRequest(ScrapId, scrapMasterAddOrUpdateDto.UserId ?? 0, scrapMasterAddOrUpdateDto.WorkflowComments ?? "ReSubmit Request", scrapMasterAddOrUpdateDto.SelectedUserId, scrapMasterAddOrUpdateDto.IsNa);
@@ -1104,7 +1089,7 @@ namespace TDSGScrapManagement.Data.Repositories
                     else
                     {
                         await InsertHistoryData(ScrapId, FormType.ScrapManagement.ToString(), "Requestor", "Update Status as Draft", "Draft", scrapMasterAddOrUpdateDto.UserId ?? 0, HistoryAction.Save.ToString(), 0);
-                        await ValidateSerialNumber(ScrapId);
+                        _validationQueue.Enqueue(ScrapId);
                     }
                 }
             }
@@ -1126,7 +1111,7 @@ namespace TDSGScrapManagement.Data.Repositories
                         .Select(x => x.mtm.MovementTypeName).FirstOrDefaultAsync();
                     if (movementType != null)
                     {
-                        if (movementType == "Regular scrap.")
+                        if (movementType == MovementType.RegularScrap.ToString())
                         {
                             (bool success, string error) = await PostScrapDetails(ScrapId, "D");
                             _logger.LogInformation($"PostScrapDetails result: success={success}, error={error}, movementType={movementType}");
@@ -1148,7 +1133,7 @@ namespace TDSGScrapManagement.Data.Repositories
                                 return false;
                             }
                         }
-                        else if (movementType == "Material consumption" || movementType == "Recoverable")
+                        else if (movementType == MovementType.TrialScrap.ToString() || movementType == MovementType.Recoverable.ToString())
                         {
                             (bool success, string error) = await PostScrapDetails(ScrapId, "F");
                             _logger.LogInformation($"PostScrapDetails result: success={success}, error={error}, movementType={movementType}");
@@ -1931,8 +1916,6 @@ namespace TDSGScrapManagement.Data.Repositories
 
                     await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), requestTaskData.Role, requestTaskData.Comments, requestTaskData.Status, requestTaskData.UpdatedBy ?? 0, HistoryAction.Approved.ToString(), 0);
 
-                    //var sendNotification = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.ApproveInformed, comment, workflowId);
-
                     var currentApproverTask = await _context.WorkflowMasters.Where(x => x.FormId == scrapId
                     && x.IsActive == true && x.WorkflowId == requestTaskData.WorkflowId && x.Status == ApprovalTaskStatus.Approved.ToString()).FirstOrDefaultAsync();
 
@@ -2052,7 +2035,7 @@ namespace TDSGScrapManagement.Data.Repositories
                                 .Select(x => x.mtm.MovementTypeName).FirstOrDefaultAsync();
                             if (movementType != null)
                             {
-                                if (movementType == "Regular scrap.")
+                                if (movementType == MovementType.RegularScrap.ToString())
                                 {
                                     (bool success, string error) = await PostScrapDetails(scrapId, "C");
                                     _logger.LogInformation($"PostScrapDetails result: success={success}, error={error}, movementType={movementType}");
@@ -2063,7 +2046,7 @@ namespace TDSGScrapManagement.Data.Repositories
                                         return false;
                                     }
                                 }
-                                else if (movementType == "Material consumption" || movementType == "Recoverable")
+                                else if (movementType == MovementType.TrialScrap.ToString() || movementType == MovementType.Recoverable.ToString())
                                 {
                                     (bool success, string error) = await PostScrapDetails(scrapId, "E");
                                     _logger.LogInformation($"PostScrapDetails result: success={success}, error={error}, movementType={movementType}");
@@ -2101,8 +2084,6 @@ namespace TDSGScrapManagement.Data.Repositories
                     await _context.SaveChangesAsync();
 
                     await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), requestTaskData.Role, requestTaskData.Comments, requestTaskData.Status, requestTaskData.UpdatedBy ?? 0, HistoryAction.Approved.ToString(), 0);
-
-                    //var sendNotification = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.ApproveInformed, comment, workflowId);
 
                     var currentApproverTask = await _context.WorkflowMasters.Where(x => x.FormId == scrapId
                     && x.IsActive == true && x.WorkflowId == requestTaskData.WorkflowId && x.Status == ApprovalTaskStatus.Approved.ToString()).FirstOrDefaultAsync();
@@ -2347,9 +2328,6 @@ namespace TDSGScrapManagement.Data.Repositories
                         applyFirstApprove.IsActive = false;
                         await _context.SaveChangesAsync();
 
-                        //await InsertHistoryData(scrapId, FormType.ScrapManagement.ToString(), applyFirstApprove.Role, applyFirstApprove.Comments, applyFirstApprove.Status, applyFirstApprove.UpdatedBy ?? 0, ApprovalTaskStatus.Approved.ToString(), 0);
-
-                        //var sendNotification = await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.ApproveInformed, "NA", applyFirstApprove.WorkflowId);
                         var nextApproveTask = await _context.WorkflowMasters.Where(x => x.FormId == scrapId && x.IsActive == true
                              && x.Status == ApprovalTaskStatus.Pending.ToString() && x.SequenceNo == 2).ToListAsync();
                         if (nextApproveTask.Any())
@@ -3594,7 +3572,7 @@ namespace TDSGScrapManagement.Data.Repositories
 
                     List<string> htmlPages = new List<string>();
 
-                    if (materialTypeName.ToLower().Equals("rm"))
+                    if (materialTypeName == MaterialType.RM.ToString())
                     {
                         htmlPages = new List<string>
                         {
@@ -4351,14 +4329,28 @@ namespace TDSGScrapManagement.Data.Repositories
             return plantCodes;
         }
 
-        public async Task ValidateSerialNumber(int scrapId)
+        public async Task<(bool, string)> PostScrapDetails(int scrapId, string flag)
         {
-            try
+            var materialType = await _context.ScrapMaster.Join(_context.MaterialTypeMasters, sm => sm.MaterialTypeId, mtm => mtm.MaterialTypeId, (sm, mtm) => new { sm, mtm }).Select(x => x.mtm.MaterialTypeName).FirstOrDefaultAsync();
+            if (materialType != null && materialType != MaterialType.FOCRM.ToString())
             {
-                var result = new List<SerialNumberValidationDto>();
+                var newFlagMaster = new ScrapFlagMaster
+                {
+                    ScrapId = scrapId,
+                    Flag = flag,
+                    CreatedAt = DateTime.Now,
+                    Action = ""
+                };
+
+                _context.ScrapFlagMasters.Add(newFlagMaster);
+                _context.SaveChanges();
+
+                int newId = newFlagMaster.ScrapFlagMasterId;
+
+                var result = new List<SerialNumberPostDto>();
 
                 using (var connection = new SqlConnection(_connectionString))
-                using (var command = new SqlCommand("SPP_GetSerialNumbersForValidation", connection))
+                using (var command = new SqlCommand("[dbo].[SPP_GetSerialNumbersForPost]", connection))
                 {
                     command.CommandType = CommandType.StoredProcedure;
                     command.Parameters.AddWithValue("@ScrapId", scrapId);
@@ -4369,14 +4361,20 @@ namespace TDSGScrapManagement.Data.Repositories
                     {
                         while (await reader.ReadAsync())
                         {
-                            var dto = new SerialNumberValidationDto
+                            var dto = new SerialNumberPostDto
                             {
+                                ScrapTicketNo = reader["ScrapTicketNo"] != DBNull.Value ? reader["ScrapTicketNo"].ToString() : string.Empty,
                                 ScrapDetailsId = reader["ScrapDetailsId"] != DBNull.Value ? Convert.ToInt32(reader["ScrapDetailsId"]) : 0,
-                                Quantity = reader["Quantity"] != DBNull.Value ? Convert.ToDecimal(reader["Quantity"]) : 0,
+                                Quantity = reader["Quantity"] != DBNull.Value ? Convert.ToInt32(reader["Quantity"]) : 0,
                                 PlantCode = reader["PlantCode"] != DBNull.Value ? reader["PlantCode"].ToString() : string.Empty,
                                 Code = reader["Code"] != DBNull.Value ? reader["Code"].ToString() : string.Empty,
                                 SAPName = reader["SAPName"] != DBNull.Value ? reader["SAPName"].ToString() : string.Empty,
-                                SerialNumbers = reader["SerialNumbers"] != DBNull.Value ? reader["SerialNumbers"].ToString() : string.Empty
+                                SerialNumbers = reader["SerialNumbers"] != DBNull.Value ? reader["SerialNumbers"].ToString() : string.Empty,
+                                GlCode = reader["GlCode"] != DBNull.Value ? reader["GlCode"].ToString() : string.Empty,
+                                CostCenter = reader["CostCenter"] != DBNull.Value ? reader["CostCenter"].ToString() : string.Empty,
+                                CivicCode = reader["CivicCode"] != DBNull.Value ? reader["CivicCode"].ToString() : string.Empty,
+                                MovementTypeName = reader["MovementTypeName"] != DBNull.Value ? reader["MovementTypeName"].ToString() : string.Empty,
+                                Requester_id = reader["Requester_id"] != DBNull.Value ? reader["Requester_id"].ToString() : string.Empty,
                             };
 
                             result.Add(dto);
@@ -4386,174 +4384,52 @@ namespace TDSGScrapManagement.Data.Repositories
 
                 foreach (var item in result)
                 {
-                    var scrapDetails = await _context.ScrapMasterDetails.Where(x => x.ScrapDetailsId == item.ScrapDetailsId).FirstOrDefaultAsync();
-                    if (scrapDetails != null)
+                    List<string> serialNumbers = item.SerialNumberList;
+                    decimal totalAmount = 0;
+                    foreach (string serialNum in serialNumbers)
                     {
-                        scrapDetails.ValidationStatus = ValidationStatus.ValidationInProgress.ToString();
-
-                        await _context.SaveChangesAsync();
-                    }
-
-                    decimal quantity = await _apiCallHelper.ValidateSerialNumbers(item.PlantCode, item.Code, item.SAPName);
-
-                    if (quantity < item.Quantity)
-                    {
-                        item.ErrorMessage = $"Quantity : {item.Quantity} is not available at SAP, SAP Available Quantity : {quantity}.\n";
-                    }
-                    else
-                    {
-                        List<string> serialNumbers = item.SerialNumberList;
-                        foreach (string serialNum in serialNumbers)
+                        (string doc_no, decimal amount, string error) = (string.Empty, 0, string.Empty);
+                        if (item.MovementTypeName.Contains("asset", StringComparison.CurrentCultureIgnoreCase))
                         {
-                            decimal isValid = await _apiCallHelper.ValidateSerialNumbers(item.PlantCode, item.Code, item.SAPName, serialNum);
-                            if (isValid > 0)
-                            {
-                                continue;
-                            }
-                            else
-                            {
-                                item.ErrorMessage += $"Serial Number : {serialNum} is not Valid.\n";
-                            }
+                            (doc_no, amount, error) = await _apiCallHelper.PostScrapDetails(item.ScrapTicketNo, item.PlantCode, item.Code, item.SAPName, Convert.ToString(item.Quantity), flag, item.Requester_id, serialNumber: serialNum, assetCode: item.CivicCode);
+                        }
+                        else
+                        {
+                            (doc_no, amount, error) = await _apiCallHelper.PostScrapDetails(item.ScrapTicketNo, item.PlantCode, item.Code, item.SAPName, Convert.ToString(item.Quantity), flag, item.Requester_id, serialNumber: serialNum, gLCode: item.GlCode, costCenter: item.CostCenter);
+                        }
+
+                        totalAmount += amount;
+
+                        _context.ScrapFlagMasterLogs.Add(new ScrapFlagMasterLog
+                        {
+                            ScrapDetailsId = item.ScrapDetailsId,
+                            ScrapFlagMasterId = newId,
+                            Flag = flag,
+                            SerialNumber = serialNum,
+                            SAP_DocNo = doc_no,
+                            Amount = amount,
+                            IsSuccess = string.IsNullOrEmpty(error),
+                            ErrorMessage = error,
+                            CreatedAt = DateTime.Now,
+                        });
+
+                        _context.SaveChanges();
+
+                        if (!string.IsNullOrEmpty(error))
+                        {
+                            return (false, error);
                         }
                     }
-                }
 
-                foreach (var item in result)
-                {
-                    var scrapDetails = await _context.ScrapMasterDetails.Where(x => x.ScrapDetailsId == item.ScrapDetailsId).FirstOrDefaultAsync();
-                    if (!string.IsNullOrEmpty(item.ErrorMessage))
+                    var scrapdetails = _context.ScrapMasterDetails.Where(x => x.ScrapDetailsId == item.ScrapDetailsId).FirstOrDefault();
+                    if (scrapdetails != null && (flag == "C" || flag == "E" || flag == "G"))
                     {
-                        if (scrapDetails != null)
-                        {
-                            scrapDetails.ValidationErrors = item.ErrorMessage;
-                            scrapDetails.ValidationStatus = ValidationStatus.ValidationFailed.ToString();
+                        scrapdetails.Amount = totalAmount;
 
-                            await _context.SaveChangesAsync();
-                        }
-                    }
-                    else
-                    {
-                        if (scrapDetails != null)
-                        {
-                            scrapDetails.ValidationErrors = null;
-                            scrapDetails.ValidationStatus = ValidationStatus.Validated.ToString();
-
-                            await _context.SaveChangesAsync();
-                            if (item.SerialNumberList == null || item.SerialNumberList.Count == 0)
-                            {
-                            }
-                            else
-                            {
-                                await _notificationHelperRepository.SendScrapEmail(scrapId, EmailNotificationAction.SerialNumberValidated);
-                            }
-                        }
+                        _context.SaveChanges();
                     }
                 }
             }
-            catch (Exception ex)
-            {
-                CallException(ex, "ValidateSerialNumber");
-            }
-        }
-
-        public async Task<(bool, string)> PostScrapDetails(int scrapId, string flag)
-        {
-            var newFlagMaster = new ScrapFlagMaster
-            {
-                ScrapId = scrapId,
-                Flag = flag,
-                CreatedAt = DateTime.Now,
-                Action = ""
-            };
-
-            _context.ScrapFlagMasters.Add(newFlagMaster);
-            _context.SaveChanges();
-
-            int newId = newFlagMaster.ScrapFlagMasterId;
-
-            var result = new List<SerialNumberPostDto>();
-
-            using (var connection = new SqlConnection(_connectionString))
-            using (var command = new SqlCommand("[dbo].[SPP_GetSerialNumbersForPost]", connection))
-            {
-                command.CommandType = CommandType.StoredProcedure;
-                command.Parameters.AddWithValue("@ScrapId", scrapId);
-
-                await connection.OpenAsync();
-
-                using (var reader = await command.ExecuteReaderAsync())
-                {
-                    while (await reader.ReadAsync())
-                    {
-                        var dto = new SerialNumberPostDto
-                        {
-                            ScrapTicketNo = reader["ScrapTicketNo"] != DBNull.Value ? reader["ScrapTicketNo"].ToString() : string.Empty,
-                            ScrapDetailsId = reader["ScrapDetailsId"] != DBNull.Value ? Convert.ToInt32(reader["ScrapDetailsId"]) : 0,
-                            Quantity = reader["Quantity"] != DBNull.Value ? Convert.ToInt32(reader["Quantity"]) : 0,
-                            PlantCode = reader["PlantCode"] != DBNull.Value ? reader["PlantCode"].ToString() : string.Empty,
-                            Code = reader["Code"] != DBNull.Value ? reader["Code"].ToString() : string.Empty,
-                            SAPName = reader["SAPName"] != DBNull.Value ? reader["SAPName"].ToString() : string.Empty,
-                            SerialNumbers = reader["SerialNumbers"] != DBNull.Value ? reader["SerialNumbers"].ToString() : string.Empty,
-                            GlCode = reader["GlCode"] != DBNull.Value ? reader["GlCode"].ToString() : string.Empty,
-                            CostCenter = reader["CostCenter"] != DBNull.Value ? reader["CostCenter"].ToString() : string.Empty,
-                            CivicCode = reader["CivicCode"] != DBNull.Value ? reader["CivicCode"].ToString() : string.Empty,
-                            MovementTypeName = reader["MovementTypeName"] != DBNull.Value ? reader["MovementTypeName"].ToString() : string.Empty,
-                            Requester_id = reader["Requester_id"] != DBNull.Value ? reader["Requester_id"].ToString() : string.Empty,
-                        };
-
-                        result.Add(dto);
-                    }
-                }
-            }
-
-            foreach (var item in result)
-            {
-                List<string> serialNumbers = item.SerialNumberList;
-                decimal totalAmount = 0;
-                foreach (string serialNum in serialNumbers)
-                {
-                    (string doc_no, decimal amount, string error) = (string.Empty, 0, string.Empty);
-                    if (item.MovementTypeName.Contains("asset", StringComparison.CurrentCultureIgnoreCase))
-                    {
-                        (doc_no, amount, error) = await _apiCallHelper.PostScrapDetails(item.ScrapTicketNo, item.PlantCode, item.Code, item.SAPName, Convert.ToString(item.Quantity), flag, item.Requester_id, serialNumber: serialNum, assetCode: item.CivicCode);
-                    }
-                    else
-                    {
-                        (doc_no, amount, error) = await _apiCallHelper.PostScrapDetails(item.ScrapTicketNo, item.PlantCode, item.Code, item.SAPName, Convert.ToString(item.Quantity), flag, item.Requester_id, serialNumber: serialNum, gLCode: item.GlCode, costCenter: item.CostCenter);
-                    }
-
-                    totalAmount += amount;
-
-                    _context.ScrapFlagMasterLogs.Add(new ScrapFlagMasterLog
-                    {
-                        ScrapDetailsId = item.ScrapDetailsId,
-                        ScrapFlagMasterId = newId,
-                        Flag = flag,
-                        SerialNumber = serialNum,
-                        SAP_DocNo = doc_no,
-                        Amount = amount,
-                        IsSuccess = string.IsNullOrEmpty(error),
-                        ErrorMessage = error,
-                        CreatedAt = DateTime.Now,
-                    });
-
-                    _context.SaveChanges();
-
-                    if (!string.IsNullOrEmpty(error))
-                    {
-                        return (false, error);
-                    }
-                }
-
-                var scrapdetails = _context.ScrapMasterDetails.Where(x => x.ScrapDetailsId == item.ScrapDetailsId).FirstOrDefault();
-                if (scrapdetails != null && (flag == "C" || flag == "E" || flag == "G"))
-                {
-                    scrapdetails.Amount = totalAmount;
-
-                    _context.SaveChanges();
-                }
-            }
-
             return (true, null);
         }
 

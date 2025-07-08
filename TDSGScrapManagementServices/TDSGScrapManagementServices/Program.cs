@@ -47,6 +47,11 @@ builder.Services.AddScoped<INotificationHelperRepository, NotificationHelperRepo
 builder.Services.AddScoped<ReUseScrapApiCallJob>();
 builder.Services.AddScoped<ApiCallHelper>();
 
+builder.Services.AddSingleton<ISerialValidationQueue, SerialValidationQueue>();
+builder.Services.AddHostedService<SerialValidationBackgroundService>();
+
+builder.Services.AddScoped<ISerialNumberValidator, SerialNumberValidator>();
+
 builder.Services.AddDbContext<TDSGScrapManagementDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddTransient(_ => new TDSGScrapManagementDbContext(connectionString));
